@@ -82,6 +82,15 @@ public class PaGettoOptions
     public int UpstreamListingCacheSeconds { get; set; } = 300;
 
     /// <summary>
+    /// How long, in seconds, a mirrored feed keeps a mirror's whole index (such as the RubyGems
+    /// <c>/versions</c>, a CRAN <c>PACKAGES.gz</c>, a VSIX gallery feed or a CocoaPods index shard)
+    /// and the indexes it builds from them. 0 disables the cache. Null (the default) uses the
+    /// feed's upstream listing cache duration. This is the default for feeds that don't override
+    /// it in their settings.
+    /// </summary>
+    public int? UpstreamIndexCacheSeconds { get; set; }
+
+    /// <summary>
     /// After how many days without a download a package version stored from a mirror is removed;
     /// it is mirrored again when it is next requested. 0 (the default) keeps them forever. This is
     /// the default for feeds that don't override it in their settings.

@@ -46,6 +46,7 @@ public class FeedResponse
     public int? RetentionMaxPrereleaseVersions { get; set; }
     public bool? RetentionDeletePrereleasesOfOlderMajors { get; set; }
     public int? UpstreamListingCacheSeconds { get; set; }
+    public int? UpstreamIndexCacheSeconds { get; set; }
 
     /// <summary>The feed's upstream mirrors, in priority order.</summary>
     public List<FeedMirrorResponse> Mirrors { get; set; }
@@ -74,6 +75,7 @@ public class FeedResponse
         RetentionMaxPrereleaseVersions = feed.RetentionMaxPrereleaseVersions,
         RetentionDeletePrereleasesOfOlderMajors = feed.RetentionDeletePrereleasesOfOlderMajors,
         UpstreamListingCacheSeconds = feed.UpstreamListingCacheSeconds,
+        UpstreamIndexCacheSeconds = feed.UpstreamIndexCacheSeconds,
         Mirrors = (feed.Mirrors ?? [])
             .OrderBy(m => m.SortOrder)
             .Select(FeedMirrorResponse.FromMirror)

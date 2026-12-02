@@ -342,6 +342,9 @@ namespace PaGetto.Database.PostgreSql.Migrations
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("UpstreamIndexCacheSeconds")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("UpstreamListingCacheSeconds")
                         .HasColumnType("integer");
 

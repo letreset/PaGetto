@@ -111,6 +111,12 @@ public class FeedSettingsModel : PageModel
     public bool UseGlobalListingCache { get; set; }
 
     [BindProperty]
+    public int? UpstreamIndexCacheSeconds { get; set; }
+
+    [BindProperty]
+    public bool UseGlobalIndexCache { get; set; }
+
+    [BindProperty]
     public int? MirrorCacheRetentionDays { get; set; }
 
     [BindProperty]
@@ -213,6 +219,9 @@ public class FeedSettingsModel : PageModel
 
         UseGlobalListingCache = !feed.UpstreamListingCacheSeconds.HasValue;
         UpstreamListingCacheSeconds = feed.UpstreamListingCacheSeconds;
+
+        UseGlobalIndexCache = !feed.UpstreamIndexCacheSeconds.HasValue;
+        UpstreamIndexCacheSeconds = feed.UpstreamIndexCacheSeconds;
 
         UseGlobalMirrorCacheRetention = !feed.MirrorCacheRetentionDays.HasValue;
         MirrorCacheRetentionDays = feed.MirrorCacheRetentionDays;
@@ -484,6 +493,7 @@ public class FeedSettingsModel : PageModel
         Feed.RetentionDeletePrereleasesOfOlderMajors = UseGlobalRetentionOlderMajorPrereleases ? null : RetentionDeletePrereleasesOfOlderMajors;
 
         Feed.UpstreamListingCacheSeconds = UseGlobalListingCache ? null : UpstreamListingCacheSeconds;
+        Feed.UpstreamIndexCacheSeconds = UseGlobalIndexCache ? null : UpstreamIndexCacheSeconds;
         Feed.MirrorCacheRetentionDays = UseGlobalMirrorCacheRetention ? null : MirrorCacheRetentionDays;
         Feed.BlockMaliciousPackages = UseGlobalBlockMaliciousPackages ? null : BlockMaliciousPackages;
         Feed.QuarantineSeverity = QuarantineSeverity is VulnerabilitySeverity.Unknown ? null : QuarantineSeverity;
@@ -528,6 +538,8 @@ public class FeedSettingsModel : PageModel
             "The number of prerelease versions to keep must be 0 or more.");
         ValidateOverride(UseGlobalListingCache, nameof(UpstreamListingCacheSeconds), UpstreamListingCacheSeconds, 0,
             "The upstream listing cache duration must be 0 or more seconds.");
+        ValidateOverride(UseGlobalIndexCache, nameof(UpstreamIndexCacheSeconds), UpstreamIndexCacheSeconds, 0,
+            "The upstream index cache duration must be 0 or more seconds.");
         ValidateOverride(UseGlobalMirrorCacheRetention, nameof(MirrorCacheRetentionDays), MirrorCacheRetentionDays, 0,
             "The days to keep unused mirrored versions must be 0 or more.");
 

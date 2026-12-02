@@ -85,6 +85,21 @@ public class ValidatePaGettoOptionsTests
         }
 
         [Fact]
+        public void RejectsNegativeUpstreamIndexCacheSeconds()
+        {
+            Assert.True(HasFailure(new PaGettoOptions { UpstreamIndexCacheSeconds = -1 }, nameof(PaGettoOptions.UpstreamIndexCacheSeconds)));
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData(0)]
+        [InlineData(3600)]
+        public void AcceptsUnsetOrNonNegativeUpstreamIndexCacheSeconds(int? seconds)
+        {
+            Assert.False(HasFailure(new PaGettoOptions { UpstreamIndexCacheSeconds = seconds }, nameof(PaGettoOptions.UpstreamIndexCacheSeconds)));
+        }
+
+        [Fact]
         public void RejectsNegativeAuditRetentionDays()
         {
             var options = new PaGettoOptions { Audit = new AuditOptions { RetentionDays = -1 } };

@@ -45,6 +45,13 @@ public class Feed
     public int? UpstreamListingCacheSeconds { get; set; }
 
     /// <summary>
+    /// How long, in seconds, a whole index read from a mirror (such as the RubyGems <c>/versions</c>
+    /// or a CRAN <c>PACKAGES.gz</c>) and the feed's indexes built from it are kept. 0 turns their
+    /// cache off; null uses <see cref="Configuration.PaGettoOptions.UpstreamIndexCacheSeconds"/>.
+    /// </summary>
+    public int? UpstreamIndexCacheSeconds { get; set; }
+
+    /// <summary>
     /// After how many days without a download a version stored from a mirror is removed; it is
     /// mirrored again when it is next requested. 0 keeps them; null uses
     /// <see cref="Configuration.PaGettoOptions.MirrorCacheRetentionDays"/>.

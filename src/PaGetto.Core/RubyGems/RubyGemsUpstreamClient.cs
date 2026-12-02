@@ -65,7 +65,7 @@ public partial class RubyGemsUpstreamClient
         }
 
         return await CachedAsync(
-            feed,
+            _feedSettings.GetUpstreamListingCacheDuration(feed),
             ("gem-info", feed.Id, feed.UpdatedAtUtc.Ticks, name),
             token => ListFromMirrorsAsync(mirrors, feed.Id, name, token),
             cancellationToken);
@@ -85,9 +85,9 @@ public partial class RubyGemsUpstreamClient
         }
 
         // One entry per mirror, so the cache counts this large listing as small. It is kept once
-        // per feed, and only for the listing cache duration.
+        // per feed, and only for the index cache duration.
         return await CachedAsync<byte[]>(
-            feed,
+            _feedSettings.GetUpstreamIndexCacheDuration(feed),
             ("gem-versions", feed.Id, feed.UpdatedAtUtc.Ticks),
             async token =>
             {
@@ -133,12 +133,11 @@ public partial class RubyGemsUpstreamClient
     }
 
     private async Task<IReadOnlyList<T>> CachedAsync<T>(
-        Feed feed,
+        TimeSpan cacheDuration,
         object key,
         Func<CancellationToken, Task<IReadOnlyList<T>>> list,
         CancellationToken cancellationToken)
     {
-        var cacheDuration = _feedSettings.GetUpstreamListingCacheDuration(feed);
         if (cacheDuration <= TimeSpan.Zero)
         {
             return await list(cancellationToken);

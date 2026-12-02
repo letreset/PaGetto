@@ -498,6 +498,27 @@
                 </div>
             </div>
 
+            @if (Model.Feed?.Type is FeedType.RubyGems or FeedType.Cran or FeedType.Vsix or FeedType.CocoaPods)
+            {
+                <div class="bgt-setting">
+                    <div class="bgt-setting-label">
+                        <label asp-for="UpstreamIndexCacheSeconds">Upstream index cache</label>
+                        <div class="bgt-setting-help">
+                            How long each mirror's whole index (@(Model.Feed.Type switch { FeedType.RubyGems => "/versions", FeedType.Cran => "PACKAGES.gz", FeedType.Vsix => "the gallery feed", _ => "the index shards" })) and this feed's index built from it
+                            are reused before asking the upstreams again. Empty uses the upstream listing cache. 0 turns the cache off.
+                        </div>
+                    </div>
+                    <div class="bgt-setting-control">
+                        <div class="bgt-with-unit">
+                            <input asp-for="UpstreamIndexCacheSeconds" type="number" min="0" class="form-control bgt-num" placeholder="@(global.UpstreamIndexCacheSeconds ?? global.UpstreamListingCacheSeconds)" />
+                            <span class="bgt-unit">seconds</span>
+                        </div>
+                        <span asp-validation-for="UpstreamIndexCacheSeconds" class="text-danger"></span>
+                        @{ Inherit(nameof(Model.UseGlobalIndexCache), Model.UseGlobalIndexCache, nameof(Model.UpstreamIndexCacheSeconds), global.UpstreamIndexCacheSeconds is { } indexSeconds ? indexSeconds + " seconds" : "Same as the listing cache"); }
+                    </div>
+                </div>
+            }
+
             <div class="bgt-setting">
                 <div class="bgt-setting-label">
                     <label asp-for="MirrorCacheRetentionDays">Unused mirrored versions</label>

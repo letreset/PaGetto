@@ -45,8 +45,8 @@ public partial class CocoaPodsUpstreamClient
 
     /// <summary>
     /// Lists the pods of a shard on the feed's mirrors, from their index files. A pod that several
-    /// mirrors list has the versions of the first one. The listing is cached like the listings of
-    /// NuGet mirrors, for the feed's upstream listing cache duration.
+    /// mirrors list has the versions of the first one. The shard is part of the mirror's index, so it
+    /// is cached for the feed's upstream index cache duration.
     /// </summary>
     /// <returns>The pods, or an empty list if the feed has no mirrors or none lists a pod of the shard.</returns>
     public virtual async Task<IReadOnlyList<CocoaPodsUpstreamPod>> ListShardAsync(Feed feed, IReadOnlyList<string> shard, CancellationToken cancellationToken)
@@ -57,7 +57,7 @@ public partial class CocoaPodsUpstreamClient
             return [];
         }
 
-        var cacheDuration = _feedSettings.GetUpstreamListingCacheDuration(feed);
+        var cacheDuration = _feedSettings.GetUpstreamIndexCacheDuration(feed);
         if (cacheDuration <= TimeSpan.Zero)
         {
             return await ListFromMirrorsAsync(mirrors, feed.Id, shard, cancellationToken);
