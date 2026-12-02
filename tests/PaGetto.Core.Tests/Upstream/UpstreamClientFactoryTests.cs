@@ -196,6 +196,7 @@ public class UpstreamClientFactoryTests
                 new FeedSettingsResolver(options.Object),
                 new DisabledUpstreamClient(),
                 ListingCache,
+                new UpstreamCircuitBreaker(NullLogger<UpstreamCircuitBreaker>.Instance),
                 NullLoggerFactory.Instance,
                 Handler);
         }

@@ -14,6 +14,7 @@ public class FeedMirrorResponse
     public string PackageSource { get; set; }
     public bool Legacy { get; set; }
     public int? DownloadTimeoutSeconds { get; set; }
+    public int? MaxRetries { get; set; }
     public MirrorAuthenticationType? AuthType { get; set; }
     public string AuthUsername { get; set; }
 
@@ -30,6 +31,7 @@ public class FeedMirrorResponse
         PackageSource = mirror.PackageSource,
         Legacy = mirror.Legacy,
         DownloadTimeoutSeconds = mirror.DownloadTimeoutSeconds,
+        MaxRetries = mirror.MaxRetries,
         AuthType = mirror.AuthType,
         AuthUsername = mirror.AuthUsername,
         HasAuthPassword = !string.IsNullOrEmpty(mirror.AuthPassword),

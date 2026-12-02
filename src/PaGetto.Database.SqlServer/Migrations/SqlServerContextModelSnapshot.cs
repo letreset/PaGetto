@@ -422,6 +422,9 @@ namespace PaGetto.Database.SqlServer.Migrations
                     b.Property<bool>("Legacy")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("MaxRetries")
+                        .HasColumnType("int");
+
                     b.Property<string>("PackageSource")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");

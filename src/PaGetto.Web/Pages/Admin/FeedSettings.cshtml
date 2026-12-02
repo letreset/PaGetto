@@ -42,6 +42,11 @@
                         @Html.ValidationMessage(prefix + ".DownloadTimeoutSeconds", new { @class = "text-danger" })
                     </div>
                     <div>
+                        <label for="@(idPrefix)MaxRetries" class="form-label">Retries</label>
+                        <input id="@(idPrefix)MaxRetries" name="@(prefix).MaxRetries" value="@mirror.MaxRetries" type="number" min="0" max="@MirrorOptions.MaxRetriesLimit" placeholder="@MirrorOptions.DefaultMaxRetries" class="form-control" style="max-width: 140px" />
+                        @Html.ValidationMessage(prefix + ".MaxRetries", new { @class = "text-danger" })
+                    </div>
+                    <div>
                         <label for="@(idPrefix)AuthType" class="form-label">Authentication</label>
                         <select id="@(idPrefix)AuthType" name="@(prefix).AuthType" class="form-select mirror-auth">
                             <!option value="">None</!option>
