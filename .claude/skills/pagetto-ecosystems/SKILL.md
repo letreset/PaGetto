@@ -7,6 +7,8 @@ description: Per-ecosystem reference for PaGetto feeds (pub, npm, Maven, PyPI, C
 
 Shared rules (artifact model, `[FeedType]`, `FeedChangeAuthorizer`, how to add an ecosystem) are in `AGENTS.md` at the repo root.
 
+Every ecosystem also works through a group feed (see "Group feeds" in `AGENTS.md`) as long as its reads and writes go through `IArtifactDatabase`/`IArtifactStorageService` (or the NuGet services) with the current feed. An endpoint that answers a POST, PUT or DELETE without changing anything needs `[GroupFeedRead]`, or a group sends it to its push target.
+
 ## Ecosystems
 
 - **Dart** is in `Core/Pub/`: `PubVersion` (pub's version order, build metadata included), `PubArchiveReader` and `PubspecYaml` (reads the gzipped tar archive and converts `pubspec.yaml` to JSON; the tar is read by `PubTarReader`, because `System.Formats.Tar` rejects the headers the pub client writes), `PubPackageService` (list, download with mirroring, publish) and `PubUpstreamClient` (mirrors of pub servers; the first mirror that has a package serves it, listings go through `UpstreamListingCache`).

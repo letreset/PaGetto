@@ -36,6 +36,7 @@ The **default feed** (slug `default`) is created on first start, is always a NuG
 Feeds are managed by administrators on **Admin > Feeds**. This needs `Authentication:Mode` set to `Local`, `Entra` or `Hybrid` (see [Authentication](authentication.md)). The `Legacy` mode has no administrators, so only the default feed exists.
 
 - **Create** a feed with **New feed**: a slug, a type, a display name (at most 256 characters) and an optional description (at most 4000 characters). A slug is lowercase letters, digits and hyphens, can't start or end with a hyphen, and is at most 128 characters. It becomes part of the URL, so choose it with care. The type (NuGet, [Dart](dart.md), [npm](npm.md), [Maven](maven.md), [Python](pypi.md), [Rust](cargo.md), [Go](go.md), [Ruby](rubygems.md), [Hex](hex.md), [PHP](composer.md), [CocoaPods](cocoapods.md), [Swift](swift.md), [R](cran.md), [Ivy](ivy.md) or [VSIX](vsix.md)) can't be changed afterwards either.
+- Tick **Group feed** in **New feed** to create a [group feed](#group-feeds), which serves the packages of other feeds of its type. Its settings page opens next, to choose its members.
 - **Reorder** feeds by dragging them. The order is used wherever feeds are listed in the UI.
 - Open a feed's **Settings** to change its display name, description and [settings](#feed-settings).
 - **Delete** a feed with its trash button. This deletes all of its packages from the database and storage. It can't be undone.
@@ -49,7 +50,7 @@ There is also a small JSON API at `/api/v1/feeds`. It only accepts the web UI's 
 | `PUT /api/v1/feeds/{slug}` | Change only the `name` and `description` |
 | `DELETE /api/v1/feeds/{slug}` | Delete the feed and its packages. The default feed returns `409 Conflict` |
 
-Settings, mirrors and the feed order can only be changed in the web UI. Changes made through the API are not written to the [audit log](configuration.md#audit-log).
+The responses also say whether a feed is a group (`isGroup`) and which member a push to it goes to (`pushTargetFeedId`). Settings, mirrors, group members and the feed order can only be changed in the web UI. Changes made through the API are not written to the [audit log](configuration.md#audit-log).
 
 ## Feed settings
 
@@ -75,6 +76,26 @@ Open **Admin > Feeds > Settings** for a feed (`/Admin/Feeds/{slug}/Settings`). E
 Set the values you want for most feeds in configuration, and override only where a feed differs. Changing a global value then updates every feed that still uses the default.
 
 :::
+
+## Group feeds
+
+A **group feed** serves the packages of several feeds of its type through one URL, so a client needs only one source. For example, a group `all` with the members `internal` and `nuget-mirror` gives `https://your-server/feeds/all/v3/index.json` the packages of both. A group stores nothing itself.
+
+Choose the members on the group's settings page (`/Admin/Feeds/{slug}/Settings`, section **Members**): add feeds with **Add member** and order them with the arrows. A member is a feed of the group's type that is not a group itself; groups can't be nested. Through the group:
+
+- The **version lists** of the members are merged. When several members have the same version, the one of the first member in the list is served, and so are its tags (e.g. an npm `latest` dist-tag).
+- A **download** comes from the first member that has the version. NuGet symbol files are read from the members in the same order.
+- A **search** covers every member, and indexes such as the RubyGems `/versions` or the CRAN `PACKAGES` file list the packages of every member.
+- The **mirrors** are those of the first member that has an enabled mirror. A version fetched through them is stored in that member, as if it had been fetched through the member's own URL. The mirrors of later members are not used through the group.
+
+**Permissions:** a user needs the pull permission on the group to use it, and sees through it only the members they may pull from. A member they can't pull from is left out as if it weren't in the group, with its versions and mirrors.
+
+**Pushing:** a group has an optional **push target**, one of its members. A push, yank, unlist or delete sent to the group goes to the push target, and needs the permissions there. Without a push target the group is read-only, and every change is refused the way each client expects from a [read-only feed](#feed-settings).
+
+A group has none of the other settings (overwrites, retention, mirrors, webhook): those of its members apply. Deleting a member feed removes it from its groups. Some things work only on the members themselves:
+
+- Promoting a version from or to a group is refused; promote between the members.
+- The statistics of a group are empty; each member counts the downloads of its own versions.
 
 ## Mirror (read-through cache)
 

@@ -181,6 +181,9 @@ Do `docker rm -f kc-saml ldap-test pagetto-sso` and `docker network rm pagetto-s
 | F3 | `admin` | Create `ui-test`, drag it above Internal, reload | The new order is kept, also in the feed switcher |
 | F4 | `admin` | Change the display name of `ui-test` in its **Settings**, then delete it | Both work; the feed disappears from the switcher |
 | F5 | `admin` | With internet access, run an image older than the [latest release](https://github.com/letreset/PaGetto/releases/latest) (`PAGETTO_TAG=<older version>`) and open Admin > Feeds; then the latest image; then the older image with `UpdateCheck__Enabled=false` | The older image shows "PaGetto X is available; this server runs Y." under the tabs, with **Release notes** opening the GitHub release in a new tab; the latest image and the turned-off check show no notice |
+| F6 | `admin` | Create a feed with slug `ui-group`, type NuGet and **Group feed** ticked | The settings page of `ui-group` opens with a **group** badge and only the General and Members sections; the feed list shows the **group** badge |
+| F7 | `admin` | On `ui-group` > Settings, add Internal and Experimental with **Add member**, move Experimental up, set **Push target** to Internal, save and reload | Members titled Member 1, Member 2 in the new order, a feed already added can't be picked again, the push target is kept; `/feeds/ui-group/` lists the packages of both feeds |
+| F8 | `admin` | Set **Push target** of `ui-group` to Default (not a member) and save | "The push target must be a member of the group." and nothing is saved; delete `ui-group` afterwards |
 
 ## Admin > Feed settings
 
