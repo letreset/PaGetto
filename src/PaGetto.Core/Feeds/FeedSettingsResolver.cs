@@ -143,6 +143,7 @@ public class FeedSettingsResolver : IFeedSettingsResolver
             PackageSource = new Uri(mirror.PackageSource),
             Legacy = mirror.Legacy,
             PackageDownloadTimeoutSeconds = mirror.DownloadTimeoutSeconds ?? 600,
+            MaxRetries = mirror.MaxRetries ?? MirrorOptions.DefaultMaxRetries,
         };
 
         if (mirror.AuthType.HasValue && mirror.AuthType.Value != MirrorAuthenticationType.None)

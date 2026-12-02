@@ -331,6 +331,7 @@ public class FeedSettingsResolverTests
                 PackageSource = "https://api.nuget.org/v3/index.json",
                 Legacy = false,
                 DownloadTimeoutSeconds = 300,
+                MaxRetries = 4,
             });
 
             var result = Assert.Single(_target.GetMirrorOptions(feed));
@@ -339,6 +340,22 @@ public class FeedSettingsResolverTests
             Assert.Equal(new Uri("https://api.nuget.org/v3/index.json"), result.PackageSource);
             Assert.False(result.Legacy);
             Assert.Equal(300, result.PackageDownloadTimeoutSeconds);
+            Assert.Equal(4, result.MaxRetries);
+        }
+
+        [Fact]
+        public void DefaultsMirrorRetries()
+        {
+            var feed = DefaultFeed();
+            feed.Mirrors.Add(new FeedMirror
+            {
+                Enabled = true,
+                PackageSource = "https://api.nuget.org/v3/index.json",
+            });
+
+            var result = Assert.Single(_target.GetMirrorOptions(feed));
+
+            Assert.Equal(MirrorOptions.DefaultMaxRetries, result.MaxRetries);
         }
 
         [Fact]

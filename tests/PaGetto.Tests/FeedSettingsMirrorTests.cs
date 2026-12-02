@@ -215,6 +215,41 @@ public class FeedSettingsMirrorTests : IDisposable
     }
 
     [Fact]
+    public async Task PostWithTooManyMirrorRetriesIsRejected()
+    {
+        using var client = await SignInAsAdminAsync();
+
+        var form = await BaseFormAsync(client);
+        form.Add(new("Mirrors[0].Id", ""));
+        form.Add(new("Mirrors[0].PackageSource", "https://other.test/v3/index.json"));
+        form.Add(new("Mirrors[0].MaxRetries", "9"));
+
+        using var response = await client.PostAsync(SettingsUrl, new FormUrlEncodedContent(form));
+        var body = await response.Content.ReadAsStringAsync();
+
+        Assert.Contains("Mirror 1: the retries must be 0 to 5", body);
+        Assert.Empty(await GetMirrorsAsync());
+    }
+
+    [Fact]
+    public async Task PostSavesMirrorRetries()
+    {
+        using var client = await SignInAsAdminAsync();
+
+        var form = await BaseFormAsync(client);
+        form.Add(new("Mirrors[0].Id", ""));
+        form.Add(new("Mirrors[0].Enabled", "true"));
+        form.Add(new("Mirrors[0].PackageSource", "https://other.test/v3/index.json"));
+        form.Add(new("Mirrors[0].MaxRetries", "0"));
+
+        using var response = await client.PostAsync(SettingsUrl, new FormUrlEncodedContent(form));
+
+        Assert.Contains("Settings saved.", await response.Content.ReadAsStringAsync());
+        var mirror = Assert.Single(await GetMirrorsAsync());
+        Assert.Equal(0, mirror.MaxRetries);
+    }
+
+    [Fact]
     public async Task PostWithValidNumbersSavesThem()
     {
         using var client = await SignInAsAdminAsync();

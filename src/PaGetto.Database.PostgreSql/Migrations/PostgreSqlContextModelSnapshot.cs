@@ -423,6 +423,9 @@ namespace PaGetto.Database.PostgreSql.Migrations
                     b.Property<bool>("Legacy")
                         .HasColumnType("boolean");
 
+                    b.Property<int?>("MaxRetries")
+                        .HasColumnType("integer");
+
                     b.Property<string>("PackageSource")
                         .IsRequired()
                         .HasColumnType("text");

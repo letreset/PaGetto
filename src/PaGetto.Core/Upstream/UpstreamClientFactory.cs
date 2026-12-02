@@ -20,6 +20,7 @@ public partial class UpstreamClientFactory : IUpstreamClientFactory
     private readonly IFeedSettingsResolver _feedSettings;
     private readonly DisabledUpstreamClient _disabled;
     private readonly UpstreamListingCache _listingCache;
+    private readonly UpstreamCircuitBreaker _circuitBreaker;
     private readonly ILoggerFactory _loggerFactory;
     // Allows tests to route upstream requests to an in-memory server. This is deliberately a handler
     // rather than an HttpClient: the app registers a shared HttpClient singleton, and injecting that
@@ -30,12 +31,14 @@ public partial class UpstreamClientFactory : IUpstreamClientFactory
         IFeedSettingsResolver feedSettings,
         DisabledUpstreamClient disabled,
         UpstreamListingCache listingCache,
+        UpstreamCircuitBreaker circuitBreaker,
         ILoggerFactory loggerFactory,
         HttpMessageHandler handlerOverride = null)
     {
         _feedSettings = feedSettings ?? throw new ArgumentNullException(nameof(feedSettings));
         _disabled = disabled ?? throw new ArgumentNullException(nameof(disabled));
         _listingCache = listingCache ?? throw new ArgumentNullException(nameof(listingCache));
+        _circuitBreaker = circuitBreaker ?? throw new ArgumentNullException(nameof(circuitBreaker));
         _loggerFactory = loggerFactory ?? throw new ArgumentNullException(nameof(loggerFactory));
         _handlerOverride = handlerOverride;
     }
@@ -109,10 +112,25 @@ public partial class UpstreamClientFactory : IUpstreamClientFactory
 
     private HttpClient CreateHttpClient(MirrorOptions options, Guid feedId, ILogger logger, bool authenticate = true)
     {
-        var client = new HttpClient(_handlerOverride ?? _sharedHandler, disposeHandler: false);
+        // Without a timeout of its own a mirror keeps HttpClient's default one.
+        var timeout = options.PackageDownloadTimeoutSeconds > 0
+            ? TimeSpan.FromSeconds(options.PackageDownloadTimeoutSeconds)
+            : TimeSpan.FromSeconds(100);
 
-        if (options.PackageDownloadTimeoutSeconds > 0)
-            client.Timeout = TimeSpan.FromSeconds(options.PackageDownloadTimeoutSeconds);
+        // The handler retries, skips unavailable hosts and applies the timeout. It is not disposed
+        // with the client, since disposing it would dispose the shared handler.
+        var handler = new UpstreamResilienceHandler(
+            _handlerOverride ?? _sharedHandler,
+            _circuitBreaker,
+            options.MaxRetries,
+            timeout,
+            _loggerFactory.CreateLogger<UpstreamResilienceHandler>());
+        var client = new HttpClient(handler, disposeHandler: false)
+        {
+            // A little longer than the handler's timeout, which fires first; this one still bounds
+            // reading a response body that HttpClient buffers after the handler has returned.
+            Timeout = timeout + TimeSpan.FromSeconds(1),
+        };
 
         if (authenticate && options.Authentication is { } auth)
         {

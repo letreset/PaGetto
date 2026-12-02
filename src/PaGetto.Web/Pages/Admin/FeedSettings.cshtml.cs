@@ -236,6 +236,7 @@ public class FeedSettingsModel : PageModel
                 PackageSource = m.PackageSource,
                 Legacy = m.Legacy,
                 DownloadTimeoutSeconds = m.DownloadTimeoutSeconds,
+                MaxRetries = m.MaxRetries,
                 AuthType = m.AuthType,
                 AuthUsername = m.AuthUsername,
                 AuthCustomHeaders = m.AuthCustomHeaders,
@@ -302,6 +303,7 @@ public class FeedSettingsModel : PageModel
             mirror.PackageSource = input.PackageSource.Trim();
             mirror.Legacy = input.Legacy;
             mirror.DownloadTimeoutSeconds = input.DownloadTimeoutSeconds;
+            mirror.MaxRetries = input.MaxRetries;
             mirror.AuthType = input.AuthType;
             mirror.AuthUsername = string.IsNullOrWhiteSpace(input.AuthUsername) ? null : input.AuthUsername.Trim();
             mirror.AuthCustomHeaders = string.IsNullOrWhiteSpace(input.AuthCustomHeaders) ? null : input.AuthCustomHeaders.Trim();
@@ -540,6 +542,13 @@ public class FeedSettingsModel : PageModel
         {
             ValidateOverride(false, $"{nameof(Mirrors)}[{i}].{nameof(MirrorInput.DownloadTimeoutSeconds)}", Mirrors[i].DownloadTimeoutSeconds, 1,
                 $"Mirror {i + 1}: the download timeout must be at least 1 second, or empty for the default.");
+
+            if (Mirrors[i].MaxRetries is < 0 or > MirrorOptions.MaxRetriesLimit)
+            {
+                ModelState.AddModelError(
+                    $"{nameof(Mirrors)}[{i}].{nameof(MirrorInput.MaxRetries)}",
+                    $"Mirror {i + 1}: the retries must be 0 to {MirrorOptions.MaxRetriesLimit}, or empty for the default.");
+            }
         }
     }
 
@@ -565,6 +574,7 @@ public class FeedSettingsModel : PageModel
         public string PackageSource { get; set; }
         public bool Legacy { get; set; }
         public int? DownloadTimeoutSeconds { get; set; }
+        public int? MaxRetries { get; set; }
         public MirrorAuthenticationType? AuthType { get; set; }
         public string AuthUsername { get; set; }
         public string AuthPasswordNew { get; set; }

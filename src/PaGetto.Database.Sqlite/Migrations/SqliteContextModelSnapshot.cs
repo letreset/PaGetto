@@ -405,6 +405,9 @@ namespace PaGetto.Database.Sqlite.Migrations
                     b.Property<bool>("Legacy")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("MaxRetries")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("PackageSource")
                         .IsRequired()
                         .HasColumnType("TEXT");

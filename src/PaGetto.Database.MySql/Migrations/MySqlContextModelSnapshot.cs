@@ -424,6 +424,9 @@ namespace PaGetto.Database.MySql.Migrations
                     b.Property<bool>("Legacy")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<int?>("MaxRetries")
+                        .HasColumnType("int");
+
                     b.Property<string>("PackageSource")
                         .IsRequired()
                         .HasColumnType("longtext");

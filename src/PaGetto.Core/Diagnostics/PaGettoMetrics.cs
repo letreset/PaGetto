@@ -24,6 +24,21 @@ public static class PaGettoMetrics
         unit: "{failure}",
         description: "Mirror requests that failed: an error, or an answer other than success or 404.");
 
+    private static readonly Counter<long> UpstreamRetries = Meter.CreateCounter<long>(
+        "pagetto.upstream.retries",
+        unit: "{retry}",
+        description: "Mirror requests sent again after a passing failure, by host (server.address).");
+
+    private static readonly Counter<long> UpstreamSkipped = Meter.CreateCounter<long>(
+        "pagetto.upstream.skipped",
+        unit: "{request}",
+        description: "Mirror requests not sent because their host failed repeatedly and is skipped for a while, by host (server.address).");
+
+    private static readonly UpDownCounter<long> UpstreamUnavailable = Meter.CreateUpDownCounter<long>(
+        "pagetto.upstream.unavailable",
+        unit: "{host}",
+        description: "Upstream hosts that are skipped for now because they failed repeatedly, by host (server.address).");
+
     private static readonly Counter<long> IndexCacheLookups = Meter.CreateCounter<long>(
         "pagetto.index.lookups",
         unit: "{lookup}",
@@ -49,6 +64,21 @@ public static class PaGettoMetrics
         UpstreamFailures.Add(1);
     }
 
+    public static void RecordUpstreamRetry(string host)
+    {
+        UpstreamRetries.Add(1, ServerAddress(host));
+    }
+
+    public static void RecordUpstreamSkipped(string host)
+    {
+        UpstreamSkipped.Add(1, ServerAddress(host));
+    }
+
+    public static void RecordUpstreamUnavailable(string host, bool unavailable)
+    {
+        UpstreamUnavailable.Add(unavailable ? 1 : -1, ServerAddress(host));
+    }
+
     public static void RecordIndexLookup(bool hit)
     {
         IndexCacheLookups.Add(1, CacheResult(hit));
@@ -68,6 +98,11 @@ public static class PaGettoMetrics
         {
             PackagesRemoved.Add(count, new KeyValuePair<string, object>("pagetto.removal.reason", unusedMirror ? "unused_mirror" : "retention"));
         }
+    }
+
+    private static KeyValuePair<string, object> ServerAddress(string host)
+    {
+        return new KeyValuePair<string, object>("server.address", host);
     }
 
     private static KeyValuePair<string, object> CacheResult(bool hit)

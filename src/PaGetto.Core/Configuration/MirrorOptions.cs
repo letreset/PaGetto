@@ -28,6 +28,23 @@ public class MirrorOptions : IValidatableObject
     [Range(0, int.MaxValue)]
     public int PackageDownloadTimeoutSeconds { get; set; } = 600;
 
+    /// <summary>
+    /// The default of <see cref="MaxRetries"/>.
+    /// </summary>
+    public const int DefaultMaxRetries = 2;
+
+    /// <summary>
+    /// The highest <see cref="MaxRetries"/>.
+    /// </summary>
+    public const int MaxRetriesLimit = 5;
+
+    /// <summary>
+    /// How often a GET or HEAD request to the package source is sent again after a passing failure
+    /// (a connection error, 408, 429 or a 5xx answer). 0 turns retries off.
+    /// </summary>
+    [Range(0, MaxRetriesLimit)]
+    public int MaxRetries { get; set; } = DefaultMaxRetries;
+
     public MirrorAuthenticationOptions Authentication { get; set; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
