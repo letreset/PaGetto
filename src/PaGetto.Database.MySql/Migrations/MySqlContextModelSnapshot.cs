@@ -343,6 +343,9 @@ namespace PaGetto.Database.MySql.Migrations
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<int?>("UpstreamIndexCacheSeconds")
+                        .HasColumnType("int");
+
                     b.Property<int?>("UpstreamListingCacheSeconds")
                         .HasColumnType("int");
 

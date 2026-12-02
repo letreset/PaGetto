@@ -54,7 +54,7 @@ public partial class CranUpstreamClient
     /// <summary>
     /// The current version of every package on the feed's mirrors, by lowercased name. A package
     /// on several mirrors is the first mirror's. Each mirror's index is cached for the feed's
-    /// upstream listing cache duration.
+    /// upstream index cache duration.
     /// </summary>
     public virtual async Task<IReadOnlyDictionary<string, CranUpstreamVersion>> GetIndexAsync(Feed feed, CancellationToken cancellationToken)
     {
@@ -97,7 +97,7 @@ public partial class CranUpstreamClient
         IReadOnlyList<MirrorOptions> candidates = current == null ? mirrors : [current.Mirror];
 
         var archived = await CachedAsync<CranUpstreamVersion>(
-            feed,
+            _feedSettings.GetUpstreamListingCacheDuration(feed),
             ("cran-archive", feed.Id, feed.UpdatedAtUtc.Ticks, key),
             async token =>
             {
@@ -171,11 +171,12 @@ public partial class CranUpstreamClient
     private async Task<List<IReadOnlyDictionary<string, CranUpstreamVersion>>> GetMirrorIndexesAsync(Feed feed, CancellationToken cancellationToken)
     {
         // One entry per mirror, so the cache counts this large listing as small. It is kept once
-        // per feed, and only for the listing cache duration. The mirrors are asked at once; their
+        // per feed, and only for the index cache duration. The mirrors are asked at once; their
         // indexes are kept in the mirrors' order.
+        var cacheDuration = _feedSettings.GetUpstreamIndexCacheDuration(feed);
         var indexes = await Task.WhenAll(_feedSettings.GetMirrorOptions(feed).Select(mirror =>
             CachedAsync<IReadOnlyDictionary<string, CranUpstreamVersion>>(
-                feed,
+                cacheDuration,
                 ("cran-index", feed.Id, feed.UpdatedAtUtc.Ticks, mirror.PackageSource.AbsoluteUri),
                 async token => await TryReadIndexAsync(mirror, feed.Id, token) is { } read ? [read] : [],
                 cancellationToken)));
@@ -336,12 +337,11 @@ public partial class CranUpstreamClient
     }
 
     private async Task<IReadOnlyList<T>> CachedAsync<T>(
-        Feed feed,
+        TimeSpan cacheDuration,
         object key,
         Func<CancellationToken, Task<IReadOnlyList<T>>> list,
         CancellationToken cancellationToken)
     {
-        var cacheDuration = _feedSettings.GetUpstreamListingCacheDuration(feed);
         if (cacheDuration <= TimeSpan.Zero)
         {
             return await list(cancellationToken);

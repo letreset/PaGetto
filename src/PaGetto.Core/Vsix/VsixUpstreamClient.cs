@@ -45,7 +45,7 @@ public partial class VsixUpstreamClient
 
     /// <summary>
     /// The extensions of the feed's mirrors, by lowercased identifier. An extension on several
-    /// mirrors is the first mirror's. Each mirror's feed is cached for the feed's upstream listing
+    /// mirrors is the first mirror's. Each mirror's feed is cached for the feed's upstream index
     /// cache duration.
     /// </summary>
     public virtual async Task<IReadOnlyDictionary<string, VsixUpstreamEntry>> GetIndexAsync(Feed feed, CancellationToken cancellationToken)
@@ -54,9 +54,9 @@ public partial class VsixUpstreamClient
         foreach (var mirror in _feedSettings.GetMirrorOptions(feed))
         {
             // One entry per mirror, so the cache counts the whole feed as one listing. It is kept
-            // once per feed, and only for the listing cache duration.
+            // once per feed, and only for the index cache duration.
             var index = await CachedAsync<IReadOnlyDictionary<string, VsixUpstreamEntry>>(
-                feed,
+                _feedSettings.GetUpstreamIndexCacheDuration(feed),
                 ("vsix-feed", feed.Id, feed.UpdatedAtUtc.Ticks, mirror.PackageSource.AbsoluteUri),
                 async token => await TryReadFeedAsync(mirror, feed.Id, token) is { } read ? [read] : [],
                 cancellationToken);
@@ -232,12 +232,11 @@ public partial class VsixUpstreamClient
     }
 
     private async Task<IReadOnlyList<T>> CachedAsync<T>(
-        Feed feed,
+        TimeSpan cacheDuration,
         object key,
         Func<CancellationToken, Task<IReadOnlyList<T>>> list,
         CancellationToken cancellationToken)
     {
-        var cacheDuration = _feedSettings.GetUpstreamListingCacheDuration(feed);
         if (cacheDuration <= TimeSpan.Zero)
         {
             return await list(cancellationToken);

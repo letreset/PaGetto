@@ -169,6 +169,58 @@ public class FeedSettingsMirrorTests : IDisposable
         Assert.Null((await GetDefaultFeedAsync()).UpstreamListingCacheSeconds);
     }
 
+    [Fact]
+    public async Task GetShowsTheUpstreamIndexCacheOnlyForFeedsThatReadWholeIndexes()
+    {
+        await _app.CreateRubyGemsFeedAsync("gems");
+        using var client = await SignInAsAdminAsync();
+
+        var nuget = await client.GetStringAsync(SettingsUrl);
+        var gems = await client.GetStringAsync("/Admin/Feeds/gems/Settings");
+
+        Assert.DoesNotContain("Upstream index cache", nuget);
+        Assert.Contains("Upstream index cache", gems);
+        Assert.Contains("Same as the listing cache", gems);
+    }
+
+    [Fact]
+    public async Task PostSavesUpstreamIndexCacheOverride()
+    {
+        using var client = await SignInAsAdminAsync();
+
+        var form = await BaseFormAsync(client);
+        form.RemoveAll(f => f.Key == "UseGlobalIndexCache");
+        form.Add(new("UpstreamIndexCacheSeconds", "3600"));
+
+        using var response = await client.PostAsync(SettingsUrl, new FormUrlEncodedContent(form));
+        var body = await response.Content.ReadAsStringAsync();
+
+        Assert.Contains("Settings saved.", body);
+        var feed = await GetDefaultFeedAsync();
+        Assert.Equal(3600, feed.UpstreamIndexCacheSeconds);
+        Assert.Null(feed.UpstreamListingCacheSeconds);
+    }
+
+    [Fact]
+    public async Task PostWithNegativeUpstreamIndexCacheIsRejected()
+    {
+        await _app.CreateRubyGemsFeedAsync("gems");
+        using var client = await SignInAsAdminAsync();
+        const string gemsSettingsUrl = "/Admin/Feeds/gems/Settings";
+
+        var form = await BaseFormAsync(client, gemsSettingsUrl);
+        form.RemoveAll(f => f.Key == "UseGlobalIndexCache");
+        form.Add(new("UpstreamIndexCacheSeconds", "-1"));
+
+        using var response = await client.PostAsync(gemsSettingsUrl, new FormUrlEncodedContent(form));
+        var body = await response.Content.ReadAsStringAsync();
+
+        Assert.Contains("The upstream index cache duration must be 0 or more seconds.", body);
+        using var scope = _app.Services.CreateScope();
+        var feed = await scope.ServiceProvider.GetRequiredService<IFeedService>().GetFeedBySlugAsync("gems", CancellationToken.None);
+        Assert.Null(feed.UpstreamIndexCacheSeconds);
+    }
+
     [Theory]
     [InlineData("UseGlobalMaxSize", "MaxPackageSizeMiB", "-1", "The max package size must be at least 1 MiB.")]
     [InlineData("UseGlobalMaxSize", "MaxPackageSizeMiB", "0", "The max package size must be at least 1 MiB.")]
@@ -433,11 +485,11 @@ public class FeedSettingsMirrorTests : IDisposable
     }
 
     /// <summary>The non-mirror fields of the settings form, all left on their global defaults.</summary>
-    private static async Task<List<KeyValuePair<string, string>>> BaseFormAsync(HttpClient client)
+    private static async Task<List<KeyValuePair<string, string>>> BaseFormAsync(HttpClient client, string settingsUrl = SettingsUrl)
     {
         return
         [
-            new("__RequestVerificationToken", ExtractAntiforgeryToken(await client.GetStringAsync(SettingsUrl))),
+            new("__RequestVerificationToken", ExtractAntiforgeryToken(await client.GetStringAsync(settingsUrl))),
             new("Name", "Default"),
             new("UseGlobalReadOnly", "true"),
             new("UseGlobalOverwrite", "true"),
@@ -449,6 +501,7 @@ public class FeedSettingsMirrorTests : IDisposable
             new("UseGlobalRetentionPrerelease", "true"),
             new("UseGlobalRetentionOlderMajorPrereleases", "true"),
             new("UseGlobalListingCache", "true"),
+            new("UseGlobalIndexCache", "true"),
         ];
     }
 

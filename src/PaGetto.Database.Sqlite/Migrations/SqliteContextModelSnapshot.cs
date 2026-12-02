@@ -328,6 +328,9 @@ namespace PaGetto.Database.Sqlite.Migrations
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("UpstreamIndexCacheSeconds")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int?>("UpstreamListingCacheSeconds")
                         .HasColumnType("INTEGER");
 

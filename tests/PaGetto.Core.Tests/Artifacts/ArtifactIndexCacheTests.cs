@@ -98,6 +98,19 @@ public class ArtifactIndexCacheTests
         }
 
         [Fact]
+        public void IsTheUpstreamIndexDurationWhenTheFeedSetsOne()
+        {
+            var feed = new Feed
+            {
+                UpstreamListingCacheSeconds = 60,
+                UpstreamIndexCacheSeconds = 3600,
+                Mirrors = [new FeedMirror { PackageSource = "https://upstream.test/", Enabled = true }],
+            };
+
+            Assert.Equal(TimeSpan.FromSeconds(3600), ArtifactIndexCache.GetMirroredIndexDuration(Settings(), feed));
+        }
+
+        [Fact]
         public void IsZeroForAFeedWithMirrorsWhoseListingsAreNotCached()
         {
             var feed = new Feed

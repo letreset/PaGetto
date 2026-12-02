@@ -31,8 +31,8 @@ public sealed class ArtifactIndexCache : IDisposable
     private readonly MemoryCache _cache = new(new MemoryCacheOptions { SizeLimit = SizeLimit });
 
     /// <summary>
-    /// How long an index that includes what the feed's mirrors list is kept: as long as those
-    /// listings are, or <see cref="LocalIndexDuration"/> when the feed has no mirrors.
+    /// How long an index that includes what the feed's mirrors list is kept: the feed's upstream
+    /// index cache duration, or <see cref="LocalIndexDuration"/> when the feed has no mirrors.
     /// </summary>
     public static TimeSpan GetMirroredIndexDuration(IFeedSettingsResolver feedSettings, Feed feed)
     {
@@ -40,7 +40,7 @@ public sealed class ArtifactIndexCache : IDisposable
 
         return feedSettings.GetMirrorOptions(feed).Count == 0
             ? LocalIndexDuration
-            : feedSettings.GetUpstreamListingCacheDuration(feed);
+            : feedSettings.GetUpstreamIndexCacheDuration(feed);
     }
 
     /// <summary>

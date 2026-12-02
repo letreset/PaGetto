@@ -341,6 +341,9 @@ namespace PaGetto.Database.SqlServer.Migrations
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("UpstreamIndexCacheSeconds")
+                        .HasColumnType("int");
+
                     b.Property<int?>("UpstreamListingCacheSeconds")
                         .HasColumnType("int");
 

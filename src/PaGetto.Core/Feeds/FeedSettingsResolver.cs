@@ -96,6 +96,16 @@ public class FeedSettingsResolver : IFeedSettingsResolver
         return seconds > 0 ? TimeSpan.FromSeconds(seconds) : TimeSpan.Zero;
     }
 
+    public TimeSpan GetUpstreamIndexCacheDuration(Feed feed)
+    {
+        var seconds = feed?.UpstreamIndexCacheSeconds ?? _options.Value.UpstreamIndexCacheSeconds;
+
+        if (seconds == null)
+            return GetUpstreamListingCacheDuration(feed);
+
+        return seconds > 0 ? TimeSpan.FromSeconds(seconds.Value) : TimeSpan.Zero;
+    }
+
     public int GetMirrorCacheRetentionDays(Feed feed)
     {
         return Math.Max(0, feed?.MirrorCacheRetentionDays ?? _options.Value.MirrorCacheRetentionDays);

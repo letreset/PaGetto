@@ -61,6 +61,34 @@ public class CranUpstreamClientTests
         }
 
         [Fact]
+        public async Task KeepsTheIndexForTheIndexCacheDurationRatherThanTheListingCacheDuration()
+        {
+            FeedSettings.Setup(s => s.GetUpstreamIndexCacheDuration(It.IsAny<Feed>())).Returns(TimeSpan.FromHours(1));
+            AddMirror("https://cran.example.com");
+            Responses["https://cran.example.com/src/contrib/PACKAGES.gz"] = Gzip("Package: zoo\nVersion: 1.0\n");
+            await Target.GetIndexAsync(Feed, CancellationToken.None);
+
+            Responses["https://cran.example.com/src/contrib/PACKAGES.gz"] = Gzip("Package: zoo\nVersion: 2.0\n");
+            var index = await Target.GetIndexAsync(Feed, CancellationToken.None);
+
+            Assert.Equal("1.0", index["zoo"].Version.Text);
+        }
+
+        [Fact]
+        public async Task ReadsTheIndexAgainWhenTheIndexCacheIsOff()
+        {
+            FeedSettings.Setup(s => s.GetUpstreamListingCacheDuration(It.IsAny<Feed>())).Returns(TimeSpan.FromHours(1));
+            AddMirror("https://cran.example.com");
+            Responses["https://cran.example.com/src/contrib/PACKAGES.gz"] = Gzip("Package: zoo\nVersion: 1.0\n");
+            await Target.GetIndexAsync(Feed, CancellationToken.None);
+
+            Responses["https://cran.example.com/src/contrib/PACKAGES.gz"] = Gzip("Package: zoo\nVersion: 2.0\n");
+            var index = await Target.GetIndexAsync(Feed, CancellationToken.None);
+
+            Assert.Equal("2.0", index["zoo"].Version.Text);
+        }
+
+        [Fact]
         public async Task ThePackageOfTheFirstMirrorWinsAndMirrorsThatFailAreSkipped()
         {
             AddMirror("https://down.example.com");
@@ -161,18 +189,19 @@ public class CranUpstreamClientTests
 
         protected FactsBase()
         {
-            var feedSettings = new Mock<IFeedSettingsResolver>();
-            feedSettings.Setup(s => s.GetMirrorOptions(It.IsAny<Feed>())).Returns(_mirrors);
-            feedSettings.Setup(s => s.GetUpstreamListingCacheDuration(It.IsAny<Feed>())).Returns(TimeSpan.Zero);
+            FeedSettings.Setup(s => s.GetMirrorOptions(It.IsAny<Feed>())).Returns(_mirrors);
+            FeedSettings.Setup(s => s.GetUpstreamListingCacheDuration(It.IsAny<Feed>())).Returns(TimeSpan.Zero);
+            FeedSettings.Setup(s => s.GetUpstreamIndexCacheDuration(It.IsAny<Feed>())).Returns(TimeSpan.Zero);
 
             var clients = new Mock<IUpstreamClientFactory>();
             clients
                 .Setup(c => c.CreateHttpClient(It.IsAny<MirrorOptions>(), It.IsAny<Guid>(), It.IsAny<bool>()))
                 .Returns(() => new HttpClient(new StubHandler(Responses)));
 
-            Target = new CranUpstreamClient(feedSettings.Object, clients.Object, new UpstreamListingCache(), NullLogger<CranUpstreamClient>.Instance);
+            Target = new CranUpstreamClient(FeedSettings.Object, clients.Object, new UpstreamListingCache(), NullLogger<CranUpstreamClient>.Instance);
         }
 
+        protected Mock<IFeedSettingsResolver> FeedSettings { get; } = new();
         protected Feed Feed { get; } = new Feed { Id = Guid.NewGuid(), Slug = "r", Type = FeedType.Cran };
         protected Dictionary<string, byte[]> Responses { get; } = [];
         protected CranUpstreamClient Target { get; }

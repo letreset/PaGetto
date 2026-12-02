@@ -26,6 +26,13 @@ public interface IFeedSettingsResolver
     TimeSpan GetUpstreamListingCacheDuration(Feed feed);
 
     /// <summary>
+    /// How long a mirror's whole index (such as the RubyGems <c>/versions</c> or a CRAN
+    /// <c>PACKAGES.gz</c>) and the feed's indexes built from it are cached. The listing cache
+    /// duration unless the feed or the configuration sets its own. Zero when the cache is off.
+    /// </summary>
+    TimeSpan GetUpstreamIndexCacheDuration(Feed feed);
+
+    /// <summary>
     /// After how many days without a download a mirrored version of the feed is removed. Zero
     /// when they are kept.
     /// </summary>

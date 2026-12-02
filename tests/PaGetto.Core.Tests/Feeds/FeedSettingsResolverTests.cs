@@ -292,6 +292,69 @@ public class FeedSettingsResolverTests
         }
     }
 
+    public class GetUpstreamIndexCacheDuration : FeedSettingsResolverTests
+    {
+        [Fact]
+        public void IsTheGlobalListingDurationByDefault()
+        {
+            _globalOptions.UpstreamListingCacheSeconds = 120;
+
+            var result = _target.GetUpstreamIndexCacheDuration(DefaultFeed());
+
+            Assert.Equal(TimeSpan.FromSeconds(120), result);
+        }
+
+        [Fact]
+        public void IsTheFeedListingDurationWhenNoIndexDurationIsSet()
+        {
+            _globalOptions.UpstreamListingCacheSeconds = 120;
+            var feed = DefaultFeed();
+            feed.UpstreamListingCacheSeconds = 30;
+
+            var result = _target.GetUpstreamIndexCacheDuration(feed);
+
+            Assert.Equal(TimeSpan.FromSeconds(30), result);
+        }
+
+        [Fact]
+        public void GlobalIndexDurationWinsOverListingDurations()
+        {
+            _globalOptions.UpstreamListingCacheSeconds = 120;
+            _globalOptions.UpstreamIndexCacheSeconds = 3600;
+            var feed = DefaultFeed();
+            feed.UpstreamListingCacheSeconds = 30;
+
+            var result = _target.GetUpstreamIndexCacheDuration(feed);
+
+            Assert.Equal(TimeSpan.FromSeconds(3600), result);
+        }
+
+        [Fact]
+        public void FeedOverrideWinsOverGlobalAndLeavesTheListingDuration()
+        {
+            _globalOptions.UpstreamListingCacheSeconds = 300;
+            _globalOptions.UpstreamIndexCacheSeconds = 3600;
+            var feed = DefaultFeed();
+            feed.UpstreamIndexCacheSeconds = 600;
+
+            var result = _target.GetUpstreamIndexCacheDuration(feed);
+
+            Assert.Equal(TimeSpan.FromSeconds(600), result);
+            Assert.Equal(TimeSpan.FromSeconds(300), _target.GetUpstreamListingCacheDuration(feed));
+        }
+
+        [Fact]
+        public void FeedOverrideOfZeroDisablesTheCache()
+        {
+            var feed = DefaultFeed();
+            feed.UpstreamIndexCacheSeconds = 0;
+
+            var result = _target.GetUpstreamIndexCacheDuration(feed);
+
+            Assert.Equal(TimeSpan.Zero, result);
+        }
+    }
+
     public class GetMirrorOptions : FeedSettingsResolverTests
     {
         [Fact]
