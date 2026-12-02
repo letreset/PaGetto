@@ -66,6 +66,7 @@ Open **Admin > Feeds > Settings** for a feed (`/Admin/Feeds/{slug}/Settings`). E
 | Max package size (MiB) | `MaxPackageSizeMiB` | Largest package or symbol package this feed accepts, at least 1 MiB. It can only lower the global value, which caps every request; larger pushes get `413 Payload Too Large` |
 | Retention | `Retention` (NuGet feeds) | How many major versions, minor versions per major, patch versions per minor and prerelease versions per patch to keep, each 0 or more. `0` keeps none of them except the version being pushed. On a NuGet feed an override left empty falls back to the global value; other feeds have no global value and apply their limits within an hour. **Prereleases of older majors** deletes prereleases below the latest stable major (`DeletePrereleasesOfOlderMajors`). See [auto-deletion](configuration.md#package-auto-deletion). |
 | Upstream listing cache (seconds) | `UpstreamListingCacheSeconds` | How long mirrored version lists are reused before asking the upstreams again. See [upstream listing cache](#upstream-listing-cache). |
+| Upstream index cache (seconds) | `UpstreamIndexCacheSeconds` | How long a mirror's whole index and the feed's index built from it are reused (RubyGems, CRAN, VSIX and CocoaPods feeds). Empty uses the listing cache duration. See [upstream listing cache](#upstream-listing-cache). |
 | Block malicious packages | `BlockMaliciousPackages` | Whether versions that the malicious packages data lists are refused from the feed's mirrors. Only shown for feed types the data covers. See [Malicious packages](malicious-packages.md). |
 | Quarantine vulnerable versions | `QuarantineSeverity` | Hold back versions with a known vulnerability of this severity or higher, and new versions until their first scan. See [Quarantine](quarantine.md). |
 | Quarantine malicious packages | `QuarantineMaliciousPackages` | Hold back new versions that the malicious packages data lists, published ones too. See [Quarantine](quarantine.md). |
@@ -191,12 +192,31 @@ PaGetto therefore keeps each upstream listing in memory for a short time, per fe
 - With several mirrors, the merged listing of all mirrors is cached.
 - When no upstream has the package, that is kept for 30 seconds at most, so build tools that ask for many names no mirror has (the go command trying each prefix of a module path, pip asking every index for every package) don't reach the upstreams on every request. When an upstream fails, nothing is kept and the next request asks again.
 - Concurrent requests for a package that is not cached share one upstream call, so a burst of restores (for example many build agents starting at once, or the moment an entry expires) queries each upstream once per package instead of once per request. A client that disconnects stops waiting, but the shared call continues for the others until the upstream answers or times out.
-- The index files built from a whole feed (RubyGems `/versions`, CRAN `PACKAGES` and the VSIX `atom.xml`, which include what the mirrors list) are kept for the same duration. A package published, yanked or deleted on the feed shows in them at once.
+- The index files built from a whole feed (RubyGems `/versions`, CRAN `PACKAGES`, the VSIX `atom.xml` and the CocoaPods index shards, which include what the mirrors list) are kept for the same duration, unless the feed has an index cache duration (see below). A package published, yanked or deleted on the feed shows in them at once.
 - Package downloads are not cached here: a downloaded package is stored in the feed and served locally from then on.
 - Saving the feed's settings (for example adding, removing or reordering a mirror) invalidates the feed's cached listings.
 - The cache lives in the memory of each PaGetto instance and is empty after a restart.
 
 The tradeoff is freshness: a version newly published to an upstream shows up in this feed with a delay of up to the cache duration. Lower the value, or set it to `0`, for a feed where new upstream versions must be visible immediately.
+
+#### Index cache
+
+Some mirrors also publish one index of all their packages, which a RubyGems, CRAN, VSIX or CocoaPods feed reads whole: the RubyGems `/versions` (tens of MiB on rubygems.org), a CRAN `PACKAGES.gz`, a VSIX gallery feed and the CocoaPods index shards. These change with every package published upstream and are costly to read and to merge into the feed's own index, so they often deserve a longer lifetime than the listing of one package. On those feeds the settings page has **Upstream index cache** below the listing cache; globally it is `UpstreamIndexCacheSeconds`:
+
+```json
+{
+    ...
+
+    "UpstreamListingCacheSeconds": 300,
+    "UpstreamIndexCacheSeconds": 3600,
+
+    ...
+}
+```
+
+- A feed's own value wins, then `UpstreamIndexCacheSeconds`. When neither is set (the default), the index uses the listing cache duration, so existing feeds behave as before.
+- `0` turns the index cache off without touching the listing cache.
+- The listing of one package (a gem's `/info`, a CRAN package's archive) keeps the listing cache duration.
 
 :::info
 
