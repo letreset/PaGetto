@@ -507,6 +507,9 @@ The metrics of ASP.NET Core and Kestrel (requests, durations, connections), Http
 |---|---|---|
 | `pagetto.upstream.listing.lookups` | `pagetto.cache.result` (`hit`, `miss`) | Lookups of mirrors' package listings, and whether the [upstream listing cache](#upstream-listing-cache) had them |
 | `pagetto.upstream.failures` | | Mirror requests that failed or answered with an error other than 404 |
+| `pagetto.upstream.retries` | `server.address` | Mirror requests sent again after a passing failure (see [retries](feeds.md#retries-and-unavailable-upstreams)) |
+| `pagetto.upstream.skipped` | `server.address` | Mirror requests not sent because their host failed repeatedly and is skipped for a while |
+| `pagetto.upstream.unavailable` | `server.address` | Upstream hosts that are skipped right now (an up-down counter) |
 | `pagetto.index.lookups` | `pagetto.cache.result` | Lookups of indexes built from a whole feed (RubyGems `/versions`, CRAN `PACKAGES`, the VSIX gallery, …) |
 | `pagetto.packages.stored` | `pagetto.feed.type`, `pagetto.package.source` (`published`, `mirrored`) | Package versions stored |
 | `pagetto.packages.removed` | `pagetto.removal.reason` (`retention`, `unused_mirror`) | Package versions removed by the [retention cleanup](#package-auto-deletion) |
