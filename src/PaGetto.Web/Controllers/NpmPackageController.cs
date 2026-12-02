@@ -75,6 +75,7 @@ public class NpmPackageController : Controller
     // npm audit: the package names and versions in use, usually gzipped. The advisories come from
     // the vulnerability findings of the feed's stored versions, or, while scanning is off, from
     // the feed's mirrors; the feed's own packages are not sent to them.
+    [GroupFeedRead]
     public async Task<IActionResult> Audit(CancellationToken cancellationToken)
     {
         if (Request.ContentLength > MaxAuditRequestBytes)

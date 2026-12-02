@@ -45,7 +45,8 @@ public sealed class ArtifactIndexCache : IDisposable
 
     /// <summary>
     /// Returns the cached index named <paramref name="index"/> of <paramref name="feed"/>, or builds
-    /// and caches it for <paramref name="duration"/>. A duration of zero or less builds it every time.
+    /// and caches it for <paramref name="duration"/>. A duration of zero or less builds it every time,
+    /// as does a group feed.
     /// </summary>
     /// <param name="feed">The feed, as read for the current request.</param>
     /// <param name="index">
@@ -74,7 +75,8 @@ public sealed class ArtifactIndexCache : IDisposable
         ArgumentNullException.ThrowIfNull(build);
         ArgumentNullException.ThrowIfNull(getSize);
 
-        if (duration <= TimeSpan.Zero)
+        // A group's index depends on which of its members the caller may read, so it is not shared.
+        if (duration <= TimeSpan.Zero || feed.IsGroup)
         {
             return await build();
         }

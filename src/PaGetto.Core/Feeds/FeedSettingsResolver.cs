@@ -11,10 +11,19 @@ namespace PaGetto.Core.Feeds;
 public class FeedSettingsResolver : IFeedSettingsResolver
 {
     private readonly IOptionsSnapshot<PaGettoOptions> _options;
+    private readonly IFeedContext _feedContext;
 
     public FeedSettingsResolver(IOptionsSnapshot<PaGettoOptions> options)
+        : this(options, feedContext: null)
+    {
+    }
+
+    /// <param name="options">The global settings.</param>
+    /// <param name="feedContext">The current request's feed, for the mirrors of a group feed; null for none.</param>
+    public FeedSettingsResolver(IOptionsSnapshot<PaGettoOptions> options, IFeedContext feedContext)
     {
         _options = options ?? throw new ArgumentNullException(nameof(options));
+        _feedContext = feedContext;
     }
 
     public PackageOverwriteAllowed GetAllowPackageOverwrites(Feed feed)
@@ -29,6 +38,10 @@ public class FeedSettingsResolver : IFeedSettingsResolver
 
     public bool GetIsReadOnlyMode(Feed feed)
     {
+        // A group stores nothing itself: what is pushed to it goes to its push target instead.
+        if (feed?.IsGroup == true)
+            return true;
+
         return feed?.IsReadOnlyMode ?? _options.Value.IsReadOnlyMode;
     }
 
@@ -90,11 +103,15 @@ public class FeedSettingsResolver : IFeedSettingsResolver
 
     public bool GetBlockMaliciousPackages(Feed feed)
     {
+        feed = GetMirrorFeed(feed);
+
         return feed?.BlockMaliciousPackages ?? _options.Value.MaliciousPackages.Enabled;
     }
 
     public IReadOnlyList<MirrorOptions> GetMirrorOptions(Feed feed)
     {
+        feed = GetMirrorFeed(feed);
+
         if (feed?.Mirrors == null)
             return [];
 
@@ -103,6 +120,19 @@ public class FeedSettingsResolver : IFeedSettingsResolver
             .OrderBy(m => m.SortOrder)
             .Select(ToMirrorOptions)
             .ToList();
+    }
+
+    /// <summary>
+    /// The feed whose mirrors <paramref name="feed"/> uses: a group feed uses those of its mirror
+    /// member (see <see cref="IFeedContext.GroupMirrorMember"/>), and has none outside the request
+    /// that reads it.
+    /// </summary>
+    private Feed GetMirrorFeed(Feed feed)
+    {
+        if (feed?.IsGroup != true)
+            return feed;
+
+        return _feedContext?.CurrentFeed?.Id == feed.Id ? _feedContext.GroupMirrorMember : null;
     }
 
     private static MirrorOptions ToMirrorOptions(FeedMirror mirror)

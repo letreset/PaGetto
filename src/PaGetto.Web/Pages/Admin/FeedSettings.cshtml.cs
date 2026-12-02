@@ -146,6 +146,23 @@ public class FeedSettingsModel : PageModel
     [BindProperty]
     public bool QuarantineMaliciousPackages { get; set; }
 
+    /// <summary>
+    /// The members of a group feed, in the order they are read.
+    /// </summary>
+    [BindProperty]
+    public List<Guid> GroupMemberIds { get; set; } = [];
+
+    /// <summary>
+    /// The member a push to a group feed goes to; null makes the group read-only.
+    /// </summary>
+    [BindProperty]
+    public Guid? PushTargetFeedId { get; set; }
+
+    /// <summary>
+    /// The feeds a group feed can contain: the other feeds of its type that are not groups.
+    /// </summary>
+    public List<Feed> GroupCandidates { get; set; } = [];
+
     public string SuccessMessage { get; set; }
     public string ErrorMessage { get; set; }
 
@@ -359,6 +376,56 @@ public class FeedSettingsModel : PageModel
         if (Feed == null) return NotFound();
 
         PopulateFromFeed(Feed);
+        if (Feed.IsGroup)
+        {
+            GroupMemberIds = (await _feedService.GetGroupMembersAsync(Feed, cancellationToken)).Select(f => f.Id).ToList();
+            PushTargetFeedId = Feed.PushTargetFeedId;
+            await LoadGroupCandidatesAsync(cancellationToken);
+        }
+
+        return Page();
+    }
+
+    private async Task LoadGroupCandidatesAsync(CancellationToken cancellationToken)
+    {
+        GroupCandidates = (await _feedService.GetAllFeedsAsync(cancellationToken))
+            .Where(f => !f.IsGroup && f.Id != Feed.Id && f.Type == Feed.Type)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Saves a group feed: its name, description, members and push target. A group has none of
+    /// the other settings, since it stores nothing itself.
+    /// </summary>
+    private async Task<IActionResult> SaveGroupAsync(CancellationToken cancellationToken)
+    {
+        ModelState.Clear();
+        await LoadGroupCandidatesAsync(cancellationToken);
+
+        if (string.IsNullOrWhiteSpace(Name) || Name.Length > 256)
+        {
+            ErrorMessage = "Name is required and must be at most 256 characters.";
+            return Page();
+        }
+
+        Feed.Name = Name.Trim();
+        Feed.Description = string.IsNullOrWhiteSpace(Description) ? null : Description.Trim();
+
+        try
+        {
+            // Saves the name and description too, or nothing when the members are refused.
+            await _feedService.SetGroupMembersAsync(Feed, GroupMemberIds, PushTargetFeedId, cancellationToken);
+        }
+        catch (ArgumentException ex)
+        {
+            ErrorMessage = ex.Message;
+            return Page();
+        }
+
+        var target = GroupCandidates.FirstOrDefault(f => f.Id == Feed.PushTargetFeedId)?.Slug ?? "none";
+        await _audit.AdminAsync(HttpContext, "feed_settings_updated", Feed.Slug, $"members={GroupMemberIds.Distinct().Count()} push_target={target}");
+
+        SuccessMessage = "Settings saved.";
         return Page();
     }
 
@@ -369,6 +436,9 @@ public class FeedSettingsModel : PageModel
 
         Feed = await _feedService.GetFeedBySlugAsync(slug, cancellationToken);
         if (Feed == null) return NotFound();
+
+        if (Feed.IsGroup)
+            return await SaveGroupAsync(cancellationToken);
 
         if (string.IsNullOrWhiteSpace(Name) || Name.Length > 256)
         {

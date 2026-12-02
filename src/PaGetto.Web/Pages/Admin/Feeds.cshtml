@@ -62,6 +62,14 @@
                     <input asp-for="NewDescription" class="form-control" autocomplete="off" />
                 </div>
             </div>
+            <label class="form-check mt-3">
+                <input asp-for="NewIsGroup" type="checkbox" class="form-check-input" />
+                <span class="form-check-label">Group feed</span>
+            </label>
+            <div class="form-text">
+                A group serves the packages of other feeds of its type, in an order you choose on its settings page.
+                It stores nothing itself. Can't be changed later.
+            </div>
             <div class="bgt-form-actions">
                 <button type="button" class="btn btn-secondary" @@click="createOpen = false">Cancel</button>
                 <button type="submit" class="btn btn-primary">Create feed</button>
@@ -96,6 +104,10 @@
                                     <span class="bgt-feed-name">@feed.Name</span>
                                     <span class="bgt-slug">@feed.Slug</span>
                                     <span class="bgt-badge">@FeedTypeNames.GetDisplayName(feed.Type)</span>
+                                    @if (feed.IsGroup)
+                                    {
+                                        <span class="bgt-badge">group</span>
+                                    }
                                     @if (isDefault)
                                     {
                                         <span class="bgt-badge bgt-badge-solid">default</span>

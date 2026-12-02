@@ -144,6 +144,7 @@ public static partial class DependencyInjectionExtensions
         services.TryAddScoped<FeedContext>();
         services.TryAddScoped<IFeedContext>(provider => provider.GetRequiredService<FeedContext>());
         services.TryAddScoped<IFeedSettingsResolver, FeedSettingsResolver>();
+        services.TryAddScoped<FeedGroupRouter>();
         services.TryAddScoped<IUpstreamClientFactory, UpstreamClientFactory>();
 
         services.TryAddTransient<IAuthenticationService, ApiKeyAuthenticationService>();
@@ -178,14 +179,16 @@ public static partial class DependencyInjectionExtensions
         services.TryAddTransient<IPackageIndexingService, PackageIndexingService>();
         services.TryAddTransient<IPackageMetadataService, DefaultPackageMetadataService>();
         services.TryAddTransient<IPackageService, PackageService>();
-        services.TryAddTransient<IPackageStorageService, PackageStorageService>();
+        services.TryAddTransient<PackageStorageService>();
+        services.TryAddTransient<IPackageStorageService, GroupPackageStorageService>();
         services.TryAddTransient<IServiceIndexService, PaGettoServiceIndex>();
         services.TryAddTransient<ISymbolIndexingService, SymbolIndexingService>();
         services.TryAddTransient<ISymbolStorageService, SymbolStorageService>();
         services.TryAddTransient<IStatisticsService, StatisticsService>();
 
         services.TryAddTransient<IArtifactDatabase, ArtifactDatabase>();
-        services.TryAddTransient<IArtifactStorageService, ArtifactStorageService>();
+        services.TryAddTransient<ArtifactStorageService>();
+        services.TryAddTransient<IArtifactStorageService, GroupArtifactStorageService>();
         services.TryAddTransient<IPubPackageService, PubPackageService>();
         services.TryAddTransient<PubUpstreamClient>();
         services.TryAddTransient<INpmPackageService, NpmPackageService>();

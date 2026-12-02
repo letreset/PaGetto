@@ -24,6 +24,12 @@ public class FeedResponse
     [JsonConverter(typeof(JsonStringEnumConverter<FeedType>))]
     public FeedType Type { get; set; }
 
+    /// <summary>Whether the feed is a group, which serves the packages of other feeds of its type.</summary>
+    public bool IsGroup { get; set; }
+
+    /// <summary>The member a push to a group goes to; null for a feed that is no group, or a read-only group.</summary>
+    public Guid? PushTargetFeedId { get; set; }
+
     public PackageOverwriteAllowed? AllowPackageOverwrites { get; set; }
     public PackageDeletionBehavior? PackageDeletionBehavior { get; set; }
     public bool? IsReadOnlyMode { get; set; }
@@ -55,6 +61,8 @@ public class FeedResponse
         Description = feed.Description,
         SortOrder = feed.SortOrder,
         Type = feed.Type,
+        IsGroup = feed.IsGroup,
+        PushTargetFeedId = feed.PushTargetFeedId,
         AllowPackageOverwrites = feed.AllowPackageOverwrites,
         PackageDeletionBehavior = feed.PackageDeletionBehavior,
         IsReadOnlyMode = feed.IsReadOnlyMode,

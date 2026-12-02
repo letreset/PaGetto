@@ -6,19 +6,22 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using PaGetto.Core.Entities;
 using PaGetto.Core.Extensions;
+using PaGetto.Core.Feeds;
 using PaGetto.Core.Quarantine;
 
 namespace PaGetto.Core.Artifacts;
 
 /// <remarks>
 /// Reads don't track what they return: listing and download counts are changed with single UPDATE
-/// statements, which tracked entities would not see.
+/// statements, which tracked entities would not see. A group feed's packages are those of its
+/// members (see <see cref="FeedGroupRouter"/>).
 /// </remarks>
 public class ArtifactDatabase : IArtifactDatabase
 {
     private readonly IContext _context;
     private readonly SystemTime _time;
     private readonly QuarantinePolicy _quarantine;
+    private readonly FeedGroupRouter _groups;
 
     public ArtifactDatabase(IContext context, SystemTime time)
         : this(context, time, quarantine: null)
@@ -29,14 +32,36 @@ public class ArtifactDatabase : IArtifactDatabase
     /// <param name="time">The clock.</param>
     /// <param name="quarantine">The feeds' quarantine policies, applied to added versions; null for none.</param>
     public ArtifactDatabase(IContext context, SystemTime time, QuarantinePolicy quarantine)
+        : this(context, time, quarantine, groups: null)
+    {
+    }
+
+    /// <param name="context">The database.</param>
+    /// <param name="time">The clock.</param>
+    /// <param name="quarantine">The feeds' quarantine policies, applied to added versions; null for none.</param>
+    /// <param name="groups">Serves the group feed the current request reads from its members; null for none.</param>
+    public ArtifactDatabase(IContext context, SystemTime time, QuarantinePolicy quarantine, FeedGroupRouter groups)
     {
         _context = context ?? throw new ArgumentNullException(nameof(context));
         _time = time ?? throw new ArgumentNullException(nameof(time));
         _quarantine = quarantine;
+        _groups = groups;
     }
 
     public async Task<IReadOnlyList<ArtifactVersion>> FindVersionsAsync(Guid feedId, string name, CancellationToken cancellationToken)
     {
+        if (_groups?.GetMembersOrNull(feedId) is { } members)
+        {
+            var ids = FeedGroupRouter.GetIds(members);
+            var versions = await _context.ArtifactVersions
+                .AsNoTracking()
+                .Include(v => v.Artifact)
+                .Where(v => ids.Contains(v.Artifact.FeedId) && v.Artifact.Name == name)
+                .ToListAsync(cancellationToken);
+
+            return FirstOfEachVersion(versions, FeedGroupRouter.GetRanks(members));
+        }
+
         return await _context.ArtifactVersions
             .AsNoTracking()
             .Include(v => v.Artifact)
@@ -46,6 +71,18 @@ public class ArtifactDatabase : IArtifactDatabase
 
     public async Task<IReadOnlyList<ArtifactVersion>> FindAllVersionsAsync(Guid feedId, CancellationToken cancellationToken)
     {
+        if (_groups?.GetMembersOrNull(feedId) is { } members)
+        {
+            var ids = FeedGroupRouter.GetIds(members);
+            var versions = await _context.ArtifactVersions
+                .AsNoTracking()
+                .Include(v => v.Artifact)
+                .Where(v => ids.Contains(v.Artifact.FeedId))
+                .ToListAsync(cancellationToken);
+
+            return FirstOfEachVersion(versions, FeedGroupRouter.GetRanks(members));
+        }
+
         return await _context.ArtifactVersions
             .AsNoTracking()
             .Include(v => v.Artifact)
@@ -55,6 +92,17 @@ public class ArtifactDatabase : IArtifactDatabase
 
     public async Task<ArtifactVersion> FindVersionOrNullAsync(Guid feedId, string name, string version, CancellationToken cancellationToken)
     {
+        if (_groups?.GetMembersOrNull(feedId) is { } members)
+        {
+            var owner = await _groups.FindArtifactOwnerAsync(members, name, version, cancellationToken);
+            if (owner == null)
+            {
+                return null;
+            }
+
+            feedId = owner.Id;
+        }
+
         return await Versions(feedId, name, version)
             .Where(v => v.QuarantinedAtUtc == null)
             .AsNoTracking()
@@ -64,6 +112,7 @@ public class ArtifactDatabase : IArtifactDatabase
 
     public async Task<ArtifactAddResult> AddVersionAsync(Guid feedId, string name, ArtifactVersion version, CancellationToken cancellationToken)
     {
+        feedId = await GetTargetAsync(feedId, name, version.Version, cancellationToken);
         version.NormalizedVersion = Normalize(version.Version);
 
         var quarantine = _quarantine == null ? null : await _quarantine.CheckNewVersionAsync(feedId, name, version.Version, cancellationToken);
@@ -121,6 +170,8 @@ public class ArtifactDatabase : IArtifactDatabase
 
     public async Task<bool> SetListedAsync(Guid feedId, string name, string version, bool listed, CancellationToken cancellationToken)
     {
+        feedId = await GetTargetAsync(feedId, name, version, cancellationToken);
+
         var updated = await Versions(feedId, name, version)
             .ExecuteUpdateAsync(s => s.SetProperty(v => v.Listed, listed), cancellationToken);
 
@@ -129,6 +180,8 @@ public class ArtifactDatabase : IArtifactDatabase
 
     public async Task<bool> UpdateVersionAsync(Guid feedId, string name, string version, bool listed, string metadataJson, CancellationToken cancellationToken)
     {
+        feedId = await GetTargetAsync(feedId, name, version, cancellationToken);
+
         var updated = await Versions(feedId, name, version)
             .ExecuteUpdateAsync(
                 s => s.SetProperty(v => v.Listed, listed).SetProperty(v => v.MetadataJson, metadataJson),
@@ -139,6 +192,8 @@ public class ArtifactDatabase : IArtifactDatabase
 
     public async Task<bool> UpdateManifestAsync(Guid feedId, string name, string version, string description, string metadataJson, CancellationToken cancellationToken)
     {
+        feedId = await GetTargetAsync(feedId, name, version, cancellationToken);
+
         var updated = await Versions(feedId, name, version)
             .ExecuteUpdateAsync(
                 s => s.SetProperty(v => v.Description, description).SetProperty(v => v.MetadataJson, metadataJson),
@@ -149,6 +204,17 @@ public class ArtifactDatabase : IArtifactDatabase
 
     public async Task<IReadOnlyList<ArtifactFile>> FindFilesAsync(Guid feedId, string name, string version, CancellationToken cancellationToken)
     {
+        if (_groups?.GetMembersOrNull(feedId) is { } members)
+        {
+            var owner = await _groups.FindArtifactOwnerAsync(members, name, version, cancellationToken);
+            if (owner == null)
+            {
+                return [];
+            }
+
+            feedId = owner.Id;
+        }
+
         var normalizedVersion = Normalize(version);
 
         return await _context.ArtifactFiles
@@ -161,6 +227,21 @@ public class ArtifactDatabase : IArtifactDatabase
 
     public async Task<IReadOnlyList<ArtifactFile>> FindFilesAsync(Guid feedId, string name, CancellationToken cancellationToken)
     {
+        if (_groups?.GetMembersOrNull(feedId) is { } members)
+        {
+            // The files of the versions the group serves, each from the member it serves it from.
+            var served = (await FindVersionsAsync(feedId, name, cancellationToken)).Select(v => v.Key).ToHashSet();
+            var ids = FeedGroupRouter.GetIds(members);
+            var files = await _context.ArtifactFiles
+                .AsNoTracking()
+                .Include(f => f.ArtifactVersion)
+                .Where(f => ids.Contains(f.ArtifactVersion.Artifact.FeedId) && f.ArtifactVersion.Artifact.Name == name)
+                .OrderBy(f => f.FileName)
+                .ToListAsync(cancellationToken);
+
+            return files.Where(f => served.Contains(f.ArtifactVersionKey)).ToList();
+        }
+
         return await _context.ArtifactFiles
             .AsNoTracking()
             .Include(f => f.ArtifactVersion)
@@ -171,6 +252,8 @@ public class ArtifactDatabase : IArtifactDatabase
 
     public async Task<bool> AddOrReplaceFileAsync(Guid feedId, string name, string version, ArtifactFile file, CancellationToken cancellationToken)
     {
+        feedId = await GetTargetAsync(feedId, name, version, cancellationToken);
+
         // The second attempt is for the same file added by two requests at the same time: the
         // loser fails on the file's unique index, and then replaces the file the winner added.
         for (var attempt = 0; ; attempt++)
@@ -221,6 +304,8 @@ public class ArtifactDatabase : IArtifactDatabase
 
     public async Task<bool> HardDeleteVersionAsync(Guid feedId, string name, string version, CancellationToken cancellationToken)
     {
+        feedId = await GetTargetAsync(feedId, name, version, cancellationToken);
+
         // Quarantined versions too: they can be deleted, and the package is only removed with its last version.
         var artifact = await _context.Artifacts
             .IgnoreQueryFilters()
@@ -255,6 +340,8 @@ public class ArtifactDatabase : IArtifactDatabase
 
     public async Task AddDownloadAsync(Guid feedId, string name, string version, CancellationToken cancellationToken)
     {
+        feedId = await GetTargetAsync(feedId, name, version, cancellationToken);
+
         // A single UPDATE statement, so concurrent downloads don't overwrite each other's increments.
         var now = _time.UtcNow;
         await Versions(feedId, name, version)
@@ -265,8 +352,10 @@ public class ArtifactDatabase : IArtifactDatabase
 
     public async Task<IReadOnlyList<string>> FindPublishedNamesAsync(Guid feedId, CancellationToken cancellationToken)
     {
+        var ids = _groups?.GetMembersOrNull(feedId) is { } members ? FeedGroupRouter.GetIds(members) : [feedId];
+
         return await _context.ArtifactVersions
-            .Where(v => v.Artifact.FeedId == feedId && v.CachedFrom == null)
+            .Where(v => ids.Contains(v.Artifact.FeedId) && v.CachedFrom == null)
             .Select(v => v.Artifact.Name)
             .Distinct()
             .ToListAsync(cancellationToken);
@@ -274,6 +363,18 @@ public class ArtifactDatabase : IArtifactDatabase
 
     public async Task<IReadOnlyList<string>> FindNamesAsync(Guid feedId, CancellationToken cancellationToken)
     {
+        if (_groups?.GetMembersOrNull(feedId) is { } members)
+        {
+            var ids = FeedGroupRouter.GetIds(members);
+            var names = await _context.Artifacts
+                .Where(a => ids.Contains(a.FeedId) && a.Versions.Any())
+                .Select(a => a.Name)
+                .Distinct()
+                .ToListAsync(cancellationToken);
+
+            return names.Order(StringComparer.Ordinal).ToList();
+        }
+
         // A package whose versions are all quarantined is left out.
         return await _context.Artifacts
             .Where(a => a.FeedId == feedId && a.Versions.Any())
@@ -284,6 +385,11 @@ public class ArtifactDatabase : IArtifactDatabase
 
     public async Task<ArtifactSearchResult> SearchAsync(Guid feedId, string query, int skip, int take, CancellationToken cancellationToken)
     {
+        if (_groups?.GetMembersOrNull(feedId) is { } members)
+        {
+            return await SearchGroupAsync(members, query, skip, take, cancellationToken);
+        }
+
         var artifacts = _context.Artifacts.AsNoTracking().Where(a => a.FeedId == feedId && a.Versions.Any());
 
         if (string.IsNullOrWhiteSpace(query))
@@ -317,6 +423,22 @@ public class ArtifactDatabase : IArtifactDatabase
 
     public async Task<IReadOnlyList<ArtifactTag>> FindTagsAsync(Guid feedId, string name, CancellationToken cancellationToken)
     {
+        if (_groups?.GetMembersOrNull(feedId) is { } members)
+        {
+            // A tag that several members have points where the first one's does.
+            var ids = FeedGroupRouter.GetIds(members);
+            var tags = await _context.ArtifactTags
+                .AsNoTracking()
+                .Include(t => t.Artifact)
+                .Where(t => ids.Contains(t.Artifact.FeedId) && t.Artifact.Name == name)
+#pragma warning disable CA1862 // Not for EF queries: StringComparison overloads aren't translated to SQL.
+                .Where(t => _context.ArtifactVersions.Any(v => v.ArtifactKey == t.ArtifactKey && v.NormalizedVersion == t.Version.ToLower()))
+#pragma warning restore CA1862
+                .ToListAsync(cancellationToken);
+
+            return FirstOfEachTag(tags, FeedGroupRouter.GetRanks(members)).OrderBy(t => t.Name, StringComparer.Ordinal).ToList();
+        }
+
         return await _context.ArtifactTags
             .AsNoTracking()
             .Where(t => t.Artifact.FeedId == feedId && t.Artifact.Name == name)
@@ -330,6 +452,8 @@ public class ArtifactDatabase : IArtifactDatabase
 
     public async Task<bool> SetTagAsync(Guid feedId, string name, string tag, string version, CancellationToken cancellationToken)
     {
+        feedId = await GetTargetAsync(feedId, name, version, cancellationToken);
+
         var target = await Versions(feedId, name, version)
             .Select(v => new { v.ArtifactKey, v.Version })
             .FirstOrDefaultAsync(cancellationToken);
@@ -372,6 +496,23 @@ public class ArtifactDatabase : IArtifactDatabase
 
     public async Task<bool> RemoveTagAsync(Guid feedId, string name, string tag, CancellationToken cancellationToken)
     {
+        if (_groups?.GetMembersOrNull(feedId) is { } members)
+        {
+            var ids = FeedGroupRouter.GetIds(members);
+            var owners = await _context.ArtifactTags
+                .Where(t => ids.Contains(t.Artifact.FeedId) && t.Artifact.Name == name && t.Name == tag)
+                .Select(t => t.Artifact.FeedId)
+                .ToListAsync(cancellationToken);
+
+            var owner = members.FirstOrDefault(m => owners.Contains(m.Id));
+            if (owner == null)
+            {
+                return false;
+            }
+
+            feedId = owner.Id;
+        }
+
         var deleted = await _context.ArtifactTags
             .Where(t => t.Artifact.FeedId == feedId && t.Artifact.Name == name && t.Name == tag)
             .ExecuteDeleteAsync(cancellationToken);
@@ -387,8 +528,9 @@ public class ArtifactDatabase : IArtifactDatabase
     {
         // Not cancelled: the change is already saved, and the cached indexes must not outlive it.
         // A single UPDATE statement, so changes made at the same time each raise it.
+        // The groups that serve the feed change with it.
         await _context.Feeds
-            .Where(f => f.Id == feedId)
+            .Where(f => f.Id == feedId || _context.FeedGroupMembers.Any(m => m.GroupFeedId == f.Id && m.MemberFeedId == feedId))
             .ExecuteUpdateAsync(s => s.SetProperty(f => f.ArtifactRevision, f => f.ArtifactRevision + 1), CancellationToken.None);
     }
 
@@ -400,6 +542,112 @@ public class ArtifactDatabase : IArtifactDatabase
         }
 
         return changed;
+    }
+
+    private async Task<ArtifactSearchResult> SearchGroupAsync(IReadOnlyList<Feed> members, string query, int skip, int take, CancellationToken cancellationToken)
+    {
+        var ids = FeedGroupRouter.GetIds(members);
+        var artifacts = _context.Artifacts.AsNoTracking().Where(a => ids.Contains(a.FeedId) && a.Versions.Any());
+
+        // Names are stored lowercased.
+        var q = string.IsNullOrWhiteSpace(query) ? null : query.Trim().ToLowerInvariant();
+        if (q != null)
+        {
+#pragma warning disable CA1862 // Not for EF queries: StringComparison overloads aren't translated to SQL.
+            artifacts = artifacts.Where(a => a.Name.Contains(q) || a.Versions.Any(v => v.Description.ToLower().Contains(q)));
+#pragma warning restore CA1862
+        }
+
+        // A package that several members have is one package of the group. Its names are paged
+        // in the order SearchAsync gives a single feed's packages.
+        var names = (await artifacts.Select(a => a.Name).Distinct().ToListAsync(cancellationToken))
+            .OrderBy(n => Rank(n, q))
+            .ThenBy(n => n, StringComparer.Ordinal)
+            .ToList();
+
+        var page = names.Skip(skip).Take(take).ToList();
+        var found = await _context.Artifacts
+            .AsNoTracking()
+            .Where(a => ids.Contains(a.FeedId) && page.Contains(a.Name))
+            .Include(a => a.Versions)
+            .Include(a => a.Tags)
+            .AsSplitQuery()
+            .ToListAsync(cancellationToken);
+
+        var ranks = FeedGroupRouter.GetRanks(members);
+        var merged = page
+            .Select(name => Merge(found.Where(a => a.Name == name).OrderBy(a => ranks[a.FeedId]).ToList()))
+            .Where(a => a != null)
+            .ToList();
+
+        return new ArtifactSearchResult { TotalHits = names.Count, Artifacts = merged };
+    }
+
+    /// <summary>
+    /// The in-memory counterpart of the ORDER BY in <see cref="SearchAsync"/>.
+    /// </summary>
+    private static int Rank(string name, string query)
+    {
+        if (query == null || name == query) return 0;
+        if (name.StartsWith(query, StringComparison.Ordinal)) return 1;
+        return name.Contains(query, StringComparison.Ordinal) ? 2 : 3;
+    }
+
+    /// <summary>
+    /// One package of a group from its members' packages of that name, in the members' order: of a
+    /// version or tag that several have, the first one's.
+    /// </summary>
+    private static Artifact Merge(List<Artifact> artifacts)
+    {
+        if (artifacts.Count <= 1)
+        {
+            return artifacts.FirstOrDefault();
+        }
+
+        var first = artifacts[0];
+        return new Artifact
+        {
+            Key = first.Key,
+            FeedId = first.FeedId,
+            Name = first.Name,
+            CreatedAtUtc = artifacts.Min(a => a.CreatedAtUtc),
+            Versions = artifacts.SelectMany(a => a.Versions).GroupBy(v => v.NormalizedVersion).Select(g => g.First()).ToList(),
+            Tags = artifacts.SelectMany(a => a.Tags).GroupBy(t => t.Name).Select(g => g.First()).ToList(),
+        };
+    }
+
+    /// <summary>
+    /// The versions a group serves: of a version that several members have, the first member's.
+    /// </summary>
+    private static List<ArtifactVersion> FirstOfEachVersion(IReadOnlyList<ArtifactVersion> versions, Dictionary<Guid, int> ranks)
+    {
+        return versions
+            .GroupBy(v => (v.Artifact.Name, v.NormalizedVersion))
+            .Select(g => g.MinBy(v => ranks[v.Artifact.FeedId]))
+            .ToList();
+    }
+
+    private static List<ArtifactTag> FirstOfEachTag(IReadOnlyList<ArtifactTag> tags, Dictionary<Guid, int> ranks)
+    {
+        return tags
+            .GroupBy(t => (t.Artifact.Name, t.Name))
+            .Select(g => g.MinBy(t => ranks[t.Artifact.FeedId]))
+            .ToList();
+    }
+
+    /// <summary>
+    /// The feed a change to a version goes to: for the group the current request reads, the
+    /// member that has the version or else the group's mirror member; any other feed itself.
+    /// </summary>
+    private async Task<Guid> GetTargetAsync(Guid feedId, string name, string version, CancellationToken cancellationToken)
+    {
+        if (_groups?.GetMembersOrNull(feedId) is not { } members)
+        {
+            return feedId;
+        }
+
+        var target = await _groups.FindArtifactTargetAsync(members, name, version, cancellationToken);
+        return target?.Id ?? feedId;
     }
 
     /// <summary>

@@ -97,7 +97,79 @@ public partial class FeedService : IFeedService
     {
         feed.UpdatedAtUtc = DateTime.UtcNow;
         await _context.SaveChangesAsync(cancellationToken);
+
+        // The groups that serve the feed use its mirrors, and cache their listings under their own
+        // UpdatedAtUtc.
+        var updatedAtUtc = feed.UpdatedAtUtc;
+        await _context.Feeds
+            .Where(f => _context.FeedGroupMembers.Any(m => m.GroupFeedId == f.Id && m.MemberFeedId == feed.Id))
+            .ExecuteUpdateAsync(s => s.SetProperty(f => f.UpdatedAtUtc, updatedAtUtc), cancellationToken);
+
         return feed;
+    }
+
+    public async Task<List<Feed>> GetGroupMembersAsync(Feed group, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(group);
+
+        if (!group.IsGroup)
+            return [];
+
+        var members = await _context.FeedGroupMembers
+            .Where(m => m.GroupFeedId == group.Id)
+            .Include(m => m.MemberFeed)
+            .ThenInclude(f => f.Mirrors)
+            .OrderBy(m => m.SortOrder)
+            .ToListAsync(cancellationToken);
+
+        return members.Select(m => m.MemberFeed).ToList();
+    }
+
+    public async Task SetGroupMembersAsync(Feed group, IReadOnlyList<Guid> memberIds, Guid? pushTargetId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(group);
+        ArgumentNullException.ThrowIfNull(memberIds);
+
+        if (!group.IsGroup)
+            throw new ArgumentException($"Feed '{group.Slug}' is not a group.");
+
+        var ids = memberIds.Distinct().ToList();
+        var feeds = await _context.Feeds
+            .Where(f => ids.Contains(f.Id))
+            .ToDictionaryAsync(f => f.Id, cancellationToken);
+
+        foreach (var id in ids)
+        {
+            if (!feeds.TryGetValue(id, out var member))
+                throw new ArgumentException("A member feed does not exist.");
+
+            if (member.Id == group.Id || member.IsGroup)
+                throw new ArgumentException($"Feed '{member.Slug}' is a group; a group can't contain groups.");
+
+            if (member.Type != group.Type)
+                throw new ArgumentException($"Feed '{member.Slug}' is not of the group's type.");
+        }
+
+        if (pushTargetId.HasValue && !ids.Contains(pushTargetId.Value))
+            throw new ArgumentException("The push target must be a member of the group.");
+
+        var existing = await _context.FeedGroupMembers
+            .Where(m => m.GroupFeedId == group.Id)
+            .ToListAsync(cancellationToken);
+        _context.FeedGroupMembers.RemoveRange(existing);
+
+        for (var i = 0; i < ids.Count; i++)
+        {
+            _context.FeedGroupMembers.Add(new FeedGroupMember { GroupFeedId = group.Id, MemberFeedId = ids[i], SortOrder = i });
+        }
+
+        group.PushTargetFeedId = pushTargetId;
+        group.UpdatedAtUtc = DateTime.UtcNow;
+
+        // Changed members change what the group's cached indexes list.
+        group.ArtifactRevision++;
+
+        await _context.SaveChangesAsync(cancellationToken);
     }
 
     public async Task<bool> DeleteFeedAsync(Guid feedId, CancellationToken cancellationToken)
@@ -137,6 +209,21 @@ public partial class FeedService : IFeedService
             .Where(v => v.Artifact.FeedId == feedId)
             .Select(v => new { v.Artifact.Name, v.Version, Files = v.Files.Select(f => f.FileName).ToList() })
             .ToListAsync(cancellationToken);
+
+        // The feed leaves the groups that serve it. A group's own members are removed with it by the
+        // database.
+        var memberships = await _context.FeedGroupMembers
+            .Where(m => m.MemberFeedId == feedId)
+            .ToListAsync(cancellationToken);
+        _context.FeedGroupMembers.RemoveRange(memberships);
+
+        var pushingGroups = await _context.Feeds
+            .Where(f => f.PushTargetFeedId == feedId)
+            .ToListAsync(cancellationToken);
+        foreach (var group in pushingGroups)
+        {
+            group.PushTargetFeedId = null;
+        }
 
         _context.Packages.RemoveRange(packages);
         _context.Feeds.Remove(feed);

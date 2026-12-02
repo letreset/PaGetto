@@ -280,6 +280,9 @@ namespace PaGetto.Database.PostgreSql.Migrations
                         .HasMaxLength(4000)
                         .HasColumnType("character varying(4000)");
 
+                    b.Property<bool>("IsGroup")
+                        .HasColumnType("boolean");
+
                     b.Property<bool?>("IsReadOnlyMode")
                         .HasColumnType("boolean");
 
@@ -296,6 +299,9 @@ namespace PaGetto.Database.PostgreSql.Migrations
 
                     b.Property<int?>("PackageDeletionBehavior")
                         .HasColumnType("integer");
+
+                    b.Property<Guid?>("PushTargetFeedId")
+                        .HasColumnType("uuid");
 
                     b.Property<bool>("QuarantineMaliciousPackages")
                         .HasColumnType("boolean");
@@ -353,6 +359,33 @@ namespace PaGetto.Database.PostgreSql.Migrations
                         .IsUnique();
 
                     b.ToTable("Feeds");
+                });
+
+            modelBuilder.Entity("PaGetto.Core.Entities.FeedGroupMember", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<Guid>("GroupFeedId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("MemberFeedId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MemberFeedId");
+
+                    b.HasIndex("GroupFeedId", "MemberFeedId")
+                        .IsUnique();
+
+                    b.ToTable("FeedGroupMembers");
                 });
 
             modelBuilder.Entity("PaGetto.Core.Entities.FeedMirror", b =>
@@ -1101,6 +1134,25 @@ namespace PaGetto.Database.PostgreSql.Migrations
                     b.Navigation("Artifact");
                 });
 
+            modelBuilder.Entity("PaGetto.Core.Entities.FeedGroupMember", b =>
+                {
+                    b.HasOne("PaGetto.Core.Entities.Feed", "GroupFeed")
+                        .WithMany("GroupMembers")
+                        .HasForeignKey("GroupFeedId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PaGetto.Core.Entities.Feed", "MemberFeed")
+                        .WithMany()
+                        .HasForeignKey("MemberFeedId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("GroupFeed");
+
+                    b.Navigation("MemberFeed");
+                });
+
             modelBuilder.Entity("PaGetto.Core.Entities.FeedMirror", b =>
                 {
                     b.HasOne("PaGetto.Core.Entities.Feed", "Feed")
@@ -1235,6 +1287,8 @@ namespace PaGetto.Database.PostgreSql.Migrations
 
             modelBuilder.Entity("PaGetto.Core.Entities.Feed", b =>
                 {
+                    b.Navigation("GroupMembers");
+
                     b.Navigation("Mirrors");
 
                     b.Navigation("Packages");

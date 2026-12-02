@@ -61,7 +61,8 @@ public class PromotionService
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(target);
 
-        if (source.Id == target.Id || source.Type != target.Type)
+        // A group stores no versions: it serves those of its members.
+        if (source.Id == target.Id || source.Type != target.Type || source.IsGroup || target.IsGroup)
         {
             return PromotionResult.InvalidTarget;
         }

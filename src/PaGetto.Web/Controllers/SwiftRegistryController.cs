@@ -222,6 +222,7 @@ public partial class SwiftRegistryController : Controller
     }
 
     // POST swift/login and swift, which swift package-registry login calls to check the credentials.
+    [GroupFeedRead]
     public async Task<IActionResult> Login(CancellationToken cancellationToken)
     {
         // With user accounts, the caller is signed in to get here. A Legacy server checks the API key.

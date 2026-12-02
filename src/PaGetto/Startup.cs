@@ -257,6 +257,7 @@ public class Startup
         app.UseMiddleware<FeedResolutionMiddleware>();
         app.UseMiddleware<MustChangePasswordMiddleware>();
         app.UseRouting();
+        app.UseMiddleware<GroupFeedPushTargetMiddleware>();
         app.UseAuthorization();
         app.UseMiddleware<FeedTypeMiddleware>();
 

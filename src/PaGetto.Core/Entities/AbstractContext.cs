@@ -67,6 +67,7 @@ public abstract class AbstractContext<TContext> : DbContext, IContext where TCon
 
     public DbSet<Feed> Feeds { get; set; }
     public DbSet<FeedMirror> FeedMirrors { get; set; }
+    public DbSet<FeedGroupMember> FeedGroupMembers { get; set; }
     public DbSet<Package> Packages { get; set; }
     public DbSet<PackageDependency> PackageDependencies { get; set; }
     public DbSet<PackageType> PackageTypes { get; set; }
@@ -163,6 +164,7 @@ public abstract class AbstractContext<TContext> : DbContext, IContext where TCon
     {
         builder.Entity<Feed>(BuildFeedEntity);
         builder.Entity<FeedMirror>(BuildFeedMirrorEntity);
+        builder.Entity<FeedGroupMember>(BuildFeedGroupMemberEntity);
         builder.Entity<Package>(BuildPackageEntity);
         builder.Entity<PackageDependency>(BuildPackageDependencyEntity);
         builder.Entity<PackageType>(BuildPackageTypeEntity);
@@ -233,6 +235,25 @@ public abstract class AbstractContext<TContext> : DbContext, IContext where TCon
         mirror.HasIndex(m => new { m.FeedId, m.SortOrder });
 
         mirror.Property(m => m.PackageSource).IsRequired();
+    }
+
+    private void BuildFeedGroupMemberEntity(EntityTypeBuilder<FeedGroupMember> member)
+    {
+        member.HasKey(m => m.Id);
+        member.HasIndex(m => new { m.GroupFeedId, m.MemberFeedId }).IsUnique();
+        member.HasIndex(m => m.MemberFeedId);
+
+        member.HasOne(m => m.GroupFeed)
+            .WithMany(f => f.GroupMembers)
+            .HasForeignKey(m => m.GroupFeedId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Not cascaded by the database: SQL Server refuses a second cascade path to the same
+        // table. FeedService removes a deleted feed's memberships itself.
+        member.HasOne(m => m.MemberFeed)
+            .WithMany()
+            .HasForeignKey(m => m.MemberFeedId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 
     private void BuildPackageEntity(EntityTypeBuilder<Package> package)
