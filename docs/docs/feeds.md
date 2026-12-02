@@ -128,6 +128,7 @@ Mirrors are listed on each feed's settings page, under **Mirrors**. Use **Add mi
 | Package source URL | The upstream's URL, as in the table above (for NuGet, the service index). Must be an absolute `http` or `https` URL |
 | Use NuGet V2 (legacy) protocol | NuGet feeds only: for upstream servers that only speak the V2 protocol |
 | Download timeout (seconds) | How long to wait for an upstream download, at least 1. Leave it empty for the default of 600 seconds |
+| Retries | How often a request that failed for a passing reason is sent again, 0 to 5. Leave it empty for the default of 2; 0 turns retries off. See [Retries and unavailable upstreams](#retries-and-unavailable-upstreams) |
 | Authentication | None, Basic (username and password), Bearer token or Custom headers (JSON, e.g. `{"X-Api-Key":"value"}`) |
 
 Password and token fields are write-only: leave them blank to keep the stored value.
@@ -158,6 +159,15 @@ With more than one enabled mirror, PaGetto:
 - **Skips a failing mirror**: an upstream that is unreachable or returns an error is logged and skipped, and the next mirror is tried.
 
 Use the arrow buttons to change the order and **Remove** to delete a mirror, then **Save settings**. With a single enabled mirror, the feed behaves exactly as it did before multiple mirrors existed.
+
+### Retries and unavailable upstreams
+
+Every request to a mirror goes through the same retry and circuit breaker logic, for all feed types except NuGet mirrors that use the legacy V2 protocol:
+
+- **Retries**: a GET or HEAD request that fails with a connection error, `408 Request Timeout`, `429 Too Many Requests` or a `5xx` answer is sent again, up to the mirror's **Retries** setting (2 by default). The first retry waits about half a second and each further one twice as long. When the upstream answers with `Retry-After`, PaGetto waits that long instead, up to 10 seconds; an upstream that asks for longer gets no retry. The mirror's download timeout covers all attempts together, so retries never make a request wait longer than before.
+- **Unavailable upstreams**: after 5 failures in a row (errors, timeouts, `408`, `429` or `5xx`), requests to that upstream host are skipped for 30 seconds and fail at once, so a feed with several mirrors moves on to the next one without waiting for a timeout. After the break one request tries the host again: if it succeeds, the host is used as before; if it fails, the host is skipped for twice as long, up to 5 minutes. The state is kept per host (scheme, host name and port) and per PaGetto instance, and is shared by every feed that uses the host.
+
+PaGetto logs a warning when it starts skipping a host and an information line when the host answers again. The [metrics](configuration.md#metrics) `pagetto.upstream.retries`, `pagetto.upstream.skipped` and `pagetto.upstream.unavailable` count the retries, the skipped requests and the hosts skipped right now.
 
 Put the upstream that has most of your packages first: a download stops at the first mirror that has the package.
 
