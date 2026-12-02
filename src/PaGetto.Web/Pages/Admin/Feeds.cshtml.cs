@@ -55,6 +55,12 @@ public partial class FeedsModel : PageModel
     [BindProperty]
     public FeedType NewType { get; set; }
 
+    /// <summary>
+    /// Creates a group feed, which serves other feeds of its type.
+    /// </summary>
+    [BindProperty]
+    public bool NewIsGroup { get; set; }
+
     public string SuccessMessage { get; set; }
     public string ErrorMessage { get; set; }
 
@@ -133,10 +139,15 @@ public partial class FeedsModel : PageModel
             Name = NewName.Trim(),
             Type = NewType,
             Description = string.IsNullOrWhiteSpace(NewDescription) ? null : NewDescription.Trim(),
+            IsGroup = NewIsGroup,
         };
 
         await _feedService.CreateFeedAsync(feed, cancellationToken);
-        await _audit.AdminAsync(HttpContext, "feed_created", slug, $"type={feed.Type}");
+        await _audit.AdminAsync(HttpContext, "feed_created", slug, $"type={feed.Type} group={feed.IsGroup}");
+
+        // A new group serves nothing until its members are chosen.
+        if (feed.IsGroup)
+            return RedirectToPage("/Admin/FeedSettings", new { slug });
 
         SuccessMessage = $"Feed '{slug}' created successfully.";
         Feeds = await _feedService.GetAllFeedsAsync(cancellationToken);

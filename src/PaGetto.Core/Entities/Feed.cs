@@ -20,6 +20,18 @@ public class Feed
     /// </summary>
     public FeedType Type { get; set; }
 
+    /// <summary>
+    /// Whether the feed is a group: it stores no packages of its own and serves those of its
+    /// <see cref="GroupMembers"/> under one URL. Set when the feed is created and never changed.
+    /// </summary>
+    public bool IsGroup { get; set; }
+
+    /// <summary>
+    /// The member of a group feed that receives what is pushed to the group, and from which
+    /// unlisting and deleting through the group remove; null when the group refuses them.
+    /// </summary>
+    public Guid? PushTargetFeedId { get; set; }
+
     // Per-feed overrides — null means "use global default"
     public PackageOverwriteAllowed? AllowPackageOverwrites { get; set; }
     public PackageDeletionBehavior? PackageDeletionBehavior { get; set; }
@@ -81,4 +93,9 @@ public class Feed
     public List<Package> Packages { get; set; }
     public List<FeedPermission> Permissions { get; set; }
     public List<FeedMirror> Mirrors { get; set; } = [];
+
+    /// <summary>
+    /// The members of a group feed, in any order; <see cref="FeedGroupMember.SortOrder"/> is theirs.
+    /// </summary>
+    public List<FeedGroupMember> GroupMembers { get; set; } = [];
 }

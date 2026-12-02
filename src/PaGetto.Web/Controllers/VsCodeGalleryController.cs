@@ -50,6 +50,7 @@ public class VsCodeGalleryController : Controller
     }
 
     // POST vscode/gallery/extensionquery: a query of the gallery API.
+    [GroupFeedRead]
     public async Task<IActionResult> Query([FromBody] VsCodeGalleryQuery query, CancellationToken cancellationToken)
     {
         var result = await _packages.QueryAsync(_feedContext.CurrentFeed, query ?? new VsCodeGalleryQuery(), Url.VsCodeGallery(), cancellationToken);

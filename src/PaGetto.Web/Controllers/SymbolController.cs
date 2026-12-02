@@ -116,13 +116,18 @@ public partial class SymbolController : Controller
 
     public async Task<IActionResult> Get(string file, string key)
     {
-        var pdbStream = await _storage.GetPortablePdbContentStreamOrNullAsync(_feedContext.CurrentFeed.Slug, file, key);
-        if (pdbStream == null)
+        // A group serves the symbols of its members, the first one's that has them.
+        var feeds = _feedContext.CurrentFeed.IsGroup ? _feedContext.GroupMembers : [_feedContext.CurrentFeed];
+        foreach (var feed in feeds)
         {
-            return NotFound();
+            var pdbStream = await _storage.GetPortablePdbContentStreamOrNullAsync(feed.Slug, file, key);
+            if (pdbStream != null)
+            {
+                return File(pdbStream, "application/octet-stream");
+            }
         }
 
-        return File(pdbStream, "application/octet-stream");
+        return NotFound();
     }
 
     private async Task<(bool Authorized, bool Authenticated)> AuthorizePushAsync(CancellationToken cancellationToken)

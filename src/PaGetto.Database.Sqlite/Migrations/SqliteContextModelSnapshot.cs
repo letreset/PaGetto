@@ -266,6 +266,9 @@ namespace PaGetto.Database.Sqlite.Migrations
                         .HasMaxLength(4000)
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("IsGroup")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool?>("IsReadOnlyMode")
                         .HasColumnType("INTEGER");
 
@@ -282,6 +285,9 @@ namespace PaGetto.Database.Sqlite.Migrations
 
                     b.Property<int?>("PackageDeletionBehavior")
                         .HasColumnType("INTEGER");
+
+                    b.Property<Guid?>("PushTargetFeedId")
+                        .HasColumnType("TEXT");
 
                     b.Property<bool>("QuarantineMaliciousPackages")
                         .HasColumnType("INTEGER");
@@ -339,6 +345,31 @@ namespace PaGetto.Database.Sqlite.Migrations
                         .IsUnique();
 
                     b.ToTable("Feeds");
+                });
+
+            modelBuilder.Entity("PaGetto.Core.Entities.FeedGroupMember", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("GroupFeedId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("MemberFeedId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MemberFeedId");
+
+                    b.HasIndex("GroupFeedId", "MemberFeedId")
+                        .IsUnique();
+
+                    b.ToTable("FeedGroupMembers");
                 });
 
             modelBuilder.Entity("PaGetto.Core.Entities.FeedMirror", b =>
@@ -1071,6 +1102,25 @@ namespace PaGetto.Database.Sqlite.Migrations
                     b.Navigation("Artifact");
                 });
 
+            modelBuilder.Entity("PaGetto.Core.Entities.FeedGroupMember", b =>
+                {
+                    b.HasOne("PaGetto.Core.Entities.Feed", "GroupFeed")
+                        .WithMany("GroupMembers")
+                        .HasForeignKey("GroupFeedId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PaGetto.Core.Entities.Feed", "MemberFeed")
+                        .WithMany()
+                        .HasForeignKey("MemberFeedId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("GroupFeed");
+
+                    b.Navigation("MemberFeed");
+                });
+
             modelBuilder.Entity("PaGetto.Core.Entities.FeedMirror", b =>
                 {
                     b.HasOne("PaGetto.Core.Entities.Feed", "Feed")
@@ -1205,6 +1255,8 @@ namespace PaGetto.Database.Sqlite.Migrations
 
             modelBuilder.Entity("PaGetto.Core.Entities.Feed", b =>
                 {
+                    b.Navigation("GroupMembers");
+
                     b.Navigation("Mirrors");
 
                     b.Navigation("Packages");

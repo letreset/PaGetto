@@ -77,15 +77,16 @@ public class PromotionAuthorizer
 
     /// <summary>
     /// The feeds a signed-in user may promote a version of <paramref name="source"/> to: the other
-    /// feeds of its type that the user may push to and that are not read-only. Empty in the
-    /// <c>Legacy</c> mode, which has no signed-in users.
+    /// feeds of its type that the user may push to and that are not read-only, which leaves out
+    /// groups. Empty in the <c>Legacy</c> mode, which has no signed-in users, and for a group,
+    /// which stores no versions of its own.
     /// </summary>
     public async Task<IReadOnlyList<Feed>> GetTargetsAsync(ClaimsPrincipal user, Feed source, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(user);
         ArgumentNullException.ThrowIfNull(source);
 
-        if (IsLegacyMode || !TryGetUserId(user, out var userId))
+        if (IsLegacyMode || source.IsGroup || !TryGetUserId(user, out var userId))
         {
             return [];
         }

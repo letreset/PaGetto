@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using PaGetto.Core.Entities;
+using PaGetto.Core.Feeds;
 using PaGetto.Core.Indexing;
 using PaGetto.Core.Metadata;
 using PaGetto.Protocol.Models;
@@ -17,8 +18,18 @@ public class DatabaseSearchService : ISearchService
     private readonly IContext _context;
     private readonly IFrameworkCompatibilityService _frameworks;
     private readonly ISearchResponseBuilder _searchBuilder;
+    private readonly FeedGroupRouter _groups;
 
     public DatabaseSearchService(IContext context, IFrameworkCompatibilityService frameworks, ISearchResponseBuilder searchBuilder)
+        : this(context, frameworks, searchBuilder, groups: null)
+    {
+    }
+
+    /// <param name="context">The database.</param>
+    /// <param name="frameworks">The framework compatibility rules.</param>
+    /// <param name="searchBuilder">Builds the responses.</param>
+    /// <param name="groups">Searches the group feed the current request reads in its members; null for none.</param>
+    public DatabaseSearchService(IContext context, IFrameworkCompatibilityService frameworks, ISearchResponseBuilder searchBuilder, FeedGroupRouter groups)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(frameworks);
@@ -27,6 +38,7 @@ public class DatabaseSearchService : ISearchService
         _context = context;
         _frameworks = frameworks;
         _searchBuilder = searchBuilder;
+        _groups = groups;
     }
 
     public async Task<SearchResponse> SearchAsync(SearchRequest request, CancellationToken cancellationToken)
@@ -35,8 +47,9 @@ public class DatabaseSearchService : ISearchService
 
         var query = string.IsNullOrEmpty(request.Query) ? null : request.Query.ToLowerInvariant();
 
-        var search = _context.Packages.Where(p => p.FeedId == request.FeedId);
-        search = await ApplyFullTextQueryAsync(search, request.FeedId, query, cancellationToken);
+        var feedIds = GetFeedIds(request.FeedId);
+        var search = _context.Packages.Where(p => feedIds.Contains(p.FeedId));
+        search = await ApplyFullTextQueryAsync(search, feedIds, query, cancellationToken);
         search = ApplySearchFilters(
             search,
             request.IncludePrerelease,
@@ -47,7 +60,7 @@ public class DatabaseSearchService : ISearchService
 
         if (!string.IsNullOrEmpty(request.Tag))
         {
-            var taggedPackageIds = await GetPackageIdsWithTagAsync(request.FeedId, request.Tag, request.IncludeUnlisted, cancellationToken);
+            var taggedPackageIds = await GetPackageIdsWithTagAsync(feedIds, request.Tag, request.IncludeUnlisted, cancellationToken);
             search = search.Where(p => taggedPackageIds.Contains(p.Id));
         }
 
@@ -80,13 +93,13 @@ public class DatabaseSearchService : ISearchService
         //   2. Find all package versions for these package IDs
         if (_context.SupportsLimitInSubqueries)
         {
-            search = _context.Packages.Where(p => p.FeedId == request.FeedId && packageIds.Contains(p.Id));
+            search = _context.Packages.Where(p => feedIds.Contains(p.FeedId) && packageIds.Contains(p.Id));
         }
         else
         {
             var packageIdResults = await packageIds.ToListAsync(cancellationToken);
 
-            search = _context.Packages.Where(p => p.FeedId == request.FeedId && packageIdResults.Contains(p.Id));
+            search = _context.Packages.Where(p => feedIds.Contains(p.FeedId) && packageIdResults.Contains(p.Id));
         }
 
         search = ApplySearchFilters(
@@ -97,7 +110,7 @@ public class DatabaseSearchService : ISearchService
             frameworks,
             request.IncludeUnlisted);
 
-        var results = await search.ToListAsync(cancellationToken);
+        var results = FirstOfEachVersion(await search.ToListAsync(cancellationToken), request.FeedId);
         var groupedResults = results
             .GroupBy(p => p.Id, StringComparer.OrdinalIgnoreCase)
             .Select(group => new PackageRegistration(group.Key, group.ToList()))
@@ -110,7 +123,7 @@ public class DatabaseSearchService : ISearchService
 
         if (request.IncludeFacets)
         {
-            response.Facets = await ComputeFacetsAsync(request, cancellationToken);
+            response.Facets = await ComputeFacetsAsync(request, feedIds, cancellationToken);
         }
 
         return response;
@@ -118,7 +131,8 @@ public class DatabaseSearchService : ISearchService
 
     public async Task<AutocompleteResponse> AutocompleteAsync(AutocompleteRequest request, CancellationToken cancellationToken)
     {
-        var search = _context.Packages.Where(p => p.FeedId == request.FeedId);
+        var feedIds = GetFeedIds(request.FeedId);
+        var search = _context.Packages.Where(p => feedIds.Contains(p.FeedId));
 
         search = ApplySearchQuery(search, request.Query);
         search = ApplySearchFilters(
@@ -142,9 +156,10 @@ public class DatabaseSearchService : ISearchService
     public async Task<AutocompleteResponse> ListPackageVersionsAsync(VersionsRequest request, CancellationToken cancellationToken)
     {
         var packageId = request.PackageId.ToLower();
+        var feedIds = GetFeedIds(request.FeedId);
         var search = _context
             .Packages
-            .Where(p => p.FeedId == request.FeedId && p.Id.ToLower().Equals(packageId));
+            .Where(p => feedIds.Contains(p.FeedId) && p.Id.ToLower().Equals(packageId));
 
         search = ApplySearchFilters(
             search,
@@ -153,18 +168,21 @@ public class DatabaseSearchService : ISearchService
             packageType: null,
             frameworks: null);
 
-        var packageVersions = await search
+        var packageVersions = (await search
             .Select(p => p.NormalizedVersionString)
-            .ToListAsync(cancellationToken);
+            .ToListAsync(cancellationToken))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
 
         return _searchBuilder.BuildAutocomplete(packageVersions);
     }
 
     public async Task<DependentsResponse> FindDependentsAsync(Guid feedId, string packageId, CancellationToken cancellationToken)
     {
+        var feedIds = GetFeedIds(feedId);
         var dependentVersions = _context
             .Packages
-            .Where(p => p.FeedId == feedId && p.Listed)
+            .Where(p => feedIds.Contains(p.FeedId) && p.Listed)
             .Where(p => p.Dependencies.Any(d => d.Id == packageId));
 
         // One row per package, not per version: downloads summed over its listed versions.
@@ -202,6 +220,33 @@ public class DatabaseSearchService : ISearchService
     }
 
     /// <summary>
+    /// The feeds a search of <paramref name="feedId"/> covers: the members when it is the group the
+    /// current request reads, else the feed itself.
+    /// </summary>
+    private List<Guid> GetFeedIds(Guid feedId)
+    {
+        return _groups?.GetMembersOrNull(feedId) is { } members ? FeedGroupRouter.GetIds(members) : [feedId];
+    }
+
+    /// <summary>
+    /// The versions a group serves: of a version that several members have, the first member's.
+    /// Any other feed's versions are returned as they are.
+    /// </summary>
+    private List<Package> FirstOfEachVersion(List<Package> packages, Guid feedId)
+    {
+        if (_groups?.GetMembersOrNull(feedId) is not { } members)
+        {
+            return packages;
+        }
+
+        var ranks = FeedGroupRouter.GetRanks(members);
+        return packages
+            .GroupBy(p => (Id: p.Id.ToLowerInvariant(), Version: p.NormalizedVersionString.ToLowerInvariant()))
+            .Select(g => g.MinBy(p => ranks[p.FeedId]))
+            .ToList();
+    }
+
+    /// <summary>
     /// The in-memory counterpart of the ORDER BY in <see cref="SearchAsync"/>.
     /// </summary>
     private static int Rank(string packageId, string query)
@@ -223,7 +268,7 @@ public class DatabaseSearchService : ISearchService
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1862:Use the 'StringComparison' method overloads to perform case-insensitive string comparisons", Justification = "Not for EF queries")]
     private async Task<IQueryable<Package>> ApplyFullTextQueryAsync(
         IQueryable<Package> query,
-        Guid feedId,
+        List<Guid> feedIds,
         string search,
         CancellationToken cancellationToken)
     {
@@ -233,7 +278,7 @@ public class DatabaseSearchService : ISearchService
         }
 
         var rows = await _context.Packages
-            .Where(p => p.FeedId == feedId)
+            .Where(p => feedIds.Contains(p.FeedId))
             .Select(p => new { p.Id, p.Tags, p.Authors })
             .ToListAsync(cancellationToken);
 
@@ -313,10 +358,10 @@ public class DatabaseSearchService : ISearchService
     /// Tags are stored as a JSON string (value converter), so they can't be filtered in SQL;
     /// the (id, tags) pairs are materialized and matched in memory instead.
     /// </summary>
-    private async Task<List<string>> GetPackageIdsWithTagAsync(Guid feedId, string tag, bool includeUnlisted, CancellationToken cancellationToken)
+    private async Task<List<string>> GetPackageIdsWithTagAsync(List<Guid> feedIds, string tag, bool includeUnlisted, CancellationToken cancellationToken)
     {
         var rows = await _context.Packages
-            .Where(p => p.FeedId == feedId && (includeUnlisted || p.Listed))
+            .Where(p => feedIds.Contains(p.FeedId) && (includeUnlisted || p.Listed))
             .Select(p => new { p.Id, p.Tags })
             .ToListAsync(cancellationToken);
 
@@ -332,9 +377,9 @@ public class DatabaseSearchService : ISearchService
     /// populate its filter dropdowns with only the values that actually occur. Honors the prerelease
     /// and SemVer2 toggles, but is independent of the query and the package type/framework/tag filters.
     /// </summary>
-    private async Task<SearchFacets> ComputeFacetsAsync(SearchRequest request, CancellationToken cancellationToken)
+    private async Task<SearchFacets> ComputeFacetsAsync(SearchRequest request, List<Guid> feedIds, CancellationToken cancellationToken)
     {
-        var query = _context.Packages.Where(p => p.FeedId == request.FeedId && p.Listed);
+        var query = _context.Packages.Where(p => feedIds.Contains(p.FeedId) && p.Listed);
 
         if (!request.IncludePrerelease)
         {

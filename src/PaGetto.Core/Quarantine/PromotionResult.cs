@@ -21,7 +21,7 @@ public enum PromotionResult
     AlreadyExists,
 
     /// <summary>
-    /// The target is the source feed, or a feed of another type.
+    /// The target is the source feed, a feed of another type, or a group; or the source is a group.
     /// </summary>
     InvalidTarget,
 

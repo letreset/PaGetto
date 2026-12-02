@@ -64,7 +64,7 @@ public class PromotionController : Controller
             PromotionResult.Success => Ok(new { packageId, version, sourceFeed = source.Slug, targetFeed = target.Slug, moved = move }),
             PromotionResult.NotFound => Problem($"Feed {source.Slug} has no version '{version}' of '{packageId}'.", statusCode: StatusCodes.Status404NotFound),
             PromotionResult.AlreadyExists => Problem($"Feed {target.Slug} already has version {version} of {packageId}.", statusCode: StatusCodes.Status409Conflict),
-            PromotionResult.InvalidTarget => Problem("The target must be another feed of the same type.", statusCode: StatusCodes.Status400BadRequest),
+            PromotionResult.InvalidTarget => Problem("The target must be another feed of the same type that is not a group.", statusCode: StatusCodes.Status400BadRequest),
             _ => Problem($"Feed {target.Slug} refused the package.", statusCode: StatusCodes.Status400BadRequest),
         };
     }

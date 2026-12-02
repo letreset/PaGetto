@@ -281,6 +281,9 @@ namespace PaGetto.Database.MySql.Migrations
                         .HasMaxLength(4000)
                         .HasColumnType("varchar(4000)");
 
+                    b.Property<bool>("IsGroup")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<bool?>("IsReadOnlyMode")
                         .HasColumnType("tinyint(1)");
 
@@ -297,6 +300,9 @@ namespace PaGetto.Database.MySql.Migrations
 
                     b.Property<int?>("PackageDeletionBehavior")
                         .HasColumnType("int");
+
+                    b.Property<Guid?>("PushTargetFeedId")
+                        .HasColumnType("char(36)");
 
                     b.Property<bool>("QuarantineMaliciousPackages")
                         .HasColumnType("tinyint(1)");
@@ -354,6 +360,33 @@ namespace PaGetto.Database.MySql.Migrations
                         .IsUnique();
 
                     b.ToTable("Feeds");
+                });
+
+            modelBuilder.Entity("PaGetto.Core.Entities.FeedGroupMember", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<Guid>("GroupFeedId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("MemberFeedId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MemberFeedId");
+
+                    b.HasIndex("GroupFeedId", "MemberFeedId")
+                        .IsUnique();
+
+                    b.ToTable("FeedGroupMembers");
                 });
 
             modelBuilder.Entity("PaGetto.Core.Entities.FeedMirror", b =>
@@ -1102,6 +1135,25 @@ namespace PaGetto.Database.MySql.Migrations
                     b.Navigation("Artifact");
                 });
 
+            modelBuilder.Entity("PaGetto.Core.Entities.FeedGroupMember", b =>
+                {
+                    b.HasOne("PaGetto.Core.Entities.Feed", "GroupFeed")
+                        .WithMany("GroupMembers")
+                        .HasForeignKey("GroupFeedId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PaGetto.Core.Entities.Feed", "MemberFeed")
+                        .WithMany()
+                        .HasForeignKey("MemberFeedId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("GroupFeed");
+
+                    b.Navigation("MemberFeed");
+                });
+
             modelBuilder.Entity("PaGetto.Core.Entities.FeedMirror", b =>
                 {
                     b.HasOne("PaGetto.Core.Entities.Feed", "Feed")
@@ -1236,6 +1288,8 @@ namespace PaGetto.Database.MySql.Migrations
 
             modelBuilder.Entity("PaGetto.Core.Entities.Feed", b =>
                 {
+                    b.Navigation("GroupMembers");
+
                     b.Navigation("Mirrors");
 
                     b.Navigation("Packages");

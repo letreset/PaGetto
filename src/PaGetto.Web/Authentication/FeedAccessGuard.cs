@@ -77,7 +77,8 @@ public static class FeedAccessGuard
     /// push-only UI (the Upload tab) from pull-only and unauthenticated users. This is
     /// UI-gating only; the upload endpoint stays protected server-side.
     /// In Config mode and for the static-auth anonymous fallback, returns true to preserve
-    /// existing behavior. Unauthenticated callers get false.
+    /// existing behavior. Unauthenticated callers get false. A group feed is pushed to through
+    /// its push target, so the permission is the target's; without one, nobody may push.
     /// </summary>
     public static async Task<bool> CanPushToCurrentFeedAsync(
         HttpContext httpContext,
@@ -86,6 +87,9 @@ public static class FeedAccessGuard
         AuthenticationMode authMode,
         CancellationToken cancellationToken)
     {
+        var feed = feedContext.CurrentFeed;
+        if (feed is { IsGroup: true, PushTargetFeedId: null }) return false;
+
         if (authMode == AuthenticationMode.Legacy) return true;
 
         var user = httpContext.User;
@@ -97,9 +101,10 @@ public static class FeedAccessGuard
         if (string.IsNullOrEmpty(userIdClaim) || !Guid.TryParse(userIdClaim, out var userId))
             return false;
 
-        if (feedContext.CurrentFeed == null) return false;
+        if (feed == null) return false;
 
-        return await permissionService.CanPushAsync(userId, feedContext.CurrentFeed.Id, cancellationToken);
+        var feedId = feed.IsGroup ? feed.PushTargetFeedId.Value : feed.Id;
+        return await permissionService.CanPushAsync(userId, feedId, cancellationToken);
     }
 
     /// <summary>
@@ -107,7 +112,8 @@ public static class FeedAccessGuard
     /// current feed. Used to gate the Unlist/Delete buttons on the package page and to authorize
     /// their handlers. Unlike push, this fails closed in Config mode and for the static-auth
     /// anonymous fallback: delete is a per-user/group permission that only exists in the
-    /// Local/Entra/Hybrid auth modes. Admins pass via <see cref="IPermissionService"/>.
+    /// Local/Entra/Hybrid auth modes. Admins pass via <see cref="IPermissionService"/>. False on a
+    /// group feed, whose package pages show versions of several members.
     /// </summary>
     public static async Task<bool> CanDeleteFromCurrentFeedAsync(
         HttpContext httpContext,
@@ -117,6 +123,8 @@ public static class FeedAccessGuard
         CancellationToken cancellationToken)
     {
         if (authMode == AuthenticationMode.Legacy) return false;
+
+        if (feedContext.CurrentFeed?.IsGroup == true) return false;
 
         var user = httpContext.User;
         if (user.Identity?.IsAuthenticated != true) return false;

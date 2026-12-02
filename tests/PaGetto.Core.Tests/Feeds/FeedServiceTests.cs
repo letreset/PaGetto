@@ -230,6 +230,84 @@ public class FeedServiceTests
         }
     }
 
+    public class SetGroupMembersAsync : FactsBase
+    {
+        [Fact]
+        public async Task StoresTheMembersInOrderWithThePushTarget()
+        {
+            var group = AddGroup();
+            var first = AddFeed("first", "First");
+            var second = AddFeed("second", "Second");
+            await Context.SaveChangesAsync(Ct);
+
+            await Target.SetGroupMembersAsync(group, [second.Id, first.Id], first.Id, Ct);
+
+            Assert.Equal([second.Id, first.Id], (await Target.GetGroupMembersAsync(group, Ct)).Select(f => f.Id));
+            Assert.Equal(first.Id, (await Context.Feeds.AsNoTracking().SingleAsync(f => f.Id == group.Id, Ct)).PushTargetFeedId);
+
+            await Target.SetGroupMembersAsync(group, [first.Id], null, Ct);
+
+            Assert.Equal([first.Id], (await Target.GetGroupMembersAsync(group, Ct)).Select(f => f.Id));
+            Assert.Null((await Context.Feeds.AsNoTracking().SingleAsync(f => f.Id == group.Id, Ct)).PushTargetFeedId);
+        }
+
+        [Fact]
+        public async Task RefusesAGroupAsMember()
+        {
+            var group = AddGroup();
+            var other = AddGroup("other");
+            await Context.SaveChangesAsync(Ct);
+
+            await Assert.ThrowsAsync<ArgumentException>(() => Target.SetGroupMembersAsync(group, [other.Id], null, Ct));
+            await Assert.ThrowsAsync<ArgumentException>(() => Target.SetGroupMembersAsync(group, [group.Id], null, Ct));
+        }
+
+        [Fact]
+        public async Task RefusesAFeedOfAnotherType()
+        {
+            var group = AddGroup();
+            var npm = AddFeed("npm", "npm");
+            npm.Type = FeedType.Npm;
+            await Context.SaveChangesAsync(Ct);
+
+            await Assert.ThrowsAsync<ArgumentException>(() => Target.SetGroupMembersAsync(group, [npm.Id], null, Ct));
+        }
+
+        [Fact]
+        public async Task RefusesAPushTargetThatIsNoMember()
+        {
+            var group = AddGroup();
+            var first = AddFeed("first", "First");
+            var second = AddFeed("second", "Second");
+            await Context.SaveChangesAsync(Ct);
+
+            await Assert.ThrowsAsync<ArgumentException>(() => Target.SetGroupMembersAsync(group, [first.Id], second.Id, Ct));
+            Assert.Empty(await Target.GetGroupMembersAsync(group, Ct));
+        }
+
+        [Fact]
+        public async Task DeletingAMemberRemovesItFromTheGroup()
+        {
+            var group = AddGroup();
+            var first = AddFeed("first", "First");
+            var second = AddFeed("second", "Second");
+            await Context.SaveChangesAsync(Ct);
+            await Target.SetGroupMembersAsync(group, [first.Id, second.Id], second.Id, Ct);
+
+            Assert.True(await Target.DeleteFeedAsync(second.Id, Ct));
+
+            Assert.Equal([first.Id], (await Target.GetGroupMembersAsync(group, Ct)).Select(f => f.Id));
+            Assert.Null((await Context.Feeds.AsNoTracking().SingleAsync(f => f.Id == group.Id, Ct)).PushTargetFeedId);
+        }
+
+        private Feed AddGroup(string slug = "group")
+        {
+            var group = AddFeed(slug, slug);
+            group.IsGroup = true;
+            return group;
+        }
+    }
+
     public class FactsBase : IDisposable
     {
         protected readonly TestDbContext Context;

@@ -120,6 +120,9 @@
     // The deletion behavior of the NuGet API and the NuGet V2 protocol only exist for NuGet feeds.
     var isNuGet = Model.Feed?.Type == FeedType.NuGet;
 
+    // A group stores nothing itself: it has a name, its members and a push target, and none of the other settings.
+    var isGroup = Model.Feed?.IsGroup == true;
+
     // The global retention limits are those of NuGet feeds; other feeds only have their own.
     var retentionDefaults = isNuGet ? global.Retention : null;
 
@@ -136,6 +139,10 @@
     @if (Model.Feed != null)
     {
         <span class="bgt-badge">@FeedTypeNames.GetDisplayName(Model.Feed.Type)</span>
+        if (Model.Feed.IsGroup)
+        {
+            <span class="bgt-badge">group</span>
+        }
     }
 </div>
 
@@ -151,10 +158,17 @@
 <div class="bgt-settings">
     <nav class="bgt-settings-nav" aria-label="Sections">
         <a href="#general">General</a>
+        @if (!isGroup)
+        {
         <a href="#package-behavior">Package behavior</a>
         <a href="#retention">Retention</a>
         <a href="#mirrors">Mirrors</a>
         <a href="#webhook">Webhook</a>
+        }
+        else
+        {
+        <a href="#members">Members</a>
+        }
     </nav>
 
     <form method="post" class="bgt-settings-body" id="feed-settings-form">
@@ -179,6 +193,8 @@
                     <textarea asp-for="Description" class="form-control" rows="3" maxlength="4000"></textarea>
                 </div>
             </div>
+            @if (!isGroup)
+            {
             <div class="bgt-setting">
                 <div class="bgt-setting-label">
                     <span class="title">Read-only mode</span>
@@ -194,8 +210,11 @@
                     @{ Inherit(nameof(Model.UseGlobalReadOnly), Model.UseGlobalReadOnly, nameof(Model.IsReadOnlyMode), global.IsReadOnlyMode ? "Enabled" : "Disabled"); }
                 </div>
             </div>
+            }
         </section>
 
+        @if (!isGroup)
+        {
         <section id="package-behavior" class="bgt-card bgt-card-clip">
             <div class="bgt-section-head">
                 <div>
@@ -585,6 +604,75 @@
                 </div>
             </div>
         </section>
+        }
+        else
+        {
+        <section id="members" class="bgt-card bgt-card-clip">
+            <div class="bgt-section-head">
+                <div style="flex: 1; min-width: 0">
+                    <h2>Members</h2>
+                    <p>
+                        The feeds this group serves, read in order. Version lists of every member are merged
+                        (an earlier member wins for the same version), a download comes from the first member
+                        that has the version, and a search covers every member. A user sees only the members
+                        they may pull from. Versions fetched from a mirror are stored in the first member that
+                        has mirrors.
+                    </p>
+                </div>
+            </div>
+            <div class="bgt-setting" style="display: block">
+                <div id="member-list" class="d-flex flex-column gap-3">
+                    @foreach (var memberId in Model.GroupMemberIds.Distinct())
+                    {
+                        var member = Model.GroupCandidates.FirstOrDefault(f => f.Id == memberId);
+                        if (member == null) continue;
+                        <div class="bgt-mirror member-row" data-id="@member.Id">
+                            <div class="bgt-mirror-head">
+                                <span class="bgt-mirror-title member-title">Member</span>
+                                <span class="bgt-slug">@member.Slug</span>
+                                <span class="bgt-mirror-host">@member.Name</span>
+                                <button type="button" class="btn btn-secondary btn-icon btn-xs member-up" title="Move up" aria-label="Move up">&uarr;</button>
+                                <button type="button" class="btn btn-secondary btn-icon btn-xs member-down" title="Move down" aria-label="Move down">&darr;</button>
+                                <button type="button" class="btn btn-outline-danger btn-xs member-remove">Remove</button>
+                            </div>
+                            <input type="hidden" name="@nameof(Model.GroupMemberIds)" value="@member.Id" />
+                        </div>
+                    }
+                </div>
+                <div id="member-empty" class="bgt-mirror-empty" hidden="@(Model.GroupMemberIds.Count > 0)">No members. The group serves nothing.</div>
+                <div class="d-flex gap-2 mt-2" style="max-width: 520px">
+                    <label for="member-add-select" class="visually-hidden">Feed to add</label>
+                    <select id="member-add-select" class="form-select">
+                        @foreach (var candidate in Model.GroupCandidates)
+                        {
+                            <!option value="@candidate.Id" data-slug="@candidate.Slug" data-name="@candidate.Name">@candidate.Slug · @candidate.Name</!option>
+                        }
+                    </select>
+                    <button type="button" class="btn btn-secondary" id="member-add">Add member</button>
+                </div>
+                @if (Model.GroupCandidates.Count == 0)
+                {
+                    <p class="bgt-setting-help mt-2">There is no other @FeedTypeNames.GetDisplayName(Model.Feed.Type) feed to add.</p>
+                }
+            </div>
+            <div class="bgt-setting">
+                <div class="bgt-setting-label">
+                    <label asp-for="PushTargetFeedId">Push target</label>
+                    <div class="bgt-setting-help">Packages pushed to the group go to this member. Without one, the group is read-only.</div>
+                </div>
+                <div class="bgt-setting-control">
+                    <select asp-for="PushTargetFeedId" class="form-select">
+                        <!option value="">None (read-only)</!option>
+                        @foreach (var candidate in Model.GroupCandidates)
+                        {
+                            <!option value="@candidate.Id" selected="@(candidate.Id == Model.PushTargetFeedId)">@candidate.Slug</!option>
+                        }
+                    </select>
+                    <div class="form-text">It must be a member of the group.</div>
+                </div>
+            </div>
+        </section>
+        }
 
         @* Hidden until the first change. A save that failed validation comes back with the posted, still unsaved values, so it starts visible. *@
         <div class="bgt-savebar @(hasUnsavedInput ? "show" : null)" id="save-bar" role="region" aria-label="Unsaved changes">
@@ -679,6 +767,7 @@
         empty.hidden = rows.length > 0;
     }
 
+    if (list) {
     document.getElementById('mirror-add').addEventListener('click', function () {
         list.appendChild(template.content.cloneNode(true));
         renumber();
@@ -716,6 +805,75 @@
 
     list.querySelectorAll('.mirror-row').forEach(function (row) { updateHost(row); });
     renumber();
+    }
+
+    // The members of a group: the posted order of the hidden inputs is the saved order.
+    var members = document.getElementById('member-list');
+    if (members) {
+        var memberEmpty = document.getElementById('member-empty');
+        var memberSelect = document.getElementById('member-add-select');
+        // Picking a feed to add is not a change to the group yet.
+        memberSelect.addEventListener('change', function (e) { e.stopPropagation(); });
+        memberSelect.addEventListener('input', function (e) { e.stopPropagation(); });
+
+        var updateMembers = function () {
+            var rows = members.querySelectorAll('.member-row');
+            var ids = [];
+            rows.forEach(function (row, index) {
+                ids.push(row.dataset.id);
+                row.querySelector('.member-title').textContent = 'Member ' + (index + 1);
+                row.querySelector('.member-up').disabled = index === 0;
+                row.querySelector('.member-down').disabled = index === rows.length - 1;
+            });
+            memberEmpty.hidden = rows.length > 0;
+            // A feed already in the list can't be added again.
+            Array.prototype.forEach.call(memberSelect.options, function (option) {
+                option.disabled = ids.indexOf(option.value) >= 0;
+            });
+            var firstFree = Array.prototype.find.call(memberSelect.options, function (option) { return !option.disabled; });
+            memberSelect.value = firstFree ? firstFree.value : '';
+            document.getElementById('member-add').disabled = !firstFree;
+        };
+
+        document.getElementById('member-add').addEventListener('click', function () {
+            var option = memberSelect.selectedOptions[0];
+            if (!option || option.disabled) return;
+            var row = document.createElement('div');
+            row.className = 'bgt-mirror member-row';
+            row.dataset.id = option.value;
+            row.innerHTML = '<div class="bgt-mirror-head">'
+                + '<span class="bgt-mirror-title member-title">Member</span>'
+                + '<span class="bgt-slug"></span><span class="bgt-mirror-host"></span>'
+                + '<button type="button" class="btn btn-secondary btn-icon btn-xs member-up" title="Move up" aria-label="Move up">&uarr;</button>'
+                + '<button type="button" class="btn btn-secondary btn-icon btn-xs member-down" title="Move down" aria-label="Move down">&darr;</button>'
+                + '<button type="button" class="btn btn-outline-danger btn-xs member-remove">Remove</button>'
+                + '</div><input type="hidden" name="GroupMemberIds" />';
+            row.querySelector('.bgt-slug').textContent = option.dataset.slug;
+            row.querySelector('.bgt-mirror-host').textContent = option.dataset.name;
+            row.querySelector('input').value = option.value;
+            members.appendChild(row);
+            updateMembers();
+            markDirty();
+        });
+
+        members.addEventListener('click', function (e) {
+            var row = e.target.closest('.member-row');
+            if (!row) return;
+            if (e.target.closest('.member-remove')) {
+                row.remove();
+            } else if (e.target.closest('.member-up') && row.previousElementSibling) {
+                members.insertBefore(row, row.previousElementSibling);
+            } else if (e.target.closest('.member-down') && row.nextElementSibling) {
+                members.insertBefore(row.nextElementSibling, row);
+            } else {
+                return;
+            }
+            updateMembers();
+            markDirty();
+        });
+
+        updateMembers();
+    }
 
     // The save bar slides in with the first change. The space kept free for it under the
     // sections (and the scroll padding) follows its height while it is visible.
