@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using PaGetto.Core.BackgroundJobs;
 using PaGetto.Core.Entities;
 using PaGetto.Core.Extensions;
 using PaGetto.Core.Storage;
@@ -21,28 +22,46 @@ namespace PaGetto.Core.Indexing;
 /// </summary>
 public partial class PackageMetadataBackfillService : BackgroundService
 {
+    /// <summary>
+    /// The job's key in the <see cref="BackgroundJobMonitor"/>.
+    /// </summary>
+    public const string JobName = "package-metadata-backfill";
+
     private const int BatchSize = 100;
 
     private readonly IServiceProvider _serviceProvider;
+    private readonly BackgroundJobMonitor _jobs;
     private readonly ILogger<PackageMetadataBackfillService> _logger;
 
     public PackageMetadataBackfillService(
         IServiceProvider serviceProvider,
+        BackgroundJobMonitor jobs,
         ILogger<PackageMetadataBackfillService> logger)
     {
         _serviceProvider = serviceProvider ?? throw new ArgumentNullException(nameof(serviceProvider));
+        _jobs = jobs ?? throw new ArgumentNullException(nameof(jobs));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+
+        _jobs.Register(JobName, "Package metadata backfill", "Once at startup");
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         try
         {
-            var filled = await BackfillAsync(stoppingToken);
-            if (filled > 0)
-            {
-                LogBackfillCompleted(filled);
-            }
+            await _jobs.RunAsync(
+                JobName,
+                async ct =>
+                {
+                    var filled = await BackfillAsync(ct);
+                    if (filled > 0)
+                    {
+                        LogBackfillCompleted(filled);
+                    }
+
+                    return FormattableString.Invariant($"Filled the metadata of {filled} packages");
+                },
+                stoppingToken);
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
         {

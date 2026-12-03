@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using PaGetto.Core.BackgroundJobs;
 using PaGetto.Core.Configuration;
 using PaGetto.Core.Email;
 using PaGetto.Core.Entities;
@@ -286,6 +287,7 @@ public class PatExpiryNotificationServiceTests
                 Microsoft.Extensions.Options.Options.Create(Options),
                 emailBuilder,
                 systemTime.Object,
+                new BackgroundJobMonitor(systemTime.Object),
                 NullLogger<PatExpiryNotificationService>.Instance);
         }
 

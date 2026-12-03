@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using PaGetto.Core.BackgroundJobs;
 
 namespace PaGetto.Core.MaliciousPackages;
 
@@ -14,15 +15,24 @@ namespace PaGetto.Core.MaliciousPackages;
 /// </summary>
 public partial class MaliciousPackageRefreshService : BackgroundService
 {
+    /// <summary>
+    /// The job's key in the <see cref="BackgroundJobMonitor"/>.
+    /// </summary>
+    public const string JobName = "malicious-package-refresh";
+
     private static readonly TimeSpan Interval = TimeSpan.FromMinutes(1);
 
     private readonly IServiceScopeFactory _scopeFactory;
+    private readonly BackgroundJobMonitor _jobs;
     private readonly ILogger<MaliciousPackageRefreshService> _logger;
 
-    public MaliciousPackageRefreshService(IServiceScopeFactory scopeFactory, ILogger<MaliciousPackageRefreshService> logger)
+    public MaliciousPackageRefreshService(IServiceScopeFactory scopeFactory, BackgroundJobMonitor jobs, ILogger<MaliciousPackageRefreshService> logger)
     {
         _scopeFactory = scopeFactory ?? throw new ArgumentNullException(nameof(scopeFactory));
+        _jobs = jobs ?? throw new ArgumentNullException(nameof(jobs));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+
+        _jobs.Register(JobName, "Malicious package refresh", "Every minute; each ecosystem is refreshed when its copy is due");
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -40,8 +50,7 @@ public partial class MaliciousPackageRefreshService : BackgroundService
 
             try
             {
-                await using var scope = _scopeFactory.CreateAsyncScope();
-                await scope.ServiceProvider.GetRequiredService<MaliciousPackageUpdater>().RunAsync(stoppingToken);
+                await _jobs.RunAsync(JobName, RunOnceAsync, stoppingToken);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
@@ -53,6 +62,13 @@ public partial class MaliciousPackageRefreshService : BackgroundService
                 LogRefreshFailed(e);
             }
         }
+    }
+
+    private async Task<string> RunOnceAsync(CancellationToken cancellationToken)
+    {
+        await using var scope = _scopeFactory.CreateAsyncScope();
+        var refreshed = await scope.ServiceProvider.GetRequiredService<MaliciousPackageUpdater>().RunAsync(cancellationToken);
+        return FormattableString.Invariant($"Refreshed {refreshed} ecosystems");
     }
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Refreshing the malicious packages failed.")]

@@ -1,0 +1,151 @@
+@page
+@using System.Globalization
+@using PaGetto.Core.BackgroundJobs
+@model PaGetto.Web.Pages.Admin.BackgroundJobsModel
+
+@{
+    ViewData["Title"] = "Background jobs";
+}
+
+@await Html.PartialAsync("_AdminTabs", "BackgroundJobs")
+
+<div class="bgt-page-head">
+    <div>
+        <h1>Background jobs</h1>
+        <p class="bgt-lead">
+            The jobs this server runs on its own, with their last run since the server started. Each replica runs its own jobs,
+            so with several replicas this page shows the one that served it.
+        </p>
+    </div>
+</div>
+
+<section class="bgt-card mb-3" aria-labelledby="jobs">
+    <div class="bgt-section-head">
+        <div>
+            <h2 id="jobs">Jobs</h2>
+        </div>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="bgt-audit-table">
+            <thead>
+                <tr>
+                    <th scope="col">Job</th>
+                    <th scope="col">Schedule</th>
+                    <th scope="col">Last run</th>
+                    <th scope="col">Duration</th>
+                    <th scope="col">Result</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var job in Model.Jobs)
+                {
+                    <tr>
+                        <td>@job.Title</td>
+                        <td>@job.Schedule</td>
+                        <td class="text-nowrap">
+                            @if (job.LastStartedUtc is DateTime started)
+                            {
+                                @Html.DisplayDate(started, started.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture))
+                            }
+                            else
+                            {
+                                <span class="text-muted">Not yet</span>
+                            }
+                        </td>
+                        <td class="text-nowrap">@(job.LastDuration is TimeSpan duration && job.State != BackgroundJobState.Running ? BackgroundJobsModel.FormatDuration(duration) : null)</td>
+                        <td>
+                            @switch (job.State)
+                            {
+                                case BackgroundJobState.Succeeded:
+                                    <span class="bgt-badge bgt-badge-ok">Succeeded</span>
+                                    break;
+                                case BackgroundJobState.Failed:
+                                    <span class="bgt-badge bgt-badge-danger">Failed</span>
+                                    break;
+                                case BackgroundJobState.Running:
+                                    <span class="bgt-badge bgt-badge-warn">Running</span>
+                                    break;
+                                case BackgroundJobState.Disabled:
+                                    <span class="bgt-badge">Off</span>
+                                    break;
+                                default:
+                                    <span class="bgt-badge">Waiting</span>
+                                    break;
+                            }
+                            @if (job.State != BackgroundJobState.Running && !string.IsNullOrEmpty(job.Summary))
+                            {
+                                <span class="ms-1">@job.Summary</span>
+                            }
+                        </td>
+                        <td>
+                            @if (job.CanRunNow)
+                            {
+                                <form method="post" asp-page-handler="Run" class="m-0">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="name" value="@job.Name" />
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm text-nowrap" disabled="@(job.RunRequested || job.State == BackgroundJobState.Running)"
+                                            aria-label="Run @job.Title now">@(job.RunRequested ? "Starting" : "Run now")</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="bgt-card mb-3" aria-labelledby="failed-webhooks">
+    <div class="bgt-section-head">
+        <div>
+            <h2 id="failed-webhooks">Failed webhook deliveries</h2>
+            <p>Package changes that could not be sent to their feed's webhook after three attempts, newest first. The latest @PaGetto.Core.Webhooks.WebhookDeliveryFailures.Capacity are kept.</p>
+        </div>
+    </div>
+    @if (Model.FailedDeliveries.Count == 0)
+    {
+        <div class="bgt-empty-row">No webhook delivery failed.</div>
+    }
+    else
+    {
+        <div class="overflow-x-auto">
+            <table class="bgt-audit-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Failed</th>
+                        <th scope="col">Feed</th>
+                        <th scope="col">Event</th>
+                        <th scope="col">Package</th>
+                        <th scope="col">Error</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var failure in Model.FailedDeliveries)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@Html.DisplayDate(failure.FailedAtUtc, failure.FailedAtUtc.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture))</td>
+                            <td>@failure.Change.FeedSlug</td>
+                            <td><code>@failure.Change.Event</code></td>
+                            <td>@failure.Change.PackageId @failure.Change.PackageVersion</td>
+                            <td>@failure.Error</td>
+                            <td>
+                                <form method="post" asp-page-handler="Retry" class="m-0">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@failure.Id" />
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm" aria-label="Retry @failure.Change.Event of feed @failure.Change.FeedSlug">Retry</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <div class="bgt-toast" role="status"><icon name="check" />@Model.SuccessMessage</div>
+}

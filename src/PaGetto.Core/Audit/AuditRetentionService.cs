@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using PaGetto.Core.BackgroundJobs;
 using PaGetto.Core.Configuration;
 using PaGetto.Core.Extensions;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,23 +16,33 @@ namespace PaGetto.Core.Audit;
 /// </summary>
 public partial class AuditRetentionService : BackgroundService
 {
+    /// <summary>
+    /// The job's key in the <see cref="BackgroundJobMonitor"/>.
+    /// </summary>
+    public const string JobName = "audit-retention";
+
     private static readonly TimeSpan Interval = TimeSpan.FromDays(1);
 
     private readonly IServiceProvider _serviceProvider;
     private readonly AuditOptions _options;
     private readonly SystemTime _systemTime;
+    private readonly BackgroundJobMonitor _jobs;
     private readonly ILogger<AuditRetentionService> _logger;
 
     public AuditRetentionService(
         IServiceProvider serviceProvider,
         IOptions<AuditOptions> options,
         SystemTime systemTime,
+        BackgroundJobMonitor jobs,
         ILogger<AuditRetentionService> logger)
     {
         _serviceProvider = serviceProvider ?? throw new ArgumentNullException(nameof(serviceProvider));
         _options = options?.Value ?? throw new ArgumentNullException(nameof(options));
         _systemTime = systemTime ?? throw new ArgumentNullException(nameof(systemTime));
+        _jobs = jobs ?? throw new ArgumentNullException(nameof(jobs));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+
+        _jobs.Register(JobName, "Audit retention", "At startup, then daily");
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -39,6 +50,7 @@ public partial class AuditRetentionService : BackgroundService
         if (_options.RetentionDays == 0)
         {
             LogRetentionDisabled();
+            _jobs.SetDisabled(JobName, "Audit:RetentionDays is 0: audit events are kept forever.");
             return;
         }
 
@@ -46,7 +58,10 @@ public partial class AuditRetentionService : BackgroundService
         {
             try
             {
-                await RunOnceAsync(stoppingToken);
+                await _jobs.RunAsync(
+                    JobName,
+                    async ct => FormattableString.Invariant($"Deleted {await RunOnceAsync(ct)} audit events"),
+                    stoppingToken);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {

@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using PaGetto.Core.BackgroundJobs;
 using PaGetto.Core.Configuration;
 using PaGetto.Core.Email;
 using PaGetto.Core.Entities;
@@ -21,10 +23,16 @@ namespace PaGetto.Core.Notifications;
 /// </summary>
 public partial class PatExpiryNotificationService : BackgroundService
 {
+    /// <summary>
+    /// The job's key in the <see cref="BackgroundJobMonitor"/>.
+    /// </summary>
+    public const string JobName = "pat-expiry-notifications";
+
     private readonly IServiceProvider _serviceProvider;
     private readonly PatExpiryNotificationOptions _options;
     private readonly IPatExpiryEmailBuilder _emailBuilder;
     private readonly SystemTime _systemTime;
+    private readonly BackgroundJobMonitor _jobs;
     private readonly ILogger<PatExpiryNotificationService> _logger;
 
     public PatExpiryNotificationService(
@@ -32,13 +40,22 @@ public partial class PatExpiryNotificationService : BackgroundService
         IOptions<PatExpiryNotificationOptions> options,
         IPatExpiryEmailBuilder emailBuilder,
         SystemTime systemTime,
+        BackgroundJobMonitor jobs,
         ILogger<PatExpiryNotificationService> logger)
     {
         _serviceProvider = serviceProvider ?? throw new ArgumentNullException(nameof(serviceProvider));
         _options = options?.Value ?? throw new ArgumentNullException(nameof(options));
         _emailBuilder = emailBuilder ?? throw new ArgumentNullException(nameof(emailBuilder));
         _systemTime = systemTime ?? throw new ArgumentNullException(nameof(systemTime));
+        _jobs = jobs ?? throw new ArgumentNullException(nameof(jobs));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+
+        _jobs.Register(
+            JobName,
+            "Token expiry emails",
+            _options.ScanIntervalHours == 1
+                ? "At startup, then hourly"
+                : string.Create(CultureInfo.InvariantCulture, $"At startup, then every {_options.ScanIntervalHours} hours"));
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -46,6 +63,7 @@ public partial class PatExpiryNotificationService : BackgroundService
         if (!_options.Enabled)
         {
             LogNotificationsDisabled();
+            _jobs.SetDisabled(JobName, "PatExpiryNotification:Enabled is false.");
             return;
         }
 
@@ -57,6 +75,7 @@ public partial class PatExpiryNotificationService : BackgroundService
             if (scope.ServiceProvider.GetRequiredService<IEmailSender>() is NullEmailSender)
             {
                 LogScannerNotRunningEmailNotConfigured();
+                _jobs.SetDisabled(JobName, "Email is not configured.");
                 return;
             }
         }
@@ -68,7 +87,10 @@ public partial class PatExpiryNotificationService : BackgroundService
         {
             try
             {
-                await RunOnceAsync(stoppingToken);
+                await _jobs.RunAsync(
+                    JobName,
+                    async ct => FormattableString.Invariant($"Sent {await RunOnceAsync(ct)} emails"),
+                    stoppingToken);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
