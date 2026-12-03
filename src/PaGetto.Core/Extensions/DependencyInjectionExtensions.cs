@@ -232,6 +232,8 @@ public static partial class DependencyInjectionExtensions
         services.TryAddTransient<IVsCodePackageService, VsCodePackageService>();
         services.TryAddTransient<VsCodeUpstreamClient>();
         services.TryAddTransient<OciBlobStore>();
+        services.TryAddTransient<OciUpstreamClient>();
+        services.TryAddSingleton<OciUpstreamTokenCache>();
         services.TryAddTransient<IOciRegistryService, OciRegistryService>();
         services.TryAddScoped<OciGarbageCollector>();
 

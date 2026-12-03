@@ -54,6 +54,24 @@ oras pull your-server/images/my-artifact:1.0
 
 A manifest whose `subject` is another manifest (a signature, an SBOM, an attestation) is listed by the referrers API, `GET /v2/{feed}/{name}/referrers/{digest}`, optionally filtered by `artifactType`.
 
+## Mirror Docker Hub and other registries
+
+An OCI feed can be a pull-through cache of other registries. Add them on the feed's settings page, under **Mirrors**, in the order they are asked:
+
+| Registry | Mirror URL | Pull through the feed `hub` |
+|---|---|---|
+| Docker Hub | `https://registry-1.docker.io` | `your-server/hub/alpine:3.20`, `your-server/hub/bitnami/redis` |
+| GitHub Container Registry | `https://ghcr.io` | `your-server/hub/my-org/app:1.0` |
+| One organization of a registry | `https://ghcr.io/my-org` | `your-server/hub/app:1.0` |
+
+- A path in the mirror's URL goes before the repository name. Docker Hub's official images are below `library/`, which is added to a name without a slash, so `your-server/hub/alpine` pulls `library/alpine`. `docker.io` and `index.docker.io` are read as `registry-1.docker.io`.
+- A manifest the feed doesn't have is fetched on its first pull and stored, marked as mirrored. A layer is fetched on its first download, checked against its digest and stored, so the next pull is served by the feed. Of a multi-platform image only the platforms that are pulled are stored.
+- A tag stored from a mirror follows the mirror: it is checked with a `HEAD`, which Docker Hub doesn't count against its pull limits, at most once per **Upstream listing cache** duration of the feed (5 minutes by default), and moved when the mirror's tag points at another manifest. When no mirror can be reached, or the mirror no longer has the tag, the stored manifest is served. A tag pushed to the feed itself is never replaced by a mirror's.
+- The registries answer with a Bearer challenge; the feed gets a token from their token service, anonymously or with the mirror's **Basic** credentials (a Docker Hub username and access token, or a GitHub username and a token with `read:packages`), and keeps it until it expires. A mirror with a **Bearer** token or custom headers sends them with every request.
+- A layer is downloaded completely before it is served, so a large layer needs a **Download timeout** long enough for it (600 seconds by default).
+- **Mirror cache retention** removes mirrored manifests that were not pulled for that many days; the garbage collection then removes their layers.
+- Tags lists, the catalog and the referrers API show what the feed has stored, not the mirror's.
+
 ## Authentication
 
 Container clients don't send credentials with each request. `/v2/` answers `401` with a `WWW-Authenticate: Bearer` challenge that names the token endpoint, `/v2/token`; the client asks it for a token with its credentials, and sends the token from then on. `docker login`, `helm registry login` and `oras login` store the credentials and do this for you.
@@ -103,7 +121,6 @@ Every answer has `Docker-Distribution-API-Version: registry/2.0`; errors are the
 
 ## Limitations
 
-- Mirroring another registry (Docker Hub, `ghcr.io`) as a pull-through cache is not available yet; the **Mirrors** of an OCI feed's settings are not used.
 - Only SHA-256 digests are supported, which every common client uses.
 - Promotion to another feed is not available for OCI feeds, since it would not copy the blobs.
 - Retention limits don't apply to OCI feeds; delete manifests and let the garbage collection remove their blobs.

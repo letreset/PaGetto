@@ -124,6 +124,7 @@ Every feed can mirror upstream registries of its type, such as nuget.org for a N
 | Ivy | Ivy repositories ([details](ivy.md#mirror-the-sbt-plugin-repository)) | `https://repo.scala-sbt.org/scalasbt/sbt-plugin-releases` |
 | VSIX | Atom feeds of other extension galleries ([details](vsix.md#mirror-another-gallery)) | `https://www.vsixgallery.com/feed/` |
 | VS Code | Galleries of the extension gallery API ([details](vscode.md#mirror-another-gallery)) | `https://open-vsx.org/vscode/gallery` |
+| OCI | Container registries ([details](oci.md#mirror-docker-hub-and-other-registries)) | `https://registry-1.docker.io` |
 
 Mirrors are listed on each feed's settings page, under **Mirrors**. Use **Add mirror** to add one; each mirror has these settings:
 

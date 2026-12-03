@@ -312,7 +312,7 @@ public partial class OciRegistryController : Controller
             return Error(StatusCodes.Status400BadRequest, "DIGEST_INVALID", "The digest is invalid; only sha256 digests are supported.");
         }
 
-        var blob = await _registry.OpenBlobOrNullAsync(feed, route.Reference, cancellationToken);
+        var blob = await _registry.OpenBlobOrNullAsync(feed, route.Name, route.Reference, cancellationToken);
         if (blob == null)
         {
             return Error(StatusCodes.Status404NotFound, "BLOB_UNKNOWN", $"The blob {route.Reference} was not found in {route.FullName}.");

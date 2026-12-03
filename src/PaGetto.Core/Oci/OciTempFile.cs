@@ -11,7 +11,7 @@ namespace PaGetto.Core.Oci;
 /// Content read into a temporary file with its digest, so a blob is only stored once its digest
 /// is known to be right. Layers can be gigabytes, so only SHA-256 is computed.
 /// </summary>
-internal sealed class OciTempFile : IDisposable
+public sealed class OciTempFile : IDisposable
 {
     private const int BufferSize = 81920;
 
