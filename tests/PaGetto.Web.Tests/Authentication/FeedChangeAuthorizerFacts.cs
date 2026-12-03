@@ -2,6 +2,8 @@ using System;
 using System.Security.Claims;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
 using PaGetto.Core.Authentication;
@@ -62,6 +64,56 @@ public class FeedChangeAuthorizerFacts
             Assert.Equal(FeedChangeAccess.ReadOnly, await CheckAsync(Anonymous(), "good", FeedPermissionRequirement.Push));
             Assert.Equal(FeedChangeAccess.Unauthorized, await CheckAsync(Anonymous(), "bad", FeedPermissionRequirement.Push));
         }
+
+        [Fact]
+        public async Task PushThatWouldExceedTheQuotaIsRefused()
+        {
+            Mode = AuthenticationMode.Legacy;
+            Authentication.Setup(a => a.AuthenticateAsync("good", Ct)).ReturnsAsync(true);
+            FeedSettings.Setup(s => s.GetStorageQuotaMiB(Feed)).Returns(1);
+            Usage.Setup(u => u.GetUsedBytesAsync(Feed.Id, Ct)).ReturnsAsync(1024 * 1024 - 100);
+
+            ContentLength = 50;
+            Assert.Equal(FeedChangeAccess.Allowed, await CheckAsync(Anonymous(), "good", FeedPermissionRequirement.Push));
+
+            ContentLength = 200;
+            Assert.Equal(FeedChangeAccess.QuotaExceeded, await CheckAsync(Anonymous(), "good", FeedPermissionRequirement.Push));
+        }
+
+        [Fact]
+        public async Task FullFeedRefusesPushesButNotDeletes()
+        {
+            Mode = AuthenticationMode.Legacy;
+            Authentication.Setup(a => a.AuthenticateAsync("good", Ct)).ReturnsAsync(true);
+            FeedSettings.Setup(s => s.GetStorageQuotaMiB(Feed)).Returns(1);
+            Usage.Setup(u => u.GetUsedBytesAsync(Feed.Id, Ct)).ReturnsAsync(1024 * 1024);
+
+            Assert.Equal(FeedChangeAccess.QuotaExceeded, await CheckAsync(Anonymous(), "good", FeedPermissionRequirement.Push));
+            Assert.Equal(FeedChangeAccess.Allowed, await CheckAsync(Anonymous(), "good", FeedPermissionRequirement.Delete));
+        }
+
+        [Fact]
+        public async Task FeedWithoutQuotaDoesNotCountItsUsage()
+        {
+            Mode = AuthenticationMode.Legacy;
+            Authentication.Setup(a => a.AuthenticateAsync("good", Ct)).ReturnsAsync(true);
+            ContentLength = long.MaxValue;
+
+            Assert.Equal(FeedChangeAccess.Allowed, await CheckAsync(Anonymous(), "good", FeedPermissionRequirement.Push));
+            Usage.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task ReadOnlyIsReportedBeforeTheQuota()
+        {
+            Mode = AuthenticationMode.Legacy;
+            Authentication.Setup(a => a.AuthenticateAsync("good", Ct)).ReturnsAsync(true);
+            FeedSettings.Setup(s => s.GetIsReadOnlyMode(Feed)).Returns(true);
+            FeedSettings.Setup(s => s.GetStorageQuotaMiB(Feed)).Returns(1);
+            Usage.Setup(u => u.GetUsedBytesAsync(Feed.Id, Ct)).ReturnsAsync(long.MaxValue / 2);
+
+            Assert.Equal(FeedChangeAccess.ReadOnly, await CheckAsync(Anonymous(), "good", FeedPermissionRequirement.Push));
+        }
     }
 
     public class FactsBase
@@ -70,6 +122,8 @@ public class FeedChangeAuthorizerFacts
         protected readonly Mock<IFeedSettingsResolver> FeedSettings = new();
         protected readonly Mock<IAuthenticationService> Authentication = new();
         protected readonly Mock<IPermissionService> Permissions = new();
+        protected readonly Mock<IFeedStorageUsageService> Usage = new();
+        protected long? ContentLength;
         protected readonly CancellationToken Ct = CancellationToken.None;
         protected AuthenticationMode Mode;
 
@@ -81,7 +135,18 @@ public class FeedChangeAuthorizerFacts
             var options = new Mock<IOptionsSnapshot<PaGettoOptions>>();
             options.Setup(o => o.Value).Returns(new PaGettoOptions { Authentication = new NugetAuthenticationOptions { Mode = Mode } });
 
-            var target = new FeedChangeAuthorizer(feedContext.Object, FeedSettings.Object, Authentication.Object, Permissions.Object, options.Object);
+            var httpContext = new DefaultHttpContext();
+            httpContext.Request.ContentLength = ContentLength;
+            var quota = new FeedStorageQuota(FeedSettings.Object, Usage.Object, NullLogger<FeedStorageQuota>.Instance);
+
+            var target = new FeedChangeAuthorizer(
+                feedContext.Object,
+                FeedSettings.Object,
+                Authentication.Object,
+                Permissions.Object,
+                options.Object,
+                quota,
+                new HttpContextAccessor { HttpContext = httpContext });
             return target.CheckAsync(user, apiKey, permission, Ct);
         }
 

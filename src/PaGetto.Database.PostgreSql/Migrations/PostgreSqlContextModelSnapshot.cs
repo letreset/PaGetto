@@ -334,6 +334,9 @@ namespace PaGetto.Database.PostgreSql.Migrations
                         .HasColumnType("integer")
                         .HasDefaultValue(0);
 
+                    b.Property<long?>("StorageQuotaMiB")
+                        .HasColumnType("bigint");
+
                     b.Property<int>("Type")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")

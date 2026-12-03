@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Security.Claims;
 using System.Threading;
 using System.Threading.Tasks;
@@ -11,6 +12,8 @@ using PaGetto.Core.Feeds;
 using PaGetto.Core.Indexing;
 using PaGetto.Web.Audit;
 using PaGetto.Web.Extensions;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -36,6 +39,7 @@ public partial class PackagePublishController : Controller
     private readonly IOptionsSnapshot<PaGettoOptions> _options;
     private readonly WebAuditLog _audit;
     private readonly ILogger<PackagePublishController> _logger;
+    private readonly FeedStorageQuota _quota;
 
     public PackagePublishController(
         IAuthenticationService authentication,
@@ -48,7 +52,8 @@ public partial class PackagePublishController : Controller
         IPackageDeletionService deletionService,
         IOptionsSnapshot<PaGettoOptions> options,
         WebAuditLog audit,
-        ILogger<PackagePublishController> logger)
+        ILogger<PackagePublishController> logger,
+        FeedStorageQuota quota)
     {
         _authentication = authentication ?? throw new ArgumentNullException(nameof(authentication));
         _feedAuthentication = feedAuthentication ?? throw new ArgumentNullException(nameof(feedAuthentication));
@@ -61,6 +66,7 @@ public partial class PackagePublishController : Controller
         _options = options ?? throw new ArgumentNullException(nameof(options));
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        _quota = quota ?? throw new ArgumentNullException(nameof(quota));
     }
 
     // See: https://docs.microsoft.com/en-us/nuget/api/package-publish-resource#push-a-package
@@ -80,6 +86,23 @@ public partial class PackagePublishController : Controller
         {
             await AuditAsync(LogLevel.Warning, "package_upload_unauthorized", null, null, actor);
             HttpContext.Response.StatusCode = deniedStatus;
+            return;
+        }
+
+        if (!await _quota.CanStoreAsync(_feedContext.CurrentFeed, Request.ContentLength ?? 0, cancellationToken))
+        {
+            await AuditAsync(LogLevel.Warning, "package_upload_quota_exceeded", null, null, actor);
+
+            // The NuGet client shows the reason phrase of a failed push, not its body.
+            var message = _quota.GetExceededMessage(_feedContext.CurrentFeed);
+            var response = HttpContext.Features.Get<IHttpResponseFeature>();
+            if (response != null)
+            {
+                response.ReasonPhrase = new string(message.Select(c => c is >= ' ' and <= '~' ? c : '?').ToArray());
+            }
+
+            HttpContext.Response.StatusCode = 413;
+            await HttpContext.Response.WriteAsync(message, cancellationToken);
             return;
         }
 

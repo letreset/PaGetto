@@ -189,6 +189,12 @@ public class IvyRepositoryController : Controller
             return IvyError(StatusCodes.Status403Forbidden, "This feed is read-only.");
         }
 
+        if (access == FeedChangeAccess.QuotaExceeded)
+        {
+            await AuditAsync(LogLevel.Warning, "package_upload_quota_exceeded", packageName, version);
+            return IvyError(StatusCodes.Status413PayloadTooLarge, _changes.QuotaExceededMessage);
+        }
+
         return null;
     }
 

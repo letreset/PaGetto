@@ -2,6 +2,7 @@ using System;
 using System.Security.Claims;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 using PaGetto.Core.Authentication;
 using PaGetto.Core.Configuration;
@@ -12,6 +13,8 @@ namespace PaGetto.Web.Authentication;
 /// <summary>
 /// Decides whether the caller of a package API may change the current feed: publish to it, or
 /// unlist and delete its packages. Each API answers a refusal in its own client's format.
+/// A request that needs the push permission is refused while the feed is full, or when its body
+/// would take the feed over its storage quota; deletes are never refused for the quota.
 /// </summary>
 public class FeedChangeAuthorizer
 {
@@ -20,20 +23,31 @@ public class FeedChangeAuthorizer
     private readonly IAuthenticationService _authentication;
     private readonly IPermissionService _permissionService;
     private readonly IOptionsSnapshot<PaGettoOptions> _options;
+    private readonly FeedStorageQuota _quota;
+    private readonly IHttpContextAccessor _httpContextAccessor;
 
     public FeedChangeAuthorizer(
         IFeedContext feedContext,
         IFeedSettingsResolver feedSettings,
         IAuthenticationService authentication,
         IPermissionService permissionService,
-        IOptionsSnapshot<PaGettoOptions> options)
+        IOptionsSnapshot<PaGettoOptions> options,
+        FeedStorageQuota quota,
+        IHttpContextAccessor httpContextAccessor)
     {
         _feedContext = feedContext ?? throw new ArgumentNullException(nameof(feedContext));
         _feedSettings = feedSettings ?? throw new ArgumentNullException(nameof(feedSettings));
         _authentication = authentication ?? throw new ArgumentNullException(nameof(authentication));
         _permissionService = permissionService ?? throw new ArgumentNullException(nameof(permissionService));
         _options = options ?? throw new ArgumentNullException(nameof(options));
+        _quota = quota ?? throw new ArgumentNullException(nameof(quota));
+        _httpContextAccessor = httpContextAccessor ?? throw new ArgumentNullException(nameof(httpContextAccessor));
     }
+
+    /// <summary>
+    /// The message for <see cref="FeedChangeAccess.QuotaExceeded"/>.
+    /// </summary>
+    public string QuotaExceededMessage => _quota.GetExceededMessage(_feedContext.CurrentFeed);
 
     /// <param name="user">The caller.</param>
     /// <param name="apiKey">
@@ -75,6 +89,19 @@ public class FeedChangeAuthorizer
             return FeedChangeAccess.Unauthorized;
         }
 
-        return _feedSettings.GetIsReadOnlyMode(feed) ? FeedChangeAccess.ReadOnly : FeedChangeAccess.Allowed;
+        if (_feedSettings.GetIsReadOnlyMode(feed))
+        {
+            return FeedChangeAccess.ReadOnly;
+        }
+
+        // The request's length includes a multipart envelope where there is one, a few hundred
+        // bytes more than the package; a chunked request is only refused once the feed is full.
+        if (permission == FeedPermissionRequirement.Push
+            && !await _quota.CanStoreAsync(feed, _httpContextAccessor.HttpContext?.Request.ContentLength ?? 0, cancellationToken))
+        {
+            return FeedChangeAccess.QuotaExceeded;
+        }
+
+        return FeedChangeAccess.Allowed;
     }
 }

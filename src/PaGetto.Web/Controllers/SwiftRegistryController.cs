@@ -422,6 +422,12 @@ public partial class SwiftRegistryController : Controller
             return ProblemDetail(StatusCodes.Status403Forbidden, "This feed is read-only.");
         }
 
+        if (access == FeedChangeAccess.QuotaExceeded)
+        {
+            await AuditAsync(LogLevel.Warning, "package_upload_quota_exceeded", id, version);
+            return ProblemDetail(StatusCodes.Status413PayloadTooLarge, _changes.QuotaExceededMessage);
+        }
+
         return null;
     }
 

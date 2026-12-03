@@ -320,6 +320,9 @@ namespace PaGetto.Database.Sqlite.Migrations
                         .HasColumnType("INTEGER")
                         .HasDefaultValue(0);
 
+                    b.Property<uint?>("StorageQuotaMiB")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("Type")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER")

@@ -224,7 +224,7 @@
             <div class="bgt-section-head">
                 <div>
                     <h2>Package behavior</h2>
-                    <p>What happens when a package is pushed again or deleted, and how large it can be.</p>
+                    <p>What happens when a package is pushed again or deleted, how large it can be, and how much storage the feed may use.</p>
                 </div>
             </div>
             <div class="bgt-setting">
@@ -272,6 +272,34 @@
                     </div>
                     <span asp-validation-for="MaxPackageSizeMiB" class="text-danger"></span>
                     @{ Inherit(nameof(Model.UseGlobalMaxSize), Model.UseGlobalMaxSize, nameof(Model.MaxPackageSizeMiB), global.EffectiveMaxPackageSizeMiB + " MiB"); }
+                </div>
+            </div>
+            <div class="bgt-setting">
+                <div class="bgt-setting-label">
+                    <label asp-for="StorageQuotaMiB">Storage quota</label>
+                    <div class="bgt-setting-help">
+                        Pushes that would take the feed over it are refused; mirrored versions count but are always stored. 0 means no quota.
+                    </div>
+                    @{
+                        var quotaMiB = Model.Feed?.StorageQuotaMiB ?? global.StorageQuotaMiB;
+                        var quotaBytes = (long)quotaMiB * 1024 * 1024;
+                        var usedShare = quotaBytes > 0 ? (double)Model.UsedBytes / quotaBytes : 0;
+                    }
+                    <div class="bgt-setting-help" id="storage-usage">
+                        Used: @Model.UsedBytes.ToFileSize()@(quotaBytes > 0 ? $" of {quotaMiB.ToSizeLimit()} ({usedShare.ToString("0%", System.Globalization.CultureInfo.InvariantCulture)})" : string.Empty)
+                        @if (quotaBytes > 0 && usedShare >= PaGetto.Core.Feeds.FeedStorageQuota.WarningThreshold)
+                        {
+                            <span class="bgt-badge @(usedShare >= 1 ? "bgt-badge-danger" : "bgt-badge-warn")">@(usedShare >= 1 ? "full" : "nearly full")</span>
+                        }
+                    </div>
+                </div>
+                <div class="bgt-setting-control">
+                    <div class="bgt-with-unit">
+                        <input asp-for="StorageQuotaMiB" type="number" min="0" class="form-control bgt-num" placeholder="@global.StorageQuotaMiB" />
+                        <span class="bgt-unit">MiB</span>
+                    </div>
+                    <span asp-validation-for="StorageQuotaMiB" class="text-danger"></span>
+                    @{ Inherit(nameof(Model.UseGlobalStorageQuota), Model.UseGlobalStorageQuota, nameof(Model.StorageQuotaMiB), global.StorageQuotaMiB == 0 ? "No quota" : global.StorageQuotaMiB + " MiB"); }
                 </div>
             </div>
         </section>

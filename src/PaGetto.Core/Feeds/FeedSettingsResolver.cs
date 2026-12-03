@@ -111,6 +111,11 @@ public class FeedSettingsResolver : IFeedSettingsResolver
         return Math.Max(0, feed?.MirrorCacheRetentionDays ?? _options.Value.MirrorCacheRetentionDays);
     }
 
+    public uint GetStorageQuotaMiB(Feed feed)
+    {
+        return feed?.StorageQuotaMiB ?? _options.Value.StorageQuotaMiB;
+    }
+
     public bool GetBlockMaliciousPackages(Feed feed)
     {
         feed = GetMirrorFeed(feed);

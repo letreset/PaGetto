@@ -145,6 +145,8 @@ public static partial class DependencyInjectionExtensions
         services.TryAddScoped<FeedContext>();
         services.TryAddScoped<IFeedContext>(provider => provider.GetRequiredService<FeedContext>());
         services.TryAddScoped<IFeedSettingsResolver, FeedSettingsResolver>();
+        services.TryAddScoped<IFeedStorageUsageService, FeedStorageUsageService>();
+        services.TryAddScoped<FeedStorageQuota>();
         services.TryAddScoped<FeedGroupRouter>();
         services.TryAddScoped<IUpstreamClientFactory, UpstreamClientFactory>();
 

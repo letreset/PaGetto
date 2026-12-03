@@ -42,6 +42,7 @@ public partial class UploadModel : PageModel
     private readonly IPackageDatabase _packages;
     private readonly WebAuditLog _audit;
     private readonly ILogger<UploadModel> _logger;
+    private readonly FeedStorageQuota _quota;
 
     public UploadModel(
         IPermissionService permissions,
@@ -53,7 +54,8 @@ public partial class UploadModel : PageModel
         ISymbolIndexingService symbolIndexer,
         IPackageDatabase packages,
         WebAuditLog audit,
-        ILogger<UploadModel> logger)
+        ILogger<UploadModel> logger,
+        FeedStorageQuota quota)
     {
         _permissions = permissions ?? throw new ArgumentNullException(nameof(permissions));
         _feedContext = feedContext ?? throw new ArgumentNullException(nameof(feedContext));
@@ -65,6 +67,7 @@ public partial class UploadModel : PageModel
         _packages = packages ?? throw new ArgumentNullException(nameof(packages));
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        _quota = quota ?? throw new ArgumentNullException(nameof(quota));
     }
 
     /// <summary>
@@ -125,6 +128,12 @@ public partial class UploadModel : PageModel
     {
         var denied = await AuthorizeUploadAsync("package", cancellationToken);
         if (denied != null) return denied;
+
+        if (!await _quota.CanStoreAsync(_feedContext.CurrentFeed, Request.ContentLength ?? 0, cancellationToken))
+        {
+            return await AuditedAsync(StatusCodes.Status413PayloadTooLarge, "package_upload_quota_exceeded", "quota_exceeded",
+                _quota.GetExceededMessage(_feedContext.CurrentFeed));
+        }
 
         try
         {

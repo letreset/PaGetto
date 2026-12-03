@@ -92,9 +92,12 @@ public class PromoteModel : PageModel
         var access = await _authorizer.CheckAsync(User, apiKey: null, Feed, target, Move, cancellationToken);
         if (access != FeedChangeAccess.Allowed)
         {
-            ErrorMessage = access == FeedChangeAccess.ReadOnly
-                ? "This feed is read-only, so the version can only be copied."
-                : "You may only copy this version: moving it needs the delete permission on this feed.";
+            ErrorMessage = access switch
+            {
+                FeedChangeAccess.ReadOnly => "This feed is read-only, so the version can only be copied.",
+                FeedChangeAccess.QuotaExceeded => _authorizer.GetQuotaExceededMessage(target),
+                _ => "You may only copy this version: moving it needs the delete permission on this feed.",
+            };
             return Page();
         }
 

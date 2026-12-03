@@ -197,6 +197,28 @@ public class NpmApiIntegrationTests : IDisposable
     }
 
     [Fact]
+    public async Task PublishOverTheFeedsStorageQuotaIsRejected()
+    {
+        await _app.CreateNpmFeedAsync(Feed, configure: f => f.StorageQuotaMiB = 1);
+        using (var small = await _client.PublishAsync(Feed, "my-package", "1.0.0"))
+        {
+            Assert.Equal(HttpStatusCode.Created, small.StatusCode);
+        }
+
+        var noise = new byte[1024 * 1024];
+        new Random(42).NextBytes(noise);
+        var tarball = NpmTarballBuilder.Create(
+            NpmTarballBuilder.CreateManifest("my-package", "2.0.0", new JsonObject { ["noise"] = Convert.ToBase64String(noise) }));
+
+        using var response = await _client.PutJsonAsync(
+            NpmTestClient.PackageUrl(Feed, "my-package"),
+            NpmTestClient.CreatePublishBody("my-package", "2.0.0", tarball));
+
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+        Assert.Contains("storage quota of 1 MiB", await response.ReadNpmErrorAsync());
+    }
+
+    [Fact]
     public async Task TarballLargerThanTheFeedLimitIsRejected()
     {
         await _app.CreateNpmFeedAsync(Feed, configure: f => f.MaxPackageSizeMiB = 1);

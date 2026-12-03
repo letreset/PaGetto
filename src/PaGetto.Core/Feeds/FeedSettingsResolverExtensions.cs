@@ -38,4 +38,14 @@ public static class FeedSettingsResolverExtensions
 
         return feedSettings.GetMaxPackageSizeMiB(feed) * BytesPerMiB;
     }
+
+    /// <summary>
+    /// How much storage the feed's packages may use in total, in bytes. Zero when it has no quota.
+    /// </summary>
+    public static long GetStorageQuotaBytes(this IFeedSettingsResolver feedSettings, Feed feed)
+    {
+        ArgumentNullException.ThrowIfNull(feedSettings);
+
+        return feedSettings.GetStorageQuotaMiB(feed) * BytesPerMiB;
+    }
 }

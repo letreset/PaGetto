@@ -23,12 +23,19 @@ public class FeedSettingsModel : PageModel
     private readonly IFeedService _feedService;
     private readonly IUserService _userService;
     private readonly WebAuditLog _audit;
+    private readonly IFeedStorageUsageService _storageUsage;
 
-    public FeedSettingsModel(IFeedService feedService, IUserService userService, IOptions<PaGettoOptions> options, WebAuditLog audit)
+    public FeedSettingsModel(
+        IFeedService feedService,
+        IUserService userService,
+        IOptions<PaGettoOptions> options,
+        WebAuditLog audit,
+        IFeedStorageUsageService storageUsage)
     {
         _feedService = feedService ?? throw new ArgumentNullException(nameof(feedService));
         _userService = userService ?? throw new ArgumentNullException(nameof(userService));
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
+        _storageUsage = storageUsage ?? throw new ArgumentNullException(nameof(storageUsage));
         GlobalOptions = options?.Value ?? throw new ArgumentNullException(nameof(options));
     }
 
@@ -68,6 +75,18 @@ public class FeedSettingsModel : PageModel
 
     [BindProperty]
     public bool UseGlobalMaxSize { get; set; }
+
+    // Signed so that a negative value gets the range message instead of a binding error.
+    [BindProperty]
+    public int? StorageQuotaMiB { get; set; }
+
+    [BindProperty]
+    public bool UseGlobalStorageQuota { get; set; }
+
+    /// <summary>
+    /// The bytes the feed's packages use, shown next to the storage quota.
+    /// </summary>
+    public long UsedBytes { get; set; }
 
     // Retention
     [BindProperty]
@@ -201,6 +220,9 @@ public class FeedSettingsModel : PageModel
 
         UseGlobalMaxSize = !feed.MaxPackageSizeMiB.HasValue;
         MaxPackageSizeMiB = (int?)feed.MaxPackageSizeMiB;
+
+        UseGlobalStorageQuota = !feed.StorageQuotaMiB.HasValue;
+        StorageQuotaMiB = (int?)feed.StorageQuotaMiB;
 
         UseGlobalRetentionMajor = !feed.RetentionMaxMajorVersions.HasValue;
         RetentionMaxMajorVersions = feed.RetentionMaxMajorVersions;
@@ -386,6 +408,8 @@ public class FeedSettingsModel : PageModel
         Feed = await _feedService.GetFeedBySlugAsync(slug, cancellationToken);
         if (Feed == null) return NotFound();
 
+        UsedBytes = await _storageUsage.GetUsedBytesAsync(Feed.Id, cancellationToken);
+
         PopulateFromFeed(Feed);
         if (Feed.IsGroup)
         {
@@ -448,6 +472,8 @@ public class FeedSettingsModel : PageModel
         Feed = await _feedService.GetFeedBySlugAsync(slug, cancellationToken);
         if (Feed == null) return NotFound();
 
+        UsedBytes = await _storageUsage.GetUsedBytesAsync(Feed.Id, cancellationToken);
+
         if (Feed.IsGroup)
             return await SaveGroupAsync(cancellationToken);
 
@@ -485,6 +511,7 @@ public class FeedSettingsModel : PageModel
         Feed.AllowPackageOverwrites = UseGlobalOverwrite ? null : AllowPackageOverwrites;
         Feed.PackageDeletionBehavior = UseGlobalDeletion ? null : PackageDeletionBehavior;
         Feed.MaxPackageSizeMiB = UseGlobalMaxSize ? null : (uint?)MaxPackageSizeMiB;
+        Feed.StorageQuotaMiB = UseGlobalStorageQuota ? null : (uint?)StorageQuotaMiB;
 
         Feed.RetentionMaxMajorVersions = UseGlobalRetentionMajor ? null : RetentionMaxMajorVersions;
         Feed.RetentionMaxMinorVersions = UseGlobalRetentionMinor ? null : RetentionMaxMinorVersions;
@@ -528,6 +555,8 @@ public class FeedSettingsModel : PageModel
     {
         ValidateOverride(UseGlobalMaxSize, nameof(MaxPackageSizeMiB), MaxPackageSizeMiB, 1,
             "The max package size must be at least 1 MiB.");
+        ValidateOverride(UseGlobalStorageQuota, nameof(StorageQuotaMiB), StorageQuotaMiB, 0,
+            "The storage quota must be 0 (no quota) or more MiB.");
         ValidateOverride(UseGlobalRetentionMajor, nameof(RetentionMaxMajorVersions), RetentionMaxMajorVersions, 0,
             "The number of major versions to keep must be 0 or more.");
         ValidateOverride(UseGlobalRetentionMinor, nameof(RetentionMaxMinorVersions), RetentionMaxMinorVersions, 0,

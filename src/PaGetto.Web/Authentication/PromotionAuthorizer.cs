@@ -15,8 +15,9 @@ namespace PaGetto.Web.Authentication;
 /// <summary>
 /// Decides whether a version may be promoted from one feed to another: the pull permission on the
 /// source feed, the push permission on the target feed, and for a move the delete permission on
-/// the source feed, then neither feed may be read-only. In the <c>Legacy</c> mode the API key
-/// stands for every permission. Scoped.
+/// the source feed, then neither feed may be read-only, and the target feed may not be full (see
+/// <see cref="FeedStorageQuota"/>). In the <c>Legacy</c> mode the API key stands for every
+/// permission. Scoped.
 /// </summary>
 public class PromotionAuthorizer
 {
@@ -25,19 +26,22 @@ public class PromotionAuthorizer
     private readonly IAuthenticationService _authentication;
     private readonly IPermissionService _permissionService;
     private readonly IOptionsSnapshot<PaGettoOptions> _options;
+    private readonly FeedStorageQuota _quota;
 
     public PromotionAuthorizer(
         IFeedService feeds,
         IFeedSettingsResolver feedSettings,
         IAuthenticationService authentication,
         IPermissionService permissionService,
-        IOptionsSnapshot<PaGettoOptions> options)
+        IOptionsSnapshot<PaGettoOptions> options,
+        FeedStorageQuota quota)
     {
         _feeds = feeds ?? throw new ArgumentNullException(nameof(feeds));
         _feedSettings = feedSettings ?? throw new ArgumentNullException(nameof(feedSettings));
         _authentication = authentication ?? throw new ArgumentNullException(nameof(authentication));
         _permissionService = permissionService ?? throw new ArgumentNullException(nameof(permissionService));
         _options = options ?? throw new ArgumentNullException(nameof(options));
+        _quota = quota ?? throw new ArgumentNullException(nameof(quota));
     }
 
     /// <param name="user">The caller.</param>
@@ -70,9 +74,23 @@ public class PromotionAuthorizer
             return FeedChangeAccess.Unauthorized;
         }
 
-        return _feedSettings.GetIsReadOnlyMode(target) || (move && _feedSettings.GetIsReadOnlyMode(source))
-            ? FeedChangeAccess.ReadOnly
-            : FeedChangeAccess.Allowed;
+        if (_feedSettings.GetIsReadOnlyMode(target) || (move && _feedSettings.GetIsReadOnlyMode(source)))
+        {
+            return FeedChangeAccess.ReadOnly;
+        }
+
+        // The version's size isn't known here, so only a full target feed is refused.
+        return await _quota.CanStoreAsync(target, 0, cancellationToken)
+            ? FeedChangeAccess.Allowed
+            : FeedChangeAccess.QuotaExceeded;
+    }
+
+    /// <summary>
+    /// The message for <see cref="FeedChangeAccess.QuotaExceeded"/>.
+    /// </summary>
+    public string GetQuotaExceededMessage(Feed target)
+    {
+        return _quota.GetExceededMessage(target);
     }
 
     /// <summary>

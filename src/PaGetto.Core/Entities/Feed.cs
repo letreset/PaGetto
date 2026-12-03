@@ -37,6 +37,13 @@ public class Feed
     public PackageDeletionBehavior? PackageDeletionBehavior { get; set; }
     public bool? IsReadOnlyMode { get; set; }
     public uint? MaxPackageSizeMiB { get; set; }
+
+    /// <summary>
+    /// How much storage, in MiB, the feed's packages may use in total; a push that would take the
+    /// feed over it is refused. 0 means no quota; null uses
+    /// <see cref="Configuration.PaGettoOptions.StorageQuotaMiB"/>.
+    /// </summary>
+    public uint? StorageQuotaMiB { get; set; }
     public int? RetentionMaxMajorVersions { get; set; }
     public int? RetentionMaxMinorVersions { get; set; }
     public int? RetentionMaxPatchVersions { get; set; }

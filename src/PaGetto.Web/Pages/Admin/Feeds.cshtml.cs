@@ -27,16 +27,45 @@ public partial class FeedsModel : PageModel
     private readonly IUserService _userService;
     private readonly ILogger<FeedsModel> _logger;
     private readonly WebAuditLog _audit;
+    private readonly IFeedStorageUsageService _storageUsage;
+    private readonly IFeedSettingsResolver _feedSettings;
 
-    public FeedsModel(IFeedService feedService, IUserService userService, ILogger<FeedsModel> logger, WebAuditLog audit)
+    public FeedsModel(
+        IFeedService feedService,
+        IUserService userService,
+        ILogger<FeedsModel> logger,
+        WebAuditLog audit,
+        IFeedStorageUsageService storageUsage,
+        IFeedSettingsResolver feedSettings)
     {
         _feedService = feedService ?? throw new ArgumentNullException(nameof(feedService));
         _userService = userService ?? throw new ArgumentNullException(nameof(userService));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
+        _storageUsage = storageUsage ?? throw new ArgumentNullException(nameof(storageUsage));
+        _feedSettings = feedSettings ?? throw new ArgumentNullException(nameof(feedSettings));
     }
 
     public List<Feed> Feeds { get; set; } = new();
+
+    /// <summary>
+    /// The bytes each feed's packages use, by feed id; a feed without packages is missing.
+    /// </summary>
+    public IReadOnlyDictionary<Guid, long> UsedBytes { get; set; } = new Dictionary<Guid, long>();
+
+    /// <summary>
+    /// A feed's storage quota in MiB, 0 when it has none.
+    /// </summary>
+    public uint GetStorageQuotaMiB(Feed feed)
+    {
+        return _feedSettings.GetStorageQuotaMiB(feed);
+    }
+
+    private async Task LoadFeedsAsync(CancellationToken cancellationToken)
+    {
+        Feeds = await _feedService.GetAllFeedsAsync(cancellationToken);
+        UsedBytes = await _storageUsage.GetUsedBytesByFeedAsync(cancellationToken);
+    }
 
     [BindProperty]
     [Required(ErrorMessage = "Slug is required.")]
@@ -94,7 +123,7 @@ public partial class FeedsModel : PageModel
         if (!await IsCurrentUserAdminAsync(cancellationToken))
             return RedirectToPage("/Index");
 
-        Feeds = await _feedService.GetAllFeedsAsync(cancellationToken);
+        await LoadFeedsAsync(cancellationToken);
         return Page();
     }
 
@@ -106,7 +135,7 @@ public partial class FeedsModel : PageModel
         if (string.IsNullOrWhiteSpace(NewSlug) || string.IsNullOrWhiteSpace(NewName))
         {
             ErrorMessage = "Slug and Name are required.";
-            Feeds = await _feedService.GetAllFeedsAsync(cancellationToken);
+            await LoadFeedsAsync(cancellationToken);
             return Page();
         }
 
@@ -114,7 +143,7 @@ public partial class FeedsModel : PageModel
         if (!_slugRegex.IsMatch(slug))
         {
             ErrorMessage = "Slug must be lowercase alphanumeric with optional hyphens (not at start/end), max 128 characters.";
-            Feeds = await _feedService.GetAllFeedsAsync(cancellationToken);
+            await LoadFeedsAsync(cancellationToken);
             return Page();
         }
 
@@ -122,14 +151,14 @@ public partial class FeedsModel : PageModel
         if (existing != null)
         {
             ErrorMessage = $"A feed with slug '{slug}' already exists.";
-            Feeds = await _feedService.GetAllFeedsAsync(cancellationToken);
+            await LoadFeedsAsync(cancellationToken);
             return Page();
         }
 
         if (!Enum.IsDefined(NewType))
         {
             ErrorMessage = "Unknown feed type.";
-            Feeds = await _feedService.GetAllFeedsAsync(cancellationToken);
+            await LoadFeedsAsync(cancellationToken);
             return Page();
         }
 
@@ -150,7 +179,7 @@ public partial class FeedsModel : PageModel
             return RedirectToPage("/Admin/FeedSettings", new { slug });
 
         SuccessMessage = $"Feed '{slug}' created successfully.";
-        Feeds = await _feedService.GetAllFeedsAsync(cancellationToken);
+        await LoadFeedsAsync(cancellationToken);
         return Page();
     }
 
@@ -188,7 +217,7 @@ public partial class FeedsModel : PageModel
             ErrorMessage = "An unexpected error occurred while deleting the feed.";
         }
 
-        Feeds = await _feedService.GetAllFeedsAsync(cancellationToken);
+        await LoadFeedsAsync(cancellationToken);
         return Page();
     }
 

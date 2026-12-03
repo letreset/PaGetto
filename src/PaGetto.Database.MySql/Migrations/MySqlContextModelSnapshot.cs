@@ -335,6 +335,9 @@ namespace PaGetto.Database.MySql.Migrations
                         .HasColumnType("int")
                         .HasDefaultValue(0);
 
+                    b.Property<uint?>("StorageQuotaMiB")
+                        .HasColumnType("int unsigned");
+
                     b.Property<int>("Type")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")

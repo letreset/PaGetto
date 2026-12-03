@@ -344,6 +344,12 @@ public class PyPIPackageController : Controller
             return PyPIError(StatusCodes.Status403Forbidden, "This feed is read-only.");
         }
 
+        if (access == FeedChangeAccess.QuotaExceeded)
+        {
+            await AuditAsync(LogLevel.Warning, "package_upload_quota_exceeded", null, null);
+            return PyPIError(StatusCodes.Status413PayloadTooLarge, _changes.QuotaExceededMessage);
+        }
+
         return null;
     }
 

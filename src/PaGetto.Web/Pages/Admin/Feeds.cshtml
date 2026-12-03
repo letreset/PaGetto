@@ -87,6 +87,7 @@
     {
         <div class="bgt-cols-head bgt-desktop-only" style="padding-left: 52px" aria-hidden="true">
             <span style="flex: 1 1 280px">Feed</span>
+            <span style="flex: 0 0 140px">Storage</span>
             <span style="flex: 0 0 100px">Created</span>
             <span style="flex: 0 0 170px"></span>
         </div>
@@ -119,6 +120,29 @@
                                 }
                             </div>
                         </div>
+                        @{
+                            var usedBytes = Model.UsedBytes.GetValueOrDefault(feed.Id);
+                            var quotaMiB = feed.IsGroup ? 0 : Model.GetStorageQuotaMiB(feed);
+                            var usedShare = quotaMiB > 0 ? (double)usedBytes / ((long)quotaMiB * 1024 * 1024) : 0;
+                        }
+                        <span class="bgt-feed-storage" data-feed-storage="@feed.Slug">
+                            @if (feed.IsGroup)
+                            {
+                                <span class="text-muted" title="A group feed stores nothing itself">n/a</span>
+                            }
+                            else
+                            {
+                                @usedBytes.ToFileSize()
+                                @if (quotaMiB > 0)
+                                {
+                                    <span class="text-muted"> / @quotaMiB.ToSizeLimit()</span>
+                                    @if (usedShare >= PaGetto.Core.Feeds.FeedStorageQuota.WarningThreshold)
+                                    {
+                                        <span class="bgt-badge @(usedShare >= 1 ? "bgt-badge-danger" : "bgt-badge-warn")" title="@usedShare.ToString("0%", System.Globalization.CultureInfo.InvariantCulture) of the storage quota">@(usedShare >= 1 ? "full" : "nearly full")</span>
+                                    }
+                                }
+                            }
+                        </span>
                         <span class="bgt-feed-created">@Html.DisplayDate(feed.CreatedAtUtc)</span>
                         <div class="bgt-feed-actions">
                             <a asp-page="/Admin/FeedSettings" asp-route-slug="@feed.Slug" class="btn btn-secondary btn-sm">Settings</a>

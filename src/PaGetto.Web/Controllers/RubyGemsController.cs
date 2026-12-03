@@ -245,6 +245,12 @@ public class RubyGemsController : Controller
             return Text(StatusCodes.Status403Forbidden, "This feed is read-only.");
         }
 
+        if (access == FeedChangeAccess.QuotaExceeded)
+        {
+            await AuditAsync(LogLevel.Warning, $"{action}_quota_exceeded", packageName, packageVersion);
+            return Text(StatusCodes.Status413PayloadTooLarge, _changes.QuotaExceededMessage);
+        }
+
         return null;
     }
 
