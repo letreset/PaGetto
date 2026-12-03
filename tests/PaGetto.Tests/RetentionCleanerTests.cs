@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -94,6 +95,80 @@ public class RetentionCleanerTests : IDisposable
     }
 
     [Fact]
+    public async Task PreviewListsWhatTheRunRemovesWithoutRemovingIt()
+    {
+        var feed = await _app.CreatePubFeedAsync(Feed, configure: f =>
+        {
+            f.MirrorCacheRetentionDays = 30;
+            f.RetentionMaxMajorVersions = 1;
+        });
+        var now = _app.Services.GetRequiredService<SystemTime>().UtcNow;
+
+        // 1.0.0 is unused, so the limits are applied to the rest: 2.0.0 goes, 3.0.0 is newest.
+        await AddVersionAsync(feed, "1.0.0", cachedFrom: "https://pub.dev/", lastDownloaded: now.AddDays(-31));
+        await AddVersionAsync(feed, "2.0.0", cachedFrom: "https://pub.dev/", lastDownloaded: null);
+        await AddVersionAsync(feed, "3.0.0", cachedFrom: null, lastDownloaded: null);
+
+        var preview = await PreviewAsync(feed);
+
+        Assert.Equal(
+            new[] { ("1.0.0", RetentionReason.UnusedMirror), ("2.0.0", RetentionReason.VersionLimits) },
+            preview.Select(c => (c.Version, c.Reason)).ToArray());
+        Assert.All(preview, c => Assert.Equal("my_package", c.PackageId));
+        Assert.All(preview, c => Assert.Equal(4, c.Size));
+        Assert.Equal(new[] { "1.0.0", "2.0.0", "3.0.0" }, await VersionsAsync(feed));
+
+        Assert.Equal(preview.Count, await RunAsync());
+        Assert.Equal(new[] { "3.0.0" }, await VersionsAsync(feed));
+    }
+
+    [Fact]
+    public async Task PreviewUsesTheSettingsOfAnUnsavedFeed()
+    {
+        var feed = await _app.CreatePubFeedAsync(Feed);
+        foreach (var version in new[] { "1.0.0", "1.1.0", "2.0.0" })
+        {
+            await AddVersionAsync(feed, version, cachedFrom: null, lastDownloaded: null);
+        }
+
+        Assert.Empty(await PreviewAsync(feed));
+
+        var edited = new Feed { Id = feed.Id, Slug = feed.Slug, Type = feed.Type, RetentionMaxMajorVersions = 1 };
+        var preview = await PreviewAsync(edited);
+
+        Assert.Equal(new[] { "1.0.0", "1.1.0" }, preview.Select(c => c.Version).ToArray());
+        Assert.Equal(0, await RunAsync());
+    }
+
+    [Fact]
+    public async Task PreviewListsUnusedMirroredNuGetPackages()
+    {
+        await _app.AddPackageAsync(TestResources.GetResourceStream(TestResources.Package));
+        var now = _app.Services.GetRequiredService<SystemTime>().UtcNow;
+
+        Feed feed;
+        using (var scope = _app.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<IContext>();
+            await context.Feeds
+                .Where(f => f.Slug == PaGetto.Core.Entities.Feed.DefaultSlug)
+                .ExecuteUpdateAsync(s => s.SetProperty(f => f.MirrorCacheRetentionDays, 7));
+            await context.Packages.ExecuteUpdateAsync(s => s
+                .SetProperty(p => p.CachedFrom, "https://api.nuget.org/v3/index.json")
+                .SetProperty(p => p.LastDownloadedAtUtc, now.AddDays(-8)));
+            feed = await context.Feeds.AsNoTracking().SingleAsync(f => f.Slug == PaGetto.Core.Entities.Feed.DefaultSlug);
+        }
+
+        var candidate = Assert.Single(await PreviewAsync(feed));
+        Assert.Equal(RetentionReason.UnusedMirror, candidate.Reason);
+
+        using var check = _app.Services.CreateScope();
+        var package = await check.ServiceProvider.GetRequiredService<IContext>().Packages.SingleAsync();
+        Assert.Equal(package.Id, candidate.PackageId);
+        Assert.Equal(package.NormalizedVersionString, candidate.Version);
+    }
+
+    [Fact]
     public async Task DownloadsRecordTheirTime()
     {
         var feed = await _app.CreatePubFeedAsync(Feed);
@@ -121,7 +196,7 @@ public class RetentionCleanerTests : IDisposable
             storage,
             feed,
             "my_package",
-            new ArtifactVersion { Version = version, Listed = true, CachedFrom = cachedFrom, Published = DateTime.UtcNow },
+            new ArtifactVersion { Version = version, Listed = true, CachedFrom = cachedFrom, Size = archive.Length, Published = DateTime.UtcNow },
             archive,
             readme: null,
             CancellationToken.None);
@@ -136,6 +211,12 @@ public class RetentionCleanerTests : IDisposable
     {
         using var scope = _app.Services.CreateScope();
         return await scope.ServiceProvider.GetRequiredService<RetentionCleaner>().RunAsync(CancellationToken.None);
+    }
+
+    private async Task<IReadOnlyList<RetentionCandidate>> PreviewAsync(Feed feed)
+    {
+        using var scope = _app.Services.CreateScope();
+        return await scope.ServiceProvider.GetRequiredService<RetentionCleaner>().PreviewAsync(feed, CancellationToken.None);
     }
 
     private async Task<string[]> VersionsAsync(Feed feed)

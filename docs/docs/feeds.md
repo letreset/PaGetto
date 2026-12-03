@@ -73,6 +73,8 @@ Open **Admin > Feeds > Settings** for a feed (`/Admin/Feeds/{slug}/Settings`). E
 | Quarantine malicious packages | `QuarantineMaliciousPackages` | Hold back new versions that the malicious packages data lists, published ones too. See [Quarantine](quarantine.md). |
 | Unused mirrored versions (days) | `MirrorCacheRetentionDays` | After how many days without a download a version stored from a mirror is removed; it is mirrored again when next requested. `0` keeps them. See [unused mirrored packages](configuration.md#unused-mirrored-packages). |
 
+**Preview** in the Retention section lists the versions that the next cleanup would remove with the values in the form, without saving them or removing anything: package, version, reason (beyond the limits, or an unused mirrored version) and size, with the totals. It uses the same rules as the cleanup, so you can check a change before saving it. A NuGet feed applies its limits when a version is pushed, so its preview lists only unused mirrored versions.
+
 :::tip
 
 Set the values you want for most feeds in configuration, and override only where a feed differs. Changing a global value then updates every feed that still uses the default.

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -63,9 +64,17 @@ public partial class RetentionCleaner
             var days = _feedSettings.GetMirrorCacheRetentionDays(feed);
             if (days > 0)
             {
-                var unused = feed.Type == FeedType.NuGet
-                    ? await RemoveUnusedMirroredPackagesAsync(feed, days, cancellationToken)
-                    : await RemoveUnusedMirroredVersionsAsync(feed, days, cancellationToken);
+                await StartDownloadClockAsync(feed, cancellationToken);
+
+                var unused = 0;
+                foreach (var candidate in await FindUnusedMirroredVersionsAsync(feed, days, cancellationToken))
+                {
+                    if (await RemoveAsync(feed, candidate, cancellationToken))
+                    {
+                        LogUnusedMirroredVersionRemoved(feed.Slug, candidate.PackageId, candidate.Version, days);
+                        unused++;
+                    }
+                }
 
                 PaGettoMetrics.RecordPackagesRemoved(unused, unusedMirror: true);
                 removed += unused;
@@ -73,7 +82,15 @@ public partial class RetentionCleaner
 
             if (feed.Type != FeedType.NuGet)
             {
-                var beyondLimits = await ApplyVersionLimitsAsync(feed, cancellationToken);
+                var beyondLimits = 0;
+                foreach (var candidate in await FindVersionsBeyondLimitsAsync(feed, [], cancellationToken))
+                {
+                    if (await RemoveAsync(feed, candidate, cancellationToken))
+                    {
+                        LogVersionBeyondLimitsRemoved(feed.Slug, candidate.PackageId, candidate.Version);
+                        beyondLimits++;
+                    }
+                }
 
                 PaGettoMetrics.RecordPackagesRemoved(beyondLimits, unusedMirror: false);
                 removed += beyondLimits;
@@ -83,89 +100,119 @@ public partial class RetentionCleaner
         return removed;
     }
 
-    private async Task<int> RemoveUnusedMirroredVersionsAsync(Feed feed, int days, CancellationToken cancellationToken)
+    /// <summary>
+    /// The versions that the next run would remove from a feed with the given settings, found by
+    /// the same rules as <see cref="RunAsync"/>. Nothing is changed. The feed doesn't need to be
+    /// saved, so the settings of a form can be checked before they are.
+    /// </summary>
+    public async Task<IReadOnlyList<RetentionCandidate>> PreviewAsync(Feed feed, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(feed);
+
+        var candidates = new List<RetentionCandidate>();
+
+        var days = _feedSettings.GetMirrorCacheRetentionDays(feed);
+        if (days > 0)
+        {
+            candidates.AddRange(await FindUnusedMirroredVersionsAsync(feed, days, cancellationToken));
+        }
+
+        if (feed.Type != FeedType.NuGet)
+        {
+            // A run applies the limits after removing the unused mirrored versions.
+            candidates.AddRange(await FindVersionsBeyondLimitsAsync(feed, candidates, cancellationToken));
+        }
+
+        return candidates;
+    }
+
+    /// <summary>
+    /// Versions stored before downloads were timed count from their first cleanup.
+    /// </summary>
+    private async Task StartDownloadClockAsync(Feed feed, CancellationToken cancellationToken)
     {
         var now = _time.UtcNow;
-        var cutoff = now.AddDays(-days);
+        if (feed.Type == FeedType.NuGet)
+        {
+            await _context.Packages
+                .Where(p => p.FeedId == feed.Id && p.CachedFrom != null && p.LastDownloadedAtUtc == null)
+                .ExecuteUpdateAsync(s => s.SetProperty(p => p.LastDownloadedAtUtc, now), cancellationToken);
+        }
+        else
+        {
+            await _context.ArtifactVersions
+                .Where(v => v.Artifact.FeedId == feed.Id && v.CachedFrom != null && v.LastDownloadedAtUtc == null)
+                .ExecuteUpdateAsync(s => s.SetProperty(v => v.LastDownloadedAtUtc, now), cancellationToken);
+        }
+    }
 
-        // Versions stored before downloads were timed count from their first cleanup.
-        await _context.ArtifactVersions
-            .Where(v => v.Artifact.FeedId == feed.Id && v.CachedFrom != null && v.LastDownloadedAtUtc == null)
-            .ExecuteUpdateAsync(s => s.SetProperty(v => v.LastDownloadedAtUtc, now), cancellationToken);
+    /// <summary>
+    /// The versions stored from a mirror and not downloaded for <paramref name="days"/>. One
+    /// without a download time is not among them: its clock starts at the next run.
+    /// </summary>
+    private async Task<IReadOnlyList<RetentionCandidate>> FindUnusedMirroredVersionsAsync(Feed feed, int days, CancellationToken cancellationToken)
+    {
+        var cutoff = _time.UtcNow.AddDays(-days);
 
-        var unused = await _context.ArtifactVersions
+        if (feed.Type == FeedType.NuGet)
+        {
+            var packages = await _context.Packages
+                .AsNoTracking()
+                .Where(p => p.FeedId == feed.Id && p.CachedFrom != null && p.LastDownloadedAtUtc < cutoff)
+                .Select(p => new { p.Id, p.NormalizedVersionString, p.Size })
+                .ToListAsync(cancellationToken);
+
+            return packages
+                .Select(p => new RetentionCandidate(p.Id, p.NormalizedVersionString, RetentionReason.UnusedMirror, p.Size))
+                .ToList();
+        }
+
+        var versions = await _context.ArtifactVersions
             .AsNoTracking()
             .Where(v => v.Artifact.FeedId == feed.Id && v.CachedFrom != null && v.LastDownloadedAtUtc < cutoff)
-            .Select(v => new { v.Artifact.Name, v.Version })
+            .Select(v => new { v.Artifact.Name, v.Version, v.Size })
             .ToListAsync(cancellationToken);
 
-        var removed = 0;
-        foreach (var version in unused)
-        {
-            if (await ArtifactPublisher.RemoveAsync(_artifacts, _storage, feed, version.Name, version.Version, cancellationToken))
-            {
-                LogUnusedMirroredVersionRemoved(feed.Slug, version.Name, version.Version, days);
-                removed++;
-            }
-        }
-
-        return removed;
+        return versions
+            .Select(v => new RetentionCandidate(v.Name, v.Version, RetentionReason.UnusedMirror, v.Size))
+            .ToList();
     }
 
-    private async Task<int> RemoveUnusedMirroredPackagesAsync(Feed feed, int days, CancellationToken cancellationToken)
-    {
-        var now = _time.UtcNow;
-        var cutoff = now.AddDays(-days);
-
-        // Packages stored before downloads were timed count from their first cleanup.
-        await _context.Packages
-            .Where(p => p.FeedId == feed.Id && p.CachedFrom != null && p.LastDownloadedAtUtc == null)
-            .ExecuteUpdateAsync(s => s.SetProperty(p => p.LastDownloadedAtUtc, now), cancellationToken);
-
-        var unused = await _context.Packages
-            .AsNoTracking()
-            .Where(p => p.FeedId == feed.Id && p.CachedFrom != null && p.LastDownloadedAtUtc < cutoff)
-            .Select(p => new { p.Id, p.NormalizedVersionString })
-            .ToListAsync(cancellationToken);
-
-        var removed = 0;
-        foreach (var package in unused)
-        {
-            var version = NuGetVersion.Parse(package.NormalizedVersionString);
-            if (await _packageDeletion.TryHardDeletePackageAsync(feed.Id, feed.Slug, package.Id, version, cancellationToken))
-            {
-                LogUnusedMirroredVersionRemoved(feed.Slug, package.Id, package.NormalizedVersionString, days);
-                removed++;
-            }
-        }
-
-        return removed;
-    }
-
-    private async Task<int> ApplyVersionLimitsAsync(Feed feed, CancellationToken cancellationToken)
+    /// <summary>
+    /// The versions of a feed that is not a NuGet feed beyond its retention limits, leaving out
+    /// the <paramref name="removed"/> versions.
+    /// </summary>
+    private async Task<IReadOnlyList<RetentionCandidate>> FindVersionsBeyondLimitsAsync(
+        Feed feed,
+        IReadOnlyCollection<RetentionCandidate> removed,
+        CancellationToken cancellationToken)
     {
         var options = _feedSettings.GetArtifactRetentionOptions(feed);
         if (!ArtifactRetention.HasLimits(options))
         {
-            return 0;
+            return [];
         }
 
-        var versions = await _artifacts.FindAllVersionsAsync(feed.Id, cancellationToken);
+        var gone = removed.Select(c => (c.PackageId, c.Version)).ToHashSet();
+        var versions = (await _artifacts.FindAllVersionsAsync(feed.Id, cancellationToken))
+            .Where(v => !gone.Contains((v.Artifact.Name, v.Version)));
 
-        var removed = 0;
-        foreach (var package in versions.GroupBy(v => v.Artifact.Name))
+        return versions
+            .GroupBy(v => v.Artifact.Name)
+            .SelectMany(package => ArtifactRetention.GetVersionsToRemove(feed.Type, package.ToList(), options)
+                .Select(v => new RetentionCandidate(package.Key, v.Version, RetentionReason.VersionLimits, v.Size)))
+            .ToList();
+    }
+
+    private async Task<bool> RemoveAsync(Feed feed, RetentionCandidate candidate, CancellationToken cancellationToken)
+    {
+        if (feed.Type == FeedType.NuGet)
         {
-            foreach (var version in ArtifactRetention.GetVersionsToRemove(feed.Type, package.ToList(), options))
-            {
-                if (await ArtifactPublisher.RemoveAsync(_artifacts, _storage, feed, package.Key, version.Version, cancellationToken))
-                {
-                    LogVersionBeyondLimitsRemoved(feed.Slug, package.Key, version.Version);
-                    removed++;
-                }
-            }
+            var version = NuGetVersion.Parse(candidate.Version);
+            return await _packageDeletion.TryHardDeletePackageAsync(feed.Id, feed.Slug, candidate.PackageId, version, cancellationToken);
         }
 
-        return removed;
+        return await ArtifactPublisher.RemoveAsync(_artifacts, _storage, feed, candidate.PackageId, candidate.Version, cancellationToken);
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Removed {PackageId} {PackageVersion} of feed {Feed}, stored from a mirror and not downloaded for {Days} days")]
