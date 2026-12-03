@@ -8,6 +8,7 @@ using PaGetto.Core.Artifacts;
 using PaGetto.Core.Entities;
 using PaGetto.Core.Extensions;
 using PaGetto.Core.Feeds;
+using PaGetto.Core.Upstream;
 
 namespace PaGetto.Core.Oci;
 
@@ -26,6 +27,9 @@ public class OciRegistryService : IOciRegistryService
     private readonly IArtifactStorageService _storage;
     private readonly OciBlobStore _blobs;
     private readonly IFeedSettingsResolver _feedSettings;
+    private readonly OciUpstreamClient _upstream;
+    private readonly PackageMirrorLock _mirrorLock;
+    private readonly IFeedContext _feedContext;
     private readonly SystemTime _time;
 
     public OciRegistryService(
@@ -33,12 +37,18 @@ public class OciRegistryService : IOciRegistryService
         IArtifactStorageService storage,
         OciBlobStore blobs,
         IFeedSettingsResolver feedSettings,
+        OciUpstreamClient upstream,
+        PackageMirrorLock mirrorLock,
+        IFeedContext feedContext,
         SystemTime time)
     {
         _artifacts = artifacts ?? throw new ArgumentNullException(nameof(artifacts));
         _storage = storage ?? throw new ArgumentNullException(nameof(storage));
         _blobs = blobs ?? throw new ArgumentNullException(nameof(blobs));
         _feedSettings = feedSettings ?? throw new ArgumentNullException(nameof(feedSettings));
+        _upstream = upstream ?? throw new ArgumentNullException(nameof(upstream));
+        _mirrorLock = mirrorLock ?? throw new ArgumentNullException(nameof(mirrorLock));
+        _feedContext = feedContext ?? throw new ArgumentNullException(nameof(feedContext));
         _time = time ?? throw new ArgumentNullException(nameof(time));
     }
 
@@ -47,12 +57,59 @@ public class OciRegistryService : IOciRegistryService
         ArgumentNullException.ThrowIfNull(feed);
 
         var digest = await ResolveOrNullAsync(feed, repository, reference, cancellationToken);
-        if (digest == null)
+        var local = digest == null ? null : await _artifacts.FindVersionOrNullAsync(feed.Id, repository, digest, cancellationToken);
+        if (!_upstream.HasMirrors(feed))
         {
-            return null;
+            return await ReadOrNullAsync(feed, repository, local, cancellationToken);
         }
 
-        var version = await _artifacts.FindVersionOrNullAsync(feed.Id, repository, digest, cancellationToken);
+        if (OciDigest.IsValid(reference))
+        {
+            if (local != null)
+            {
+                return await ReadOrNullAsync(feed, repository, local, cancellationToken);
+            }
+
+            var fetched = await _upstream.GetManifestOrNullAsync(feed, preferred: null, repository, reference, cancellationToken);
+            return fetched == null ? null : await StoreMirroredAsync(feed, repository, fetched, tag: null, cancellationToken);
+        }
+
+        // A tag of a manifest pushed to this feed stays; a tag stored from a mirror follows the
+        // mirror, checked at most once per upstream listing cache duration. When the mirrors
+        // can't be reached, the stored manifest is served.
+        if (local != null && local.CachedFrom == null)
+        {
+            return await ReadOrNullAsync(feed, repository, local, cancellationToken);
+        }
+
+        var resolved = await _upstream.ResolveTagOrNullAsync(feed, repository, reference, cancellationToken);
+        if (resolved == null)
+        {
+            return await ReadOrNullAsync(feed, repository, local, cancellationToken);
+        }
+
+        var current = await _artifacts.FindVersionOrNullAsync(feed.Id, repository, resolved.Digest, cancellationToken);
+        if (current == null)
+        {
+            var fetched = await _upstream.GetManifestOrNullAsync(feed, resolved.Mirror, repository, resolved.Digest, cancellationToken);
+            return fetched == null
+                ? await ReadOrNullAsync(feed, repository, local, cancellationToken)
+                : await StoreMirroredAsync(feed, repository, fetched, reference, cancellationToken);
+        }
+
+        if (!string.Equals(local?.Version, current.Version, StringComparison.OrdinalIgnoreCase))
+        {
+            await _artifacts.SetTagAsync(feed.Id, repository, reference, current.Version, cancellationToken);
+        }
+
+        return await ReadOrNullAsync(feed, repository, current, cancellationToken);
+    }
+
+    /// <summary>
+    /// Reads a stored manifest.
+    /// </summary>
+    private async Task<OciStoredManifest> ReadOrNullAsync(Feed feed, string repository, ArtifactVersion version, CancellationToken cancellationToken)
+    {
         var manifest = OciManifest.FromMetadataJson(version?.MetadataJson);
         if (manifest == null)
         {
@@ -73,6 +130,42 @@ public class OciRegistryService : IOciRegistryService
             Digest = version.Version,
             MediaType = manifest.MediaType,
             Content = content.ToArray(),
+        };
+    }
+
+    /// <summary>
+    /// Stores a manifest read from a mirror, and points the tag at it. Its blobs, and the manifests
+    /// of an index, are fetched when a client asks for them.
+    /// </summary>
+    private async Task<OciStoredManifest> StoreMirroredAsync(Feed feed, string repository, OciUpstreamManifest fetched, string tag, CancellationToken cancellationToken)
+    {
+        if (!OciManifest.TryParse(fetched.Content, fetched.MediaType, out var manifest, out _))
+        {
+            return null;
+        }
+
+        using (await _mirrorLock.AcquireAsync(feed.Id, repository, fetched.Digest, cancellationToken))
+        {
+            if (await _artifacts.FindVersionOrNullAsync(feed.Id, repository, fetched.Digest, cancellationToken) == null)
+            {
+                var version = CreateVersion(fetched.Digest, fetched.Content.Length, manifest);
+                version.CachedFrom = fetched.Mirror.PackageSource.ToString();
+
+                using var archive = new MemoryStream(fetched.Content, writable: false);
+                await ArtifactPublisher.AddAsync(_artifacts, _storage, feed, repository, version, archive, readme: null, cancellationToken);
+            }
+
+            if (tag != null)
+            {
+                await _artifacts.SetTagAsync(feed.Id, repository, tag, fetched.Digest, cancellationToken);
+            }
+        }
+
+        return new OciStoredManifest
+        {
+            Digest = fetched.Digest,
+            MediaType = manifest.MediaType,
+            Content = fetched.Content,
         };
     }
 
@@ -122,18 +215,7 @@ public class OciRegistryService : IOciRegistryService
             }
         }
 
-        var description = manifest.Annotations.GetValueOrDefault(OciAnnotations.Description);
-        var version = new ArtifactVersion
-        {
-            Version = digest,
-            NormalizedVersion = digest,
-            Listed = true,
-            Description = description?.Length > MaxDescriptionLength ? description[..MaxDescriptionLength] : description,
-            MetadataJson = manifest.ToMetadataJson(),
-            ContentHash = OciDigest.GetHex(digest),
-            Size = content.Length + manifest.BlobSize,
-            Published = _time.UtcNow,
-        };
+        var version = CreateVersion(digest, content.Length, manifest);
 
         using (var archive = new MemoryStream(content, writable: false))
         {
@@ -237,8 +319,41 @@ public class OciRegistryService : IOciRegistryService
         await _artifacts.AddDownloadAsync(feed.Id, repository, digest, cancellationToken);
     }
 
-    public async Task<Stream> OpenBlobOrNullAsync(Feed feed, string digest, CancellationToken cancellationToken)
+    public async Task<Stream> OpenBlobOrNullAsync(Feed feed, string repository, string digest, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(feed);
+
+        var blob = await _blobs.OpenOrNullAsync(feed, digest, cancellationToken);
+        if (blob != null || !_upstream.HasMirrors(feed))
+        {
+            return blob;
+        }
+
+        // A group stores what it mirrors in its mirror member.
+        var target = feed.IsGroup ? _feedContext.GroupMirrorMember : feed;
+        if (target == null)
+        {
+            return null;
+        }
+
+        using (await _mirrorLock.AcquireAsync(target.Id, OciBlobStore.RootFolder, digest, cancellationToken))
+        {
+            // Another request may have stored it meanwhile.
+            blob = await _blobs.OpenOrNullAsync(feed, digest, cancellationToken);
+            if (blob != null)
+            {
+                return blob;
+            }
+
+            using var file = await _upstream.DownloadBlobOrNullAsync(feed, repository, digest, _feedSettings.GetMaxPackageSizeBytes(target), cancellationToken);
+            if (file == null)
+            {
+                return null;
+            }
+
+            await _blobs.PutAsync(target.Slug, digest, file.Stream, cancellationToken);
+        }
+
         return await _blobs.OpenOrNullAsync(feed, digest, cancellationToken);
     }
 
@@ -377,6 +492,22 @@ public class OciRegistryService : IOciRegistryService
             await _blobs.PutAsync(feed.Slug, digest, blob.Stream, cancellationToken);
             return OciUploadResult.Of(OciUploadStatus.Success, blob.Size);
         }
+    }
+
+    private ArtifactVersion CreateVersion(string digest, long manifestLength, OciManifest manifest)
+    {
+        var description = manifest.Annotations.GetValueOrDefault(OciAnnotations.Description);
+        return new ArtifactVersion
+        {
+            Version = digest,
+            NormalizedVersion = digest,
+            Listed = true,
+            Description = description?.Length > MaxDescriptionLength ? description[..MaxDescriptionLength] : description,
+            MetadataJson = manifest.ToMetadataJson(),
+            ContentHash = OciDigest.GetHex(digest),
+            Size = manifestLength + manifest.BlobSize,
+            Published = _time.UtcNow,
+        };
     }
 
     private async Task<string> ResolveOrNullAsync(Feed feed, string repository, string reference, CancellationToken cancellationToken)
