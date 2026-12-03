@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -32,5 +34,10 @@ public class NullStorageService : IStorageService
         CancellationToken cancellationToken = default)
     {
         return Task.FromResult(StoragePutResult.Success);
+    }
+
+    public IAsyncEnumerable<string> ListAsync(string prefix, CancellationToken cancellationToken = default)
+    {
+        return AsyncEnumerable.Empty<string>();
     }
 }

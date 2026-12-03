@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Azure;
@@ -83,6 +85,15 @@ namespace PaGetto.Azure.Storage
             await _container
                 .GetBlobClient(path)
                 .DeleteIfExistsAsync(cancellationToken: cancellationToken);
+        }
+
+        public async IAsyncEnumerable<string> ListAsync(string prefix, [EnumeratorCancellation] CancellationToken cancellationToken)
+        {
+            var blobPrefix = string.IsNullOrEmpty(prefix) ? null : prefix.TrimEnd('/') + "/";
+            await foreach (var blob in _container.GetBlobsAsync(BlobTraits.None, BlobStates.None, blobPrefix, cancellationToken))
+            {
+                yield return blob.Name.Replace('\\', '/');
+            }
         }
     }
 }

@@ -60,7 +60,7 @@ const sidebars: SidebarsConfig = {
     {
       type: 'category',
       label: 'Operations',
-      items: ['configuration', 'upgrading', 'migrating-from-bagetter'],
+      items: ['configuration', 'backup', 'upgrading', 'migrating-from-bagetter'],
     },
     {
       type: 'category',

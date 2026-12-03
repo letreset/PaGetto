@@ -9,6 +9,7 @@ using PaGetto.Core.Audit;
 using PaGetto.Core.Quarantine;
 using PaGetto.Core.RecycleBin;
 using PaGetto.Core.Authentication;
+using PaGetto.Core.Backup;
 using PaGetto.Core.BackgroundJobs;
 using PaGetto.Core.Authentication.Ldap;
 using PaGetto.Core.Cargo;
@@ -140,8 +141,10 @@ public static partial class DependencyInjectionExtensions
 
         services.TryAddSingleton(HttpClientFactory);
 
+        services.TryAddScoped<BackupService>();
         services.TryAddScoped<DownloadsImporter>();
         services.TryAddScoped<InitialAdminSeeder>();
+        services.TryAddScoped<StorageConsistencyChecker>();
 
         services.TryAddScoped<IFeedService, FeedService>();
         services.TryAddScoped<FeedContext>();

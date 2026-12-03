@@ -4,7 +4,7 @@ Each [release](https://github.com/letreset/PaGetto/releases) lists its changes i
 
 ## Before you upgrade
 
-**Back up the database and the package storage.** PaGetto runs its database migrations automatically on startup (`RunMigrationsAtStartup`, on by default), and there is no downgrade path once they have run.
+**Back up the database and the package storage** (see [Backup and restore](backup.md)). PaGetto runs its database migrations automatically on startup (`RunMigrationsAtStartup`, on by default), and there is no downgrade path once they have run.
 
 Pin the image or chart to the version you want, for example `letreset/pagetto:1.0.0`, and upgrade on purpose instead of following `latest`.
 

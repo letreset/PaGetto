@@ -71,6 +71,11 @@ public class TencentStorageService : IStorageService
         return StoragePutResult.Success;
     }
 
+    public IAsyncEnumerable<string> ListAsync(string prefix, CancellationToken cancellationToken = default)
+    {
+        return _cosClient.BucketClient.ListKeys(PrepareKey(prefix ?? string.Empty)).ToAsyncEnumerable();
+    }
+
     private static string PrepareKey(string path)
     {
         return path.Replace("\\", Separator);
