@@ -822,6 +822,8 @@ AUDIT account_disabled target=bob detail= actor=admin ip=10.0.0.12
 | `feeds_reordered` | `feeds` | |
 | `feed_settings_updated` | Feed slug | Number of mirrors |
 | `feed_mirror_credentials_changed` | Feed slug | Mirror source and which secret changed (`password` or `token`), never the value |
+| `background_job_started` | The job, e.g. `retention-cleanup` | |
+| `webhook_delivery_retried` | Feed slug | `event=… package=… version=…` |
 
 `actor` and `ip` are the same as for package events.
 

@@ -125,6 +125,7 @@ Administrators open these pages from the user menu. They share a tab row, so you
 | Vulnerabilities | The stored versions with known vulnerabilities across feeds, with filters and an export |
 | Malicious packages | The local copy of the malicious packages data, a lookup of a package in it, and the packages allowed although it lists them |
 | Quarantine | The versions that fail their feed's quarantine policy, to release or delete |
+| Background jobs | The jobs the server runs on its own with their last run, **Run now** for the retention cleanup, and the failed webhook deliveries to send again |
 | Audit log | The successful package actions and administration changes, with who made them, when and from which IP address |
 
 ### Feeds
@@ -158,6 +159,14 @@ Drag a feed by its handle to change the order. The order is saved right away, an
 ### Quarantine
 
 **Quarantine** lists the versions of every feed that are held back by the feed's [quarantine policies](quarantine.md), newest first, with the package, version, feed, reason and date. **Release** serves a version again and **Delete** removes it; both ask for confirmation. **Quarantine history** opens the audit log filtered to `package_quarantined`.
+
+### Background jobs
+
+**Background jobs** lists the jobs the server runs on its own: the token expiry emails, the package metadata backfill, the [audit retention](configuration.md#audit-retention), the [retention cleanup](configuration.md#package-auto-deletion) (with the recycle bin purge), the [webhook](feeds.md#webhook) delivery, the [vulnerability scan](vulnerabilities.md), the [malicious packages](malicious-packages.md) refresh and the [release check](configuration.md#release-check). Each row shows when the job runs, when its last run started (in UTC), how long it took, and its result with a short summary, such as "Removed 12 versions, purged 3 from the recycle bin", the error of a failed run, or the setting that turns the job off. **Run now** starts the retention cleanup without waiting for the next hour.
+
+**Failed webhook deliveries** lists the latest 100 package changes that could not be sent to their feed's webhook, newest first, with the feed, event, package and the error of the last attempt. **Retry** sends one again.
+
+Each replica runs its own jobs and keeps their runs in memory, so the page shows the runs of the replica that serves it since it started. Starting a job and retrying a delivery are stored in the audit log as `background_job_started` and `webhook_delivery_retried`.
 
 ### Audit log
 

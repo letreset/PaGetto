@@ -284,6 +284,15 @@ Add `RecycleBinRetentionDays: 30` to the `environment` of the `pagetto` service 
 | Q7 | `carol` | Internal > Contoso.Core > **Promote**, choose Experimental, check **Move**, **Promote** | "moving it needs the delete permission on this feed"; nothing changes |
 | Q8 | `alice` | Open `/admin/quarantine` | Redirected to the package list |
 
+## Admin > Background jobs
+
+| # | Account | Steps | Expected |
+|---|---|---|---|
+| BJ1 | `admin` | Open **Background jobs** in the admin tabs (also in the user menu) | Eight jobs with their schedule: Token expiry emails (Off, "Email is not configured."), Package metadata backfill and Audit retention (Succeeded, with a summary and a duration), Retention cleanup, Webhook delivery, Vulnerability scan, Malicious package refresh and Release check. "No webhook delivery failed." |
+| BJ2 | `admin` | Within a minute of the start, click **Run now** on Retention cleanup; reload after a few seconds | The toast says "Retention cleanup starts in a moment."; after the reload the row is Succeeded with "Removed … versions, purged … from the recycle bin" and today's time. The audit log has `background_job_started` with target `retention-cleanup` |
+| BJ3 | `admin` | In Internal's settings set the webhook URL to `http://localhost:1/hook` and save; push a package to Internal; wait about 40 seconds and reload **Background jobs** | Webhook delivery is Failed; **Failed webhook deliveries** lists Internal, `package_upload_succeeded`, the package and the connection error. **Retry** lists it again after another 40 seconds, and the audit log has `webhook_delivery_retried`. Clear the webhook URL afterwards |
+| BJ4 | `alice` | Open `/admin/backgroundjobs` | Redirected to the package list |
+
 ## Admin > Audit log
 
 | # | Account | Steps | Expected |

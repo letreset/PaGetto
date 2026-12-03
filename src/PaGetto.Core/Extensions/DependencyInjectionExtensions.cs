@@ -9,6 +9,7 @@ using PaGetto.Core.Audit;
 using PaGetto.Core.Quarantine;
 using PaGetto.Core.RecycleBin;
 using PaGetto.Core.Authentication;
+using PaGetto.Core.BackgroundJobs;
 using PaGetto.Core.Authentication.Ldap;
 using PaGetto.Core.Cargo;
 using PaGetto.Core.CocoaPods;
@@ -158,6 +159,8 @@ public static partial class DependencyInjectionExtensions
         services.TryAddScoped<RequestTokenScope>();
         services.TryAddScoped<RetentionCleaner>();
         services.TryAddSingleton<WebhookQueue>();
+        services.TryAddSingleton<WebhookDeliveryFailures>();
+        services.TryAddSingleton<BackgroundJobMonitor>();
         services.TryAddTransient<OsvClient>();
         services.TryAddScoped<VulnerabilityScanner>();
         services.TryAddTransient<IVulnerabilityService, VulnerabilityService>();

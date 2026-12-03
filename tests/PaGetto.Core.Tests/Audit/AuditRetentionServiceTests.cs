@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using PaGetto.Core.Audit;
+using PaGetto.Core.BackgroundJobs;
 using PaGetto.Core.Configuration;
 using PaGetto.Core.Extensions;
 using Microsoft.Extensions.DependencyInjection;
@@ -78,6 +79,7 @@ public class AuditRetentionServiceTests
                 services.BuildServiceProvider(),
                 Options.Create(new AuditOptions { RetentionDays = retentionDays }),
                 time.Object,
+                new BackgroundJobMonitor(time.Object),
                 NullLogger<AuditRetentionService>.Instance);
         }
     }

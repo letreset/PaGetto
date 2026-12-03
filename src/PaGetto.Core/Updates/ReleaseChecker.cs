@@ -29,14 +29,25 @@ public partial class ReleaseChecker
     }
 
     /// <summary>
+    /// Whether <c>UpdateCheck:Enabled</c> is true.
+    /// </summary>
+    public bool IsEnabled => _options.CurrentValue.Enabled;
+
+    /// <summary>
+    /// The latest release found, or null if none was found yet.
+    /// </summary>
+    public ReleaseInfo LatestRelease => _latestRelease;
+
+    /// <summary>
     /// Looks up the latest release, unless the check is turned off. A failure, e.g. without
     /// network access, is only logged at debug level and keeps the release found before.
     /// </summary>
-    public async Task CheckAsync(CancellationToken cancellationToken)
+    /// <returns>False if the lookup failed.</returns>
+    public async Task<bool> CheckAsync(CancellationToken cancellationToken)
     {
         if (!_options.CurrentValue.Enabled)
         {
-            return;
+            return true;
         }
 
         try
@@ -46,6 +57,8 @@ public partial class ReleaseChecker
             {
                 _latestRelease = release;
             }
+
+            return true;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -54,6 +67,7 @@ public partial class ReleaseChecker
         catch (Exception e)
         {
             LogCheckFailed(e);
+            return false;
         }
     }
 

@@ -9,19 +9,26 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using PaGetto.Core.BackgroundJobs;
 using PaGetto.Core.Feeds;
 
 namespace PaGetto.Core.Webhooks;
 
 /// <summary>
 /// Sends the changes of the <see cref="WebhookQueue"/> to their feed's webhook, one at a time and
-/// in order: a JSON POST, signed with the feed's webhook secret, tried three times.
+/// in order: a JSON POST, signed with the feed's webhook secret, tried three times. A change that
+/// can't be sent is kept in the <see cref="WebhookDeliveryFailures"/>.
 /// </summary>
 public partial class WebhookDeliveryService : BackgroundService
 {
     public const string EventHeader = "X-PaGetto-Event";
     public const string DeliveryHeader = "X-PaGetto-Delivery";
     public const string SignatureHeader = "X-PaGetto-Signature";
+
+    /// <summary>
+    /// The job's key in the <see cref="BackgroundJobMonitor"/>.
+    /// </summary>
+    public const string JobName = "webhook-delivery";
 
     private static readonly TimeSpan[] RetryDelays = [TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(30)];
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
@@ -36,24 +43,34 @@ public partial class WebhookDeliveryService : BackgroundService
     private static readonly JsonSerializerOptions _json = new(JsonSerializerDefaults.Web);
 
     private readonly WebhookQueue _queue;
+    private readonly WebhookDeliveryFailures _failures;
+    private readonly BackgroundJobMonitor _jobs;
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly HttpMessageHandler _handler;
     private readonly ILogger<WebhookDeliveryService> _logger;
 
     /// <param name="queue">The changes to send.</param>
+    /// <param name="failures">Keeps the changes that could not be sent.</param>
+    /// <param name="jobs">Records each delivery.</param>
     /// <param name="scopeFactory">Creates the scope that finds a change's feed.</param>
     /// <param name="logger">The logger.</param>
     /// <param name="handlerOverride">The handler requests are sent with; tests send them to a fake.</param>
     public WebhookDeliveryService(
         WebhookQueue queue,
+        WebhookDeliveryFailures failures,
+        BackgroundJobMonitor jobs,
         IServiceScopeFactory scopeFactory,
         ILogger<WebhookDeliveryService> logger,
         HttpMessageHandler handlerOverride = null)
     {
         _queue = queue ?? throw new ArgumentNullException(nameof(queue));
+        _failures = failures ?? throw new ArgumentNullException(nameof(failures));
+        _jobs = jobs ?? throw new ArgumentNullException(nameof(jobs));
         _scopeFactory = scopeFactory ?? throw new ArgumentNullException(nameof(scopeFactory));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _handler = handlerOverride ?? _sharedHandler;
+
+        _jobs.Register(JobName, "Webhook delivery", "When a package changes, for feeds with a webhook");
     }
 
     /// <summary>
@@ -81,6 +98,8 @@ public partial class WebhookDeliveryService : BackgroundService
                 catch (Exception e) when (e is not OperationCanceledException || !stoppingToken.IsCancellationRequested)
                 {
                     LogDeliveryFailed(e, change.Event, change.FeedSlug);
+                    _jobs.Start(JobName).Failed(e);
+                    _failures.Add(change, null, e.Message);
                 }
             }
         }
@@ -122,6 +141,8 @@ public partial class WebhookDeliveryService : BackgroundService
             },
             _json);
         var delivery = Guid.NewGuid().ToString();
+        var run = _jobs.Start(JobName);
+        string error = null;
 
         using var client = new HttpClient(_handler, disposeHandler: false) { Timeout = Timeout };
         for (var attempt = 0; ; attempt++)
@@ -143,6 +164,7 @@ public partial class WebhookDeliveryService : BackgroundService
                 if (response.IsSuccessStatusCode)
                 {
                     LogDelivered(change.Event, change.FeedSlug, url);
+                    run.Succeeded($"Sent {change.Event} of feed {change.FeedSlug}");
                     return;
                 }
 
@@ -151,16 +173,20 @@ public partial class WebhookDeliveryService : BackgroundService
             catch (Exception e) when (e is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
             {
                 LogAttemptFailed(e, change.Event, change.FeedSlug, url, attempt + 1);
+                error = e.Message;
             }
 
             if (status != null)
             {
                 LogAttemptRejected(change.Event, change.FeedSlug, url, attempt + 1, status.Value);
+                error = FormattableString.Invariant($"The webhook answered {status.Value}.");
             }
 
             if (attempt >= RetryDelays.Length)
             {
                 LogGaveUp(change.Event, change.FeedSlug, url, attempt + 1);
+                run.Failed($"{change.Event} of feed {change.FeedSlug} was not sent: {error}");
+                _failures.Add(change, url, error);
                 return;
             }
 
