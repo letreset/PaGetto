@@ -77,7 +77,7 @@ Users with the **Delete** permission on the feed can manage versions on the pack
 
 - **Unlist** (the button names the version, e.g. **Unlist 2.0.0**) hides a version from search and listings, but keeps it. Clients that already reference that exact version can still restore it.
 - **Relist** makes an unlisted version visible again. Unlisted versions are struck through on the **Versions** tab and marked **unlisted**, with a **Relist** link; only users with the **Delete** permission see them. While you view an unlisted version, the **Manage** section offers only **Delete**; relist it from the **Versions** tab.
-- **Delete** (e.g. **Delete 2.0.0**) permanently removes the version and its files, whatever the feed's [deletion behavior](feeds.md#feed-settings) is. It can't be undone.
+- **Delete** (e.g. **Delete 2.0.0**) permanently removes the version and its files, whatever the feed's [deletion behavior](feeds.md#feed-settings) is. It can't be undone, unless the [recycle bin](configuration.md#recycle-bin) is on: then the version goes there, and an administrator can restore it until it is purged.
 
 On a feed in [read-only mode](feeds.md#feed-settings) the **Manage** section and the **Relist** links are hidden, and the actions are refused. The same goes for versions that are only available from a mirror.
 
