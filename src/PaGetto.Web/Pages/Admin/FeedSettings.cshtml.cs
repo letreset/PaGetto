@@ -9,6 +9,7 @@ using PaGetto.Core.Authentication;
 using PaGetto.Core.Configuration;
 using PaGetto.Core.Entities;
 using PaGetto.Core.Feeds;
+using PaGetto.Core.Retention;
 using PaGetto.Web.Audit;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -24,18 +25,21 @@ public class FeedSettingsModel : PageModel
     private readonly IUserService _userService;
     private readonly WebAuditLog _audit;
     private readonly IFeedStorageUsageService _storageUsage;
+    private readonly RetentionCleaner _retention;
 
     public FeedSettingsModel(
         IFeedService feedService,
         IUserService userService,
         IOptions<PaGettoOptions> options,
         WebAuditLog audit,
-        IFeedStorageUsageService storageUsage)
+        IFeedStorageUsageService storageUsage,
+        RetentionCleaner retention)
     {
         _feedService = feedService ?? throw new ArgumentNullException(nameof(feedService));
         _userService = userService ?? throw new ArgumentNullException(nameof(userService));
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
         _storageUsage = storageUsage ?? throw new ArgumentNullException(nameof(storageUsage));
+        _retention = retention ?? throw new ArgumentNullException(nameof(retention));
         GlobalOptions = options?.Value ?? throw new ArgumentNullException(nameof(options));
     }
 
@@ -87,6 +91,12 @@ public class FeedSettingsModel : PageModel
     /// The bytes the feed's packages use, shown next to the storage quota.
     /// </summary>
     public long UsedBytes { get; set; }
+
+    /// <summary>
+    /// The versions the next retention cleanup would remove with the posted settings, or null
+    /// when no preview was asked for.
+    /// </summary>
+    public IReadOnlyList<RetentionCandidate> RetentionPreview { get; set; }
 
     // Retention
     [BindProperty]
@@ -543,6 +553,46 @@ public class FeedSettingsModel : PageModel
 
         SuccessMessage = "Settings saved.";
         PopulateFromFeed(Feed);
+        return Page();
+    }
+
+    /// <summary>
+    /// Lists what the next retention cleanup would remove with the retention settings of the
+    /// posted form, without saving them or removing anything. The form comes back as posted.
+    /// </summary>
+    public async Task<IActionResult> OnPostPreviewRetentionAsync(string slug, CancellationToken cancellationToken)
+    {
+        if (!await IsCurrentUserAdminAsync(cancellationToken))
+            return RedirectToPage("/Index");
+
+        Feed = await _feedService.GetFeedBySlugAsync(slug, cancellationToken);
+        if (Feed == null || Feed.IsGroup) return NotFound();
+
+        UsedBytes = await _storageUsage.GetUsedBytesAsync(Feed.Id, cancellationToken);
+        SetSecretIndicators(Feed);
+
+        ValidateNumbers();
+        if (!ModelState.IsValid)
+        {
+            ErrorMessage = "Some settings are invalid, nothing was previewed. See the messages next to the fields.";
+            return Page();
+        }
+
+        // An unsaved copy, so the stored feed can't change.
+        var edited = new Feed
+        {
+            Id = Feed.Id,
+            Slug = Feed.Slug,
+            Type = Feed.Type,
+            RetentionMaxMajorVersions = UseGlobalRetentionMajor ? null : RetentionMaxMajorVersions,
+            RetentionMaxMinorVersions = UseGlobalRetentionMinor ? null : RetentionMaxMinorVersions,
+            RetentionMaxPatchVersions = UseGlobalRetentionPatch ? null : RetentionMaxPatchVersions,
+            RetentionMaxPrereleaseVersions = UseGlobalRetentionPrerelease ? null : RetentionMaxPrereleaseVersions,
+            RetentionDeletePrereleasesOfOlderMajors = UseGlobalRetentionOlderMajorPrereleases ? null : RetentionDeletePrereleasesOfOlderMajors,
+            MirrorCacheRetentionDays = UseGlobalMirrorCacheRetention ? null : MirrorCacheRetentionDays,
+        };
+
+        RetentionPreview = await _retention.PreviewAsync(edited, cancellationToken);
         return Page();
     }
 

@@ -369,6 +369,62 @@
                     @{ Inherit(nameof(Model.UseGlobalRetentionOlderMajorPrereleases), Model.UseGlobalRetentionOlderMajorPrereleases, nameof(Model.RetentionDeletePrereleasesOfOlderMajors), retentionDefaults?.DeletePrereleasesOfOlderMajors == true ? "Enabled" : "Disabled"); }
                 </div>
             </div>
+            <div class="bgt-setting">
+                <div class="bgt-setting-label">
+                    <span class="title">Preview</span>
+                    <div class="bgt-setting-help">
+                        Lists the versions that the next cleanup would remove with the values in this form, these
+                        limits and the unused mirrored versions alike, without saving or removing anything.
+                    </div>
+                </div>
+                <div class="bgt-setting-control">
+                    <button type="submit" class="btn btn-secondary" asp-page-handler="PreviewRetention" formnovalidate>Preview</button>
+                </div>
+            </div>
+            @if (Model.RetentionPreview is { } preview)
+            {
+                <div class="bgt-setting" id="retention-preview">
+                    <div style="flex: 1; min-width: 0">
+                        @if (preview.Count == 0)
+                        {
+                            <p>The next cleanup would remove nothing.</p>
+                        }
+                        else
+                        {
+                            var previewCount = preview.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) + (preview.Count == 1 ? " version" : " versions");
+                            var previewSize = preview.Sum(c => c.Size ?? 0).ToFileSize() + (preview.Any(c => c.Size == null) ? " and versions of unknown size" : string.Empty);
+                            <p>The next cleanup would remove @previewCount, @previewSize.</p>
+                            <div class="bgt-table-wrap">
+                                <table class="bgt-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Package</th>
+                                            <th>Version</th>
+                                            <th>Reason</th>
+                                            <th>Size</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var candidate in preview.OrderBy(c => c.PackageId, StringComparer.OrdinalIgnoreCase))
+                                        {
+                                            <tr>
+                                                <td>@candidate.PackageId</td>
+                                                <td>@candidate.Version</td>
+                                                <td>@(candidate.Reason == PaGetto.Core.Retention.RetentionReason.UnusedMirror ? "Unused mirrored version" : "Beyond the limits")</td>
+                                                <td>@(candidate.Size is { } size ? size.ToFileSize() : "Unknown")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        @if (isNuGet)
+                        {
+                            <div class="form-text">The limits of a NuGet feed apply when a version is pushed, so only unused mirrored versions are listed.</div>
+                        }
+                    </div>
+                </div>
+            }
         </section>
 
         <section id="mirrors" class="bgt-card bgt-card-clip">

@@ -8,9 +8,11 @@ using System.Threading.Tasks;
 using PaGetto.Core.Authentication;
 using PaGetto.Core.Configuration;
 using PaGetto.Core.Entities;
+using PaGetto.Core.Extensions;
 using PaGetto.Core.Feeds;
 using PaGetto.Tests.Support;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Xunit.Abstractions;
@@ -317,6 +319,47 @@ public class FeedSettingsMirrorTests : IDisposable
         var feed = await GetDefaultFeedAsync();
         Assert.Equal(2u, feed.MaxPackageSizeMiB);
         Assert.Equal(3, feed.RetentionMaxMajorVersions);
+    }
+
+    [Fact]
+    public async Task PreviewRetentionListsWhatTheCleanupWouldRemoveWithoutSavingOrRemoving()
+    {
+        await _app.AddPackageAsync(TestResources.GetResourceStream(TestResources.Package));
+        using (var scope = _app.Services.CreateScope())
+        {
+            var now = _app.Services.GetRequiredService<SystemTime>().UtcNow;
+            await scope.ServiceProvider.GetRequiredService<IContext>().Packages.ExecuteUpdateAsync(s => s
+                .SetProperty(p => p.CachedFrom, "https://api.nuget.org/v3/index.json")
+                .SetProperty(p => p.LastDownloadedAtUtc, now.AddDays(-8)));
+        }
+
+        using var client = await SignInAsAdminAsync();
+
+        var form = await BaseFormAsync(client);
+        form.Add(new("MirrorCacheRetentionDays", "7"));
+
+        using var response = await client.PostAsync(SettingsUrl + "?handler=PreviewRetention", new FormUrlEncodedContent(form));
+        var body = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("The next cleanup would remove 1 version", body);
+        Assert.Contains("<td>TestData</td>", body);
+        Assert.Contains("Unused mirrored version", body);
+        Assert.DoesNotContain("Settings saved.", body);
+
+        Assert.Null((await GetDefaultFeedAsync()).MirrorCacheRetentionDays);
+        using var check = _app.Services.CreateScope();
+        Assert.True(await check.ServiceProvider.GetRequiredService<IContext>().Packages.AnyAsync());
+    }
+
+    [Fact]
+    public async Task PreviewRetentionWithNothingToRemoveSaysSo()
+    {
+        using var client = await SignInAsAdminAsync();
+
+        using var response = await client.PostAsync(SettingsUrl + "?handler=PreviewRetention", new FormUrlEncodedContent(await BaseFormAsync(client)));
+
+        Assert.Contains("The next cleanup would remove nothing.", await response.Content.ReadAsStringAsync());
     }
 
     [Fact]

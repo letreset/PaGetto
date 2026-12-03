@@ -157,6 +157,8 @@ Packages deleted are always the oldest based on version numbers. The version tha
 
 The `Retention` section is the default of NuGet feeds. Feeds of the other types only apply the limits set on their own settings page, so a server that already limits its NuGet feeds doesn't start removing versions of its other feeds. There the limits are applied within an hour rather than on push: the major, minor and patch of a version are its first three numbers (`v1.2.3`, `1.2-3` and `1.2` all qualify), prereleases are those the ecosystem calls prereleases and are limited per patch in the ecosystem's version order, a version that doesn't start with a number (such as Composer's `dev-main`) is never removed, and neither is the newest version of a package.
 
+To see what a feed's settings would remove before the cleanup does, use **Preview** in the Retention section of the feed's settings page. It lists what the next cleanup would remove, versions beyond the limits and unused mirrored versions alike, without saving the settings or removing anything.
+
 ### Unused mirrored packages
 
 A feed with a mirror stores every package version a client downloads through it, and keeps it. `MirrorCacheRetentionDays` removes the versions stored from a mirror that haven't been downloaded for that many days; a removed version is mirrored again when it is next requested. Packages published to the feed are never removed by it. The default, `0`, keeps them forever, and a feed can set its own value under **Unused mirrored versions** on its settings page. The check runs a minute after startup and then every hour; versions mirrored before this setting existed count from the first check.
