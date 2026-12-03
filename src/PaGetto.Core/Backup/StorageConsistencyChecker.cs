@@ -123,9 +123,9 @@ public class StorageConsistencyChecker
                 continue;
             }
 
-            // The same folder as ArtifactStorageService: a Maven name's colon is a folder.
+            // The same folder as ArtifactStorageService: the colon of a Maven name or an OCI digest is a folder.
             var name = version.Name.ToLowerInvariant().Replace(':', '/');
-            var folder = $"{PackagesFolder}/{feed.Slug}/{name}/{version.Version.ToLowerInvariant()}/";
+            var folder = $"{PackagesFolder}/{feed.Slug}/{name}/{version.Version.ToLowerInvariant().Replace(':', '/')}/";
             versionFolders.Add(folder);
 
             var label = $"({feed.Slug}: {version.Name} {version.Version})";

@@ -25,6 +25,7 @@ using PaGetto.Core.Hex;
 using PaGetto.Core.Ivy;
 using PaGetto.Core.Maven;
 using PaGetto.Core.Npm;
+using PaGetto.Core.Oci;
 using PaGetto.Core.Pub;
 using PaGetto.Core.PyPI;
 using PaGetto.Core.RubyGems;
@@ -197,6 +198,17 @@ public class ArtifactModel : PageModel
     public VsCodeVersionManifest VsCodeManifest { get; private set; }
 
     /// <summary>
+    /// The manifest of an OCI manifest version (an image, an index or an artifact such as a Helm
+    /// chart). Null on feeds of other types.
+    /// </summary>
+    public OciManifest OciManifest { get; private set; }
+
+    /// <summary>
+    /// The tags of an OCI repository, which point at its manifests. Empty on feeds of other types.
+    /// </summary>
+    public IReadOnlyList<ArtifactTag> Tags { get; private set; } = [];
+
+    /// <summary>
     /// The files of the version, for ecosystems whose versions have several (Maven, Ivy, PyPI, RubyGems). Empty
     /// otherwise. The core metadata stored next to a wheel is left out.
     /// </summary>
@@ -348,6 +360,11 @@ public class ArtifactModel : PageModel
 
             // The name Visual Studio shows; the identifier is in the About card.
             Name = VsixManifest.DisplayName ?? VsixManifest.Id ?? Name;
+        }
+        else if (feed.Type == FeedType.Oci)
+        {
+            OciManifest = OciManifest.FromMetadataJson(Version.MetadataJson);
+            Tags = tags.OrderBy(t => t.Name, StringComparer.Ordinal).ToList();
         }
         else if (feed.Type == FeedType.VsCode)
         {

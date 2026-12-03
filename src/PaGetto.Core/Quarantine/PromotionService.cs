@@ -61,8 +61,9 @@ public class PromotionService
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(target);
 
-        // A group stores no versions: it serves those of its members.
-        if (source.Id == target.Id || source.Type != target.Type || source.IsGroup || target.IsGroup)
+        // A group stores no versions: it serves those of its members. An OCI manifest needs the
+        // blobs of its feed, which a promotion doesn't copy.
+        if (source.Id == target.Id || source.Type != target.Type || source.IsGroup || target.IsGroup || source.Type == FeedType.Oci)
         {
             return PromotionResult.InvalidTarget;
         }

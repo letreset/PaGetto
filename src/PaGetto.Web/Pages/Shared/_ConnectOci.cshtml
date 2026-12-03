@@ -1,0 +1,142 @@
+@* The Connect page of an OCI feed: how to sign in, push and pull images and Helm charts. *@
+@using Microsoft.Extensions.Options
+@using PaGetto.Core.Authentication
+@using PaGetto.Core.Configuration
+@using PaGetto.Core.Feeds
+@using PaGetto.Web.Helper
+@using PaGetto.Web.Middleware
+@inject IOptionsSnapshot<NugetAuthenticationOptions> AuthOptions
+@inject IFeedContext FeedContext
+
+@{
+    var feed = FeedContext.CurrentFeed;
+    var registry = FeedTypeNames.GetOciRegistry(Url.PageLink("/Index"));
+    var host = registry[..registry.LastIndexOf('/')];
+    var isHttp = Context.Request.Scheme == "http";
+    var hasPathBase = FeedResolutionMiddleware.GetRootPathBase(Context).HasValue;
+
+    var authMode = AuthOptions.Value.Mode;
+    var requiresAuth = authMode != AuthenticationMode.Legacy;
+    var username = authMode == AuthenticationMode.Legacy ? "USER" : "YOUR_USERNAME";
+    var password = authMode == AuthenticationMode.Legacy ? "API_KEY" : "YOUR_TOKEN";
+    var plainHttp = isHttp ? " --plain-http" : "";
+
+    var tabs = new[]
+    {
+        new
+        {
+            name = "Docker",
+            content = new[]
+            {
+                $"docker login {host} -u {username} -p {password}",
+                "",
+                "# Repository names start with the feed: " + registry + "/<name>",
+                $"docker tag my-app:1.0 {registry}/my-app:1.0",
+                $"docker push {registry}/my-app:1.0",
+                $"docker pull {registry}/my-app:1.0",
+            },
+            documentation = "https://docs.docker.com/reference/cli/docker/login/",
+        },
+        new
+        {
+            name = "Helm",
+            content = new[]
+            {
+                $"helm registry login {host} -u {username} -p {password}{(isHttp ? " --insecure" : "")}",
+                "",
+                "# Pushes my-chart-0.1.0.tgz as " + registry + "/charts/my-chart:0.1.0",
+                $"helm push my-chart-0.1.0.tgz oci://{registry}/charts{plainHttp}",
+                $"helm install my-release oci://{registry}/charts/my-chart --version 0.1.0{plainHttp}",
+            },
+            documentation = "https://helm.sh/docs/topics/registries/",
+        },
+        new
+        {
+            name = "ORAS",
+            content = new[]
+            {
+                $"oras login {host} -u {username} -p {password}{plainHttp}",
+                $"oras push {registry}/my-artifact:1.0 file.txt{plainHttp}",
+                $"oras pull {registry}/my-artifact:1.0{plainHttp}",
+            },
+            documentation = "https://oras.land/docs/commands/oras_push",
+        },
+    };
+}
+
+<div class="bgt-narrow bgt-stack">
+    <div>
+        <h1>Connect</h1>
+        <p class="bgt-lead">Use this feed as a container registry, with Docker, Podman, Helm or ORAS.</p>
+    </div>
+
+    <div class="bgt-card bgt-card-body" style="padding: 16px">
+        <div class="form-label" style="margin-bottom: 8px">Registry · @feed.Name</div>
+        <div class="bgt-cmd bgt-cmd-value">
+            <code id="feed-registry">@registry</code>
+            <button type="button" class="bgt-cmd-btn" title="Copy registry" data-copy-target="#feed-registry">
+                <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+            </button>
+        </div>
+        <div class="form-text">The feed's slug is the first part of every repository name, so an image of this feed is @registry/<em>name</em>:<em>tag</em>.</div>
+    </div>
+
+    @if (requiresAuth)
+    {
+        <div class="bgt-callout">
+            <icon name="lock" size="18" />
+            <div>
+                <div class="bgt-callout-title">Authentication required</div>
+                <div class="bgt-callout-body">
+                    <p>Sign in once with your username and a personal access token (PAT), or your password. The clients keep the credentials and get a short-lived token from this server for each session. Use your token in place of YOUR_TOKEN below. Accounts without web sign-in get their token from an administrator.</p>
+                </div>
+                <a asp-page="/Account/Tokens" class="d-inline-block mt-2 fw-medium">Create a personal access token &rarr;</a>
+            </div>
+        </div>
+    }
+
+    @if (isHttp)
+    {
+        <div class="bgt-callout">
+            <icon name="info" size="18" />
+            <div>
+                <div class="bgt-callout-title">This server is not served over HTTPS</div>
+                <div class="bgt-callout-body"><p>Docker and Podman only use a registry over plain HTTP when it is on localhost or listed as insecure (insecure-registries in Docker's daemon.json, or registries.conf for Podman); Helm and ORAS need --plain-http. Serve the server over HTTPS for anything but local tests.</p></div>
+            </div>
+        </div>
+    }
+
+    @if (hasPathBase)
+    {
+        <div class="bgt-callout">
+            <icon name="info" size="18" />
+            <div>
+                <div class="bgt-callout-title">The server is below a path</div>
+                <div class="bgt-callout-body"><p>Container clients only find a registry at /v2/ on its host. Route /v2/ of this host to the server for the commands below to work.</p></div>
+            </div>
+        </div>
+    }
+
+    <div class="bgt-card bgt-card-clip bgt-cmd-card" x-data="{ tabs: tabs, active: tabs[0] }">
+        <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="Client">
+            <template x-for="tab in tabs" :key="tab.name">
+                <button type="button" class="bgt-tab" role="tab" x-bind:class="{ active: active.name === tab.name }"
+                        x-bind:aria-selected="active.name === tab.name" x-text="tab.name" @@click="active = tab"></button>
+            </template>
+        </div>
+        <div class="bgt-cmd">
+            <code x-text="active.content.join('\n')"></code>
+            <button type="button" class="bgt-cmd-btn" @@click="window.pagetto.copy(active.content.join('\n'), $el)">
+                <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+            </button>
+        </div>
+        <div class="bgt-card-foot">
+            For more information, see the
+            <a target="_blank" rel="noopener noreferrer" x-bind:href="active.documentation">documentation &#x2197;</a>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    let tabs = @Json.Serialize(tabs);
+</script>

@@ -22,17 +22,20 @@ public partial class NugetBasicAuthenticationHandler : AuthenticationHandler<Aut
 {
     private readonly IOptions<PaGettoOptions> _pagettoOptions;
     private readonly IFeedAuthenticationService _feedAuthService;
+    private readonly OciTokenService _ociTokens;
 
     public NugetBasicAuthenticationHandler(
         IOptionsMonitor<AuthenticationSchemeOptions> options,
         ILoggerFactory logger,
         UrlEncoder encoder,
         IOptions<PaGettoOptions> pagettoOptions,
-        IFeedAuthenticationService feedAuthService)
+        IFeedAuthenticationService feedAuthService,
+        OciTokenService ociTokens)
         : base(options, logger, encoder)
     {
         _pagettoOptions = pagettoOptions;
         _feedAuthService = feedAuthService;
+        _ociTokens = ociTokens;
     }
 
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
@@ -66,6 +69,19 @@ public partial class NugetBasicAuthenticationHandler : AuthenticationHandler<Aut
             Response.ContentType = "application/problem+json";
             var detail = $"Authentication is required. Sign in with: swift package-registry login {Request.Scheme}://{Request.Host}{Request.PathBase}/swift/login --token YOUR_TOKEN";
             await Response.WriteAsync(new JsonObject { ["detail"] = detail }.ToJsonString());
+            return;
+        }
+
+        if (endpointType == FeedType.Oci)
+        {
+            // Container clients ask the token endpoint for a token with their credentials, and
+            // show the message of the error.
+            Response.StatusCode = StatusCodes.Status401Unauthorized;
+            Response.Headers.WWWAuthenticate = OciTokenService.GetBearerChallenge(Context);
+            Response.Headers["Docker-Distribution-API-Version"] = "registry/2.0";
+            Response.ContentType = "application/json";
+            var error = new JsonObject { ["code"] = "UNAUTHORIZED", ["message"] = "Authentication is required. Sign in with docker login, helm registry login or oras login." };
+            await Response.WriteAsync(new JsonObject { ["errors"] = new JsonArray(error) }.ToJsonString());
             return;
         }
 
@@ -111,6 +127,14 @@ public partial class NugetBasicAuthenticationHandler : AuthenticationHandler<Aut
 
         if (!Request.Headers.TryGetValue("Authorization", out var auth))
             return Task.FromResult(AuthenticateResult.NoResult());
+
+        // A token of an OCI feed, which the token endpoint issued for valid credentials.
+        if (_ociTokens.ReadFromRequestOrNull(Request) is { } ociToken)
+        {
+            return ociToken.IsAnonymous
+                ? Task.FromResult(AuthenticateResult.NoResult())
+                : CreateUserAuthenticationResult(ociToken.Username, null);
+        }
 
         string username;
         string password;
@@ -199,6 +223,18 @@ public partial class NugetBasicAuthenticationHandler : AuthenticationHandler<Aut
     {
         if (string.IsNullOrEmpty(token))
             return AuthenticateResult.Fail("Invalid Authorization Header");
+
+        // A token of an OCI feed, which the token endpoint issued for valid credentials.
+        if (token.StartsWith(OciTokenService.TokenPrefix, StringComparison.Ordinal))
+        {
+            var ociToken = _ociTokens.ReadOrNull(token);
+            if (ociToken == null)
+                return AuthenticateResult.Fail("Invalid token");
+
+            return ociToken.IsAnonymous
+                ? AuthenticateResult.NoResult()
+                : await CreateUserAuthenticationResult(ociToken.Username, ociToken.UserId);
+        }
 
         var result = await _feedAuthService.AuthenticateByTokenAsync(token, Context.RequestAborted);
         if (!result.IsAuthenticated)

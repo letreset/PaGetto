@@ -1,3 +1,4 @@
+using System;
 using PaGetto.Core.Entities;
 
 namespace PaGetto.Web.Helper;
@@ -8,7 +9,7 @@ namespace PaGetto.Web.Helper;
 public static class FeedTypeNames
 {
     /// <summary>
-    /// The name of the ecosystem, e.g. "NuGet", "Dart", "npm", "Maven", "Python", "Rust", "Go", "Ruby", "Hex", "PHP", "CocoaPods", "Swift", "R", "Ivy", "VSIX" or "VS Code".
+    /// The name of the ecosystem, e.g. "NuGet", "Dart", "npm", "Maven", "Python", "Rust", "Go", "Ruby", "Hex", "PHP", "CocoaPods", "Swift", "R", "Ivy", "VSIX", "VS Code" or "OCI".
     /// </summary>
     public static string GetDisplayName(FeedType type)
     {
@@ -29,6 +30,7 @@ public static class FeedTypeNames
             FeedType.Ivy => "Ivy",
             FeedType.Vsix => "VSIX",
             FeedType.VsCode => "VS Code",
+            FeedType.Oci => "OCI",
             _ => "NuGet",
         };
     }
@@ -39,8 +41,8 @@ public static class FeedTypeNames
     /// URL of a PyPI feed, the sparse index URL of a Cargo feed, the GOPROXY URL of a Go feed, the
     /// gem source URL of a RubyGems feed, the repository URL of a Hex feed, the repository URL of a
     /// Composer feed, the spec repository URL of a CocoaPods feed, the registry URL of a Swift feed, the
-    /// repository URL of a CRAN feed, the repository URL of an Ivy feed, the gallery feed URL of a VSIX feed, or the
-    /// gallery service URL of a VS Code feed.
+    /// repository URL of a CRAN feed, the repository URL of an Ivy feed, the gallery feed URL of a VSIX feed, the
+    /// gallery service URL of a VS Code feed, or the registry prefix of an OCI feed (see <see cref="GetOciRegistry"/>).
     /// </summary>
     /// <param name="type">The feed's type.</param>
     /// <param name="feedUrl">The feed's root URL, e.g. <c>https://example.com/feeds/internal</c>.</param>
@@ -65,8 +67,29 @@ public static class FeedTypeNames
             FeedType.Ivy => feedUrl + "/ivy",
             FeedType.Vsix => feedUrl + "/vsix/atom.xml",
             FeedType.VsCode => feedUrl + "/vscode/gallery",
+            FeedType.Oci => GetOciRegistry(feedUrl),
             _ => feedUrl + "/v3/index.json",
         };
+    }
+
+    /// <summary>
+    /// The registry prefix of an OCI feed's repositories, which container clients put before a
+    /// repository name: the host and the feed's slug, e.g. <c>example.com/internal</c>. Clients
+    /// only use a registry at the root of its host, so the server's path base is left out.
+    /// </summary>
+    /// <param name="feedUrl">The feed's root URL, e.g. <c>https://example.com/feeds/internal</c>.</param>
+    public static string GetOciRegistry(string feedUrl)
+    {
+        var uri = new Uri(feedUrl.TrimEnd('/'));
+        return $"{uri.Authority}/{uri.Segments[^1].TrimEnd('/')}";
+    }
+
+    /// <summary>
+    /// A short form of an OCI digest for the web UI: the algorithm and 12 hex digits.
+    /// </summary>
+    public static string ShortDigest(string digest)
+    {
+        return digest?.StartsWith("sha256:", StringComparison.Ordinal) == true && digest.Length > 19 ? digest[..19] : digest;
     }
 
     /// <summary>

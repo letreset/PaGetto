@@ -35,6 +35,7 @@ public class PaGettoEndpointBuilder
         MapIvyRoutes(endpoints);
         MapVsixRoutes(endpoints);
         MapVsCodeRoutes(endpoints);
+        MapOciRoutes(endpoints);
         MapPromotionRoutes(endpoints);
         MapSbomRoutes(endpoints);
     }
@@ -673,6 +674,44 @@ public class PaGettoEndpointBuilder
             pattern: "swift/{scope}/{name}/{version}/Package.swift",
             defaults: new { controller = "SwiftRegistry", action = "Manifest" },
             constraints: get);
+    }
+
+    /// <summary>
+    /// The OCI distribution API at <c>/v2/</c> on the host. The feed is the first segment of a
+    /// repository name, which <c>FeedResolutionMiddleware</c> resolves; repository names have
+    /// slashes, so <c>OciRegistryController</c> reads the rest of the path itself.
+    /// See: https://github.com/opencontainers/distribution-spec/blob/main/spec.md
+    /// </summary>
+    public void MapOciRoutes(IEndpointRouteBuilder endpoints)
+    {
+        var read = new { httpMethod = new HttpMethodRouteConstraint("GET", "HEAD") };
+
+        endpoints.MapControllerRoute(
+            name: null,
+            pattern: "v2",
+            defaults: new { controller = "OciRoot", action = "Ping" },
+            constraints: read);
+
+        endpoints.MapControllerRoute(
+            name: null,
+            pattern: "v2/token",
+            defaults: new { controller = "OciRoot", action = "Token" },
+            constraints: new { httpMethod = new HttpMethodRouteConstraint("GET") });
+
+        endpoints.MapControllerRoute(
+            name: null,
+            pattern: "v2/_catalog",
+            defaults: new { controller = "OciRoot", action = "Catalog" },
+            constraints: new { httpMethod = new HttpMethodRouteConstraint("GET") });
+
+        foreach (var (method, action) in new[] { ("GET", "Get"), ("HEAD", "Get"), ("PUT", "Put"), ("POST", "Post"), ("PATCH", "Patch"), ("DELETE", "Delete") })
+        {
+            endpoints.MapControllerRoute(
+                name: null,
+                pattern: "v2/{**path}",
+                defaults: new { controller = "OciRegistry", action },
+                constraints: new { httpMethod = new HttpMethodRouteConstraint(method) });
+        }
     }
 
     public void MapPackageContentRoutes(IEndpointRouteBuilder endpoints)

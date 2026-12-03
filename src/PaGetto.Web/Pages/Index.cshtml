@@ -444,10 +444,16 @@ else
     }
 
     // A version with a leading v, which a Go version has already. A Composer version is shown as
-    // written, since it may have one (v1.2.3) or be a branch (dev-main).
+    // written, since it may have one (v1.2.3) or be a branch (dev-main). An OCI manifest is named
+    // by its digest, which is shown short.
     private static string VersionLabel(FeedType feedType, string version)
     {
-        return feedType is FeedType.Go or FeedType.Composer ? version : "v" + version;
+        return feedType switch
+        {
+            FeedType.Go or FeedType.Composer => version,
+            FeedType.Oci => FeedTypeNames.ShortDigest(version),
+            _ => "v" + version,
+        };
     }
 
     // The command copied by the Install button of an artifact, matching the first tab of its page.
@@ -472,6 +478,7 @@ else
             FeedType.Vsix => requiresAuth ? $"{feedUrl}/vsix/auth/YOUR_TOKEN/atom.xml" : $"{feedUrl}/vsix/atom.xml",
             // An editor pointed at the gallery (see Connect) installs by identifier.
             FeedType.VsCode => $"code --install-extension {artifact.Id}",
+            FeedType.Oci => $"docker pull {FeedTypeNames.GetOciRegistry(feedUrl)}/{artifact.Name}@{artifact.Version}",
             _ => artifact.Name,
         };
     }

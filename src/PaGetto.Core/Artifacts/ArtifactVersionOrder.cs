@@ -49,15 +49,24 @@ public static class ArtifactVersionOrder
             FeedType.Swift => SwiftVersion.StringComparer,
             FeedType.Cran => CranVersion.StringComparer,
             FeedType.Vsix => VsixVersion.StringComparer,
+
+            // A manifest is named by its digest, which has no order (see SortDescending).
+            FeedType.Oci => StringComparer.Ordinal,
             _ => throw new NotSupportedException($"Feeds of type {feedType} do not store artifacts."),
         };
     }
 
     /// <summary>
-    /// Sorts versions, newest first.
+    /// Sorts versions, newest first. OCI manifests, named by their digests, are sorted by when
+    /// they were pushed.
     /// </summary>
     public static List<ArtifactVersion> SortDescending(FeedType feedType, IEnumerable<ArtifactVersion> versions)
     {
+        if (feedType == FeedType.Oci)
+        {
+            return versions.OrderByDescending(v => v.Published).ThenBy(v => v.Version, StringComparer.Ordinal).ToList();
+        }
+
         return versions.OrderByDescending(v => v.Version, GetComparer(feedType)).ToList();
     }
 
