@@ -31,6 +31,7 @@ public static class PackageUrl
             FeedType.CocoaPods => "cocoapods",
             FeedType.Swift => "swift",
             FeedType.Cran => "cran",
+            FeedType.Oci => "oci",
             _ => null,
         };
     }
@@ -133,6 +134,11 @@ public static class PackageUrl
 
             case FeedType.Swift:
                 SplitAt(name, name.IndexOf('.', StringComparison.Ordinal), ref ns, ref shortName);
+                break;
+
+            case FeedType.Oci:
+                // The oci type has no namespace: the name is the last part of the repository.
+                shortName = name[(name.LastIndexOf('/') + 1)..];
                 break;
 
             case FeedType.CocoaPods:

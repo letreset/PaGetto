@@ -79,6 +79,14 @@ public static class SbomSamples
         Artifact(FeedType.Vsix, "acme.hello", "1.0.0",
             """{"id": "Acme.Hello", "version": "1.0.0", "dependencies": [{"id": "Acme.Base", "version": "[1.0,)"}]}""",
             "Acme.Hello", null, ("Acme.Base", "[1.0,)")),
+        Artifact(FeedType.Oci, "team/app", "sha256:" + Sha256,
+            """
+            {"mediaType": "application/vnd.oci.image.manifest.v1+json",
+             "manifest": {"schemaVersion": 2, "mediaType": "application/vnd.oci.image.manifest.v1+json",
+              "config": {"mediaType": "application/vnd.oci.image.config.v1+json", "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111", "size": 2},
+              "layers": [], "annotations": {"org.opencontainers.image.licenses": "Apache-2.0"}}}
+            """,
+            "team/app", "Apache-2.0"),
         Artifact(FeedType.VsCode, "acme.hello", "1.0.0",
             """
             {"files": [{"publisher": "acme", "name": "hello", "version": "1.0.0", "targetPlatform": "universal",

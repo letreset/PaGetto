@@ -12,6 +12,7 @@ using PaGetto.Core.Entities;
 using PaGetto.Core.Extensions;
 using PaGetto.Core.Indexing;
 using PaGetto.Core.Notifications;
+using PaGetto.Core.Oci;
 using PaGetto.Core.Retention;
 using PaGetto.Core.Search;
 using PaGetto.Core.Storage;
@@ -83,6 +84,9 @@ public class Startup
 
         // Removes unused mirrored versions and versions beyond the retention limits of artifact feeds.
         services.AddHostedService<RetentionCleanupService>();
+
+        // Removes the blobs of OCI feeds that no manifest references, and abandoned uploads.
+        services.AddHostedService<OciGarbageCollectionService>();
 
         // Sends package changes to the webhooks of their feeds.
         services.AddHostedService<WebhookDeliveryService>();

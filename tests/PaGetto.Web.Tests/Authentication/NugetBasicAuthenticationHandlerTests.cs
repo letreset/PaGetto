@@ -7,6 +7,7 @@ using PaGetto.Core.Authentication;
 using PaGetto.Core.Configuration;
 using PaGetto.Web.Authentication;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -173,7 +174,8 @@ public class NugetBasicAuthenticationHandlerTests
             _loggerFactory.Object,
             _encoder,
             _pagettoOptions.Object,
-            _feedAuthService.Object);
+            _feedAuthService.Object,
+            new OciTokenService(new EphemeralDataProtectionProvider()));
 
         handler.InitializeAsync(new AuthenticationScheme("Basic", null, typeof(NugetBasicAuthenticationHandler)), _httpContext.Object).GetAwaiter().GetResult();
 

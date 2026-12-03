@@ -55,6 +55,7 @@ const sidebars: SidebarsConfig = {
         'ivy',
         'vsix',
         'vscode',
+        'oci',
       ],
     },
     {

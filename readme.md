@@ -28,6 +28,7 @@ Each feed hosts one package format and speaks its protocol, so the standard clie
 | Scala (sbt) | [Ivy][Docs Ivy] (sbt's Ivy layout) | sbt | the sbt plugin repository |
 | Visual Studio extensions | [VSIX][Docs VSIX] (private extension gallery) | Visual Studio | other extension galleries |
 | VS Code extensions | [VS Code][Docs VS Code] (extension gallery API) | VSCodium, code-server, Code - OSS | Open VSX |
+| Container images, Helm charts | [OCI][Docs OCI] (distribution API) | Docker, Podman, Helm, ORAS | |
 
 ## 📦 Features
 
@@ -102,6 +103,7 @@ Releases are cut by pushing a `vX.Y.Z` tag on `main`. Each release publishes the
 [Docs Ivy]: https://letreset.github.io/PaGetto/docs/ivy
 [Docs VSIX]: https://letreset.github.io/PaGetto/docs/vsix
 [Docs VS Code]: https://letreset.github.io/PaGetto/docs/vscode
+[Docs OCI]: https://letreset.github.io/PaGetto/docs/oci
 
 [CI badge]: https://img.shields.io/github/actions/workflow/status/letreset/PaGetto/ci.yml?branch=main&logo=github&label=CI
 [CI link]: https://github.com/letreset/PaGetto/actions/workflows/ci.yml

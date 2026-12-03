@@ -112,9 +112,11 @@ public class ArtifactStorageService : IArtifactStorageService
 
     private static string GetPath(string feedSlug, string name, string version, string fileName)
     {
-        // A Maven name is groupId:artifactId; file systems such as NTFS don't allow the colon.
+        // A Maven name is groupId:artifactId and an OCI version a digest, sha256:{hex}; file
+        // systems such as NTFS don't allow the colon.
         var folder = name.ToLowerInvariant().Replace(':', '/');
+        var versionFolder = version.ToLowerInvariant().Replace(':', '/');
 
-        return Path.Combine(PackagesPathPrefix, feedSlug, folder, version.ToLowerInvariant(), fileName);
+        return Path.Combine(PackagesPathPrefix, feedSlug, folder, versionFolder, fileName);
     }
 }

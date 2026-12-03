@@ -29,6 +29,7 @@ using PaGetto.Core.Maven;
 using PaGetto.Core.Metadata;
 using PaGetto.Core.Notifications;
 using PaGetto.Core.Npm;
+using PaGetto.Core.Oci;
 using PaGetto.Core.Pub;
 using PaGetto.Core.PyPI;
 using PaGetto.Core.RubyGems;
@@ -230,6 +231,9 @@ public static partial class DependencyInjectionExtensions
         services.TryAddTransient<VsixUpstreamClient>();
         services.TryAddTransient<IVsCodePackageService, VsCodePackageService>();
         services.TryAddTransient<VsCodeUpstreamClient>();
+        services.TryAddTransient<OciBlobStore>();
+        services.TryAddTransient<IOciRegistryService, OciRegistryService>();
+        services.TryAddScoped<OciGarbageCollector>();
 
         services.TryAddTransient<DatabaseSearchService>();
         services.TryAddTransient<FileStorageService>();

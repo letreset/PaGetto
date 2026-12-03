@@ -99,4 +99,12 @@ public enum FeedType
     /// tables with the VSIX file of each platform of a version in <see cref="ArtifactFile"/>.
     /// </summary>
     VsCode = 15,
+
+    /// <summary>
+    /// Container images, OCI Helm charts and other OCI artifacts (the OCI Distribution Specification
+    /// at <c>/v2/{feed}/</c>), with the manifests in the <see cref="Artifact"/> tables (a repository is a
+    /// package, a manifest a version named by its digest, a tag an <see cref="ArtifactTag"/>) and the
+    /// layers and configs in the feed's content-addressed blob store.
+    /// </summary>
+    Oci = 16,
 }

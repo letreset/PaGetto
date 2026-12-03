@@ -11,6 +11,7 @@ using PaGetto.Core.Hex;
 using PaGetto.Core.Ivy;
 using PaGetto.Core.Maven;
 using PaGetto.Core.Npm;
+using PaGetto.Core.Oci;
 using PaGetto.Core.Pub;
 using PaGetto.Core.PyPI;
 using PaGetto.Core.RubyGems;
@@ -142,6 +143,10 @@ public static class SbomPackageReader
                 var vsix = VsixManifest.Parse(manifest);
                 name = vsix?.Id;
                 dependencies = vsix?.Dependencies.Select(d => KeyValuePair.Create(d.Id, d.Version));
+                break;
+
+            case FeedType.Oci:
+                license = OciManifest.FromMetadataJson(manifest)?.Annotations.GetValueOrDefault(OciAnnotations.Licenses);
                 break;
 
             case FeedType.VsCode:

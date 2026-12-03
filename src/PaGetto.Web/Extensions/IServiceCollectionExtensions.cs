@@ -32,6 +32,7 @@ public static class ServiceCollectionExtensions
         services.AddTransient<IUrlGenerator, PaGettoUrlGenerator>();
         services.AddSingleton<WebAuditLog>();
         services.AddSingleton<HexRegistryKeyStore>();
+        services.AddSingleton<OciTokenService>();
         services.AddScoped<FeedChangeAuthorizer>();
         services.AddScoped<PromotionAuthorizer>();
 

@@ -11,6 +11,7 @@
 @using PaGetto.Core.Hex
 @using PaGetto.Core.Ivy
 @using PaGetto.Core.Maven
+@using PaGetto.Core.Oci
 @using PaGetto.Core.PyPI
 @using PaGetto.Core.RubyGems
 @using PaGetto.Core.Swift
@@ -86,6 +87,7 @@
     var isCran = feed.Type == FeedType.Cran;
     var isVsix = feed.Type == FeedType.Vsix;
     var isVsCode = feed.Type == FeedType.VsCode;
+    var isOci = feed.Type == FeedType.Oci;
     var isYanked = isPyPI || isCargo || isRubyGems;
 
     // A Maven package is named groupId:artifactId.
@@ -105,6 +107,14 @@
     // A VS Code extension is shown by its display name too; it is installed by its identifier, publisher.name.
     var vsCode = isVsCode ? Model.VsCodeManifest.Main : null;
     var vsCodeId = vsCode?.Id ?? (isVsCode ? Model.Id : null);
+
+    // An OCI manifest is named by its digest, which is shown short; a repository is pulled with the
+    // host and the feed's slug before its name, by a tag of the manifest or by its digest.
+    var oci = Model.OciManifest;
+    var versionLabel = isOci ? FeedTypeNames.ShortDigest(version) : version;
+    var versionsLabel = isOci ? "Manifests" : "Versions";
+    var ociImage = isOci ? $"{FeedTypeNames.GetOciRegistry(feedUrl)}/{name}" : null;
+    var currentTags = Model.Tags.Where(t => string.Equals(t.Version, version, StringComparison.OrdinalIgnoreCase)).Select(t => t.Name).ToList();
 
     // A Swift package identifier is scope.name.
     var swiftScope = isSwift ? name[..name.IndexOf('.')] : null;
@@ -135,14 +145,15 @@
     var links = Model.Pubspec?.Links ?? Model.NpmManifest?.Links ?? Model.MavenPom?.Links ?? Model.PyPIManifest?.Links ?? Model.CargoManifest?.Links
         ?? Model.RubyGemsManifest?.Links ?? Model.HexManifest?.Links ?? Model.ComposerManifest?.Links
         ?? Model.CocoaPodsManifest?.Links ?? Model.SwiftManifest?.Links ?? Model.CranManifest?.Links
-        ?? Model.IvyManifest?.Links ?? VsixLinks(Model.VsixManifest) ?? VsCodeLinks(vsCode);
+        ?? Model.IvyManifest?.Links ?? VsixLinks(Model.VsixManifest) ?? VsCodeLinks(vsCode) ?? OciLinks(oci);
     var license = Model.NpmManifest?.License ?? Model.MavenPom?.License ?? Model.PyPIManifest?.License ?? Model.CargoManifest?.License
         ?? Model.RubyGemsManifest?.License
         ?? (Model.HexManifest?.Licenses.Count > 0 ? string.Join(", ", Model.HexManifest.Licenses) : null)
         ?? Model.ComposerManifest?.License
         ?? Model.CocoaPodsManifest?.License
         ?? Model.CranManifest?.License
-        ?? Model.IvyManifest?.License;
+        ?? Model.IvyManifest?.License
+        ?? oci?.Annotations.GetValueOrDefault(OciAnnotations.Licenses);
     var topics = Model.Pubspec?.Topics ?? Model.NpmManifest?.Keywords ?? Model.PyPIManifest?.Keywords ?? Model.CargoManifest?.Keywords
         ?? Model.ComposerManifest?.Keywords ?? Model.VsixManifest?.Tags
         ?? vsCode?.Tags.Where(t => !t.StartsWith("__", StringComparison.Ordinal)).ToList();
@@ -267,6 +278,25 @@
         installTabs.Add(new InstallTab { Name = "Gallery", Content = [requiresAuth ? Url.VsixAtomFeedWithToken("YOUR_TOKEN") : Url.VsixAtomFeed()] });
         installTabs.Add(new InstallTab { Name = "VSIXInstaller", Content = [$"VSIXInstaller.exe {VsixGalleryPaths.GetFileName(vsixId, version)}"] });
     }
+    else if (isOci)
+    {
+        // By the manifest's first tag where it has one, else by its digest.
+        var tag = currentTags.FirstOrDefault();
+        var reference = tag == null ? $"{ociImage}@{version}" : $"{ociImage}:{tag}";
+        if (oci?.IsHelmChart == true && tag != null)
+        {
+            installTabs.Add(new InstallTab { Name = "Helm", Content = [$"helm install my-release oci://{ociImage} --version {tag}"] });
+            installTabs.Add(new InstallTab { Name = "helm pull", Content = [$"helm pull oci://{ociImage} --version {tag}"] });
+        }
+        else if (oci?.ArtifactType == null || oci.IsIndex)
+        {
+            installTabs.Add(new InstallTab { Name = "Docker", Content = [$"docker pull {reference}"] });
+            installTabs.Add(new InstallTab { Name = "Podman", Content = [$"podman pull {reference}"] });
+        }
+
+        installTabs.Add(new InstallTab { Name = "ORAS", Content = [$"oras pull {reference}"] });
+        installTabs.Add(new InstallTab { Name = "Digest", Content = [$"{ociImage}@{version}"] });
+    }
     else if (isVsCode)
     {
         // An editor pointed at the gallery (see Connect) installs by identifier; a downloaded file installs anywhere.
@@ -286,8 +316,8 @@
             <div style="min-width: 0">
                 <div class="bgt-detail-title">
                     <h1>@name</h1>
-                    <span class="bgt-detail-version">
-                        @version
+                    <span class="bgt-detail-version" title="@(isOci ? version : null)">
+                        @versionLabel
                         @if (Model.IsLatest)
                         {
                             <span class="bgt-badge bgt-badge-ok">latest</span>
@@ -302,6 +332,16 @@
                 @if (!string.IsNullOrWhiteSpace(current.Description))
                 {
                     <p class="bgt-detail-desc">@current.Description</p>
+                }
+
+                @if (currentTags.Count > 0)
+                {
+                    <div class="bgt-chips">
+                        @foreach (var tag in currentTags)
+                        {
+                            <span class="bgt-chip" title="A tag of this manifest">@tag</span>
+                        }
+                    </div>
                 }
 
                 @if (environment?.Count > 0)
@@ -362,7 +402,12 @@
                 {
                     await TabButton("files", "Files", Model.Files.Count);
                 }
-                @{ await TabButton("versions", "Versions", Model.Versions.Count); }
+                @if (oci != null)
+                {
+                    await TabButton("manifest", oci.IsIndex ? "Platforms" : "Layers", oci.IsIndex ? oci.Manifests.Count : oci.Layers.Count);
+                    await TabButton("tags", "Tags", Model.Tags.Count);
+                }
+                @{ await TabButton("versions", versionsLabel, Model.Versions.Count); }
             </div>
 
             <div class="bgt-tab-body" x-show="tab === 'readme'" role="tabpanel">
@@ -431,6 +476,76 @@
                 </div>
             }
 
+            @if (oci != null)
+            {
+                <div class="bgt-tab-body" x-show="tab === 'manifest'" x-cloak role="tabpanel">
+                    <div class="bgt-table-wrap">
+                        <table class="bgt-table">
+                            <thead>
+                                <tr>
+                                    <th>@(oci.IsIndex ? "Platform" : "Media type")</th>
+                                    <th>Size</th>
+                                    <th>Digest</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (oci.IsIndex)
+                                {
+                                    @foreach (var child in oci.Manifests)
+                                    {
+                                        <tr>
+                                            <td>@(child.Platform ?? child.ArtifactType ?? child.MediaType)</td>
+                                            <td>@child.Size.ToFileSize()</td>
+                                            <td class="mono"><a asp-page="Artifact" asp-route-id="@Model.Id" asp-route-version="@child.Digest" title="@child.Digest">@FeedTypeNames.ShortDigest(child.Digest)&hellip;</a></td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    @foreach (var blob in new[] { oci.Config }.Concat(oci.Layers))
+                                    {
+                                        <tr>
+                                            <td class="mono">@(blob == oci.Config ? "config: " : null)@blob.MediaType</td>
+                                            <td>@blob.Size.ToFileSize()</td>
+                                            <td class="mono" title="@blob.Digest">@FeedTypeNames.ShortDigest(blob.Digest)&hellip;</td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bgt-tab-body" x-show="tab === 'tags'" x-cloak role="tabpanel">
+                    @if (Model.Tags.Count == 0)
+                    {
+                        <p class="text-muted mb-0">This repository has no tags.</p>
+                    }
+                    else
+                    {
+                        <div class="bgt-table-wrap">
+                            <table class="bgt-table">
+                                <thead>
+                                    <tr>
+                                        <th>Tag</th>
+                                        <th>Manifest</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var tag in Model.Tags)
+                                    {
+                                        <tr class="@(string.Equals(tag.Version, version, StringComparison.OrdinalIgnoreCase) ? "current" : null)">
+                                            <td class="mono">@tag.Name</td>
+                                            <td class="mono"><a asp-page="Artifact" asp-route-id="@Model.Id" asp-route-version="@tag.Version" title="@tag.Version">@FeedTypeNames.ShortDigest(tag.Version)&hellip;</a></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            }
+
             @* The inner x-data is a separate Alpine component, so the tab condition stays on the outer element. *@
             <div x-show="tab === 'versions'" x-cloak role="tabpanel">
             <div class="bgt-tab-body" x-data="{ showAll: false, includePrerelease: true }">
@@ -438,7 +553,7 @@
                     <table class="bgt-table">
                         <thead>
                             <tr>
-                                <th>Version</th>
+                                <th>@(isOci ? "Manifest" : "Version")</th>
                                 <th>Downloads</th>
                                 <th>Published</th>
                                 <th><span class="visually-hidden">Actions</span></th>
@@ -455,7 +570,11 @@
 
                                 <tr class="@(selected ? "current" : null)" x-show="(includePrerelease || !@isPrerelease) && (showAll || !includePrerelease || @alwaysShow)">
                                     <td class="bgt-ver">
-                                        <a asp-page="Artifact" asp-route-id="@Model.Id" asp-route-version="@row.Version" class="@(row.Listed ? null : "bgt-unlisted")">@row.Version</a>
+                                        <a asp-page="Artifact" asp-route-id="@Model.Id" asp-route-version="@row.Version" class="@(row.Listed ? null : "bgt-unlisted")" title="@(isOci ? row.Version : null)">@(isOci ? FeedTypeNames.ShortDigest(row.Version) : row.Version)</a>
+                                        @foreach (var tag in Model.Tags.Where(t => string.Equals(t.Version, row.Version, StringComparison.OrdinalIgnoreCase)))
+                                        {
+                                            <span class="bgt-badge ms-2">@tag.Name</span>
+                                        }
                                         @if (selected)
                                         {
                                             <span class="bgt-badge bgt-badge-ok ms-2">current</span>
@@ -537,7 +656,7 @@
             </div>
             <div>
                 <div class="value">@Model.Versions.Count.ToString("N0", CultureInfo.InvariantCulture)</div>
-                <div class="label">Versions</div>
+                <div class="label">@versionsLabel</div>
             </div>
         </div>
 
@@ -592,6 +711,26 @@
                     <div><span>Extension ID</span><span class="mono">@vsCodeId</span></div>
                     <div><span>Platforms</span><span>@string.Join(", ", Model.VsCodeManifest.Files.Select(f => f.TargetPlatform))</span></div>
                 }
+                @if (oci != null)
+                {
+                    <div><span>Media type</span><span class="mono" style="overflow-wrap: anywhere">@oci.MediaType</span></div>
+                    @if (oci.IsHelmChart)
+                    {
+                        <div><span>Artifact</span><span>Helm chart</span></div>
+                    }
+                    else if (oci.ArtifactType != null)
+                    {
+                        <div><span>Artifact type</span><span class="mono" style="overflow-wrap: anywhere">@oci.ArtifactType</span></div>
+                    }
+                    @if (oci.Subject != null)
+                    {
+                        <div><span>Refers to</span><span class="mono"><a asp-page="Artifact" asp-route-id="@Model.Id" asp-route-version="@oci.Subject.Digest" title="@oci.Subject.Digest">@FeedTypeNames.ShortDigest(oci.Subject.Digest)&hellip;</a></span></div>
+                    }
+                    @if (oci.Annotations.GetValueOrDefault(OciAnnotations.Version) is { } imageVersion)
+                    {
+                        <div><span>Image version</span><span>@imageVersion</span></div>
+                    }
+                }
                 @if (isVsCode && vsCode?.IsPreRelease == true)
                 {
                     <div><span>Pre-release</span><span>Yes</span></div>
@@ -634,7 +773,10 @@
             </div>
         }
 
-        @{ await Html.RenderPartialAsync("_PromoteCard", (Model.Id, (string)version)); }
+        @if (!isOci)
+        {
+            await Html.RenderPartialAsync("_PromoteCard", (Model.Id, (string)version));
+        }
 
         @if (Model.CanManage)
         {
@@ -644,9 +786,9 @@
                 : "Deleting permanently removes this version and its files.";
             <div class="bgt-danger-zone">
                 <div class="bgt-card-label mb-1">Manage</div>
-                <p>@unlistGerund keeps the file, but clients no longer select this version for new installs. @deleteSentence</p>
+                <p>@(isOci ? $"Deleting a manifest removes its tags too; its layers go once no other manifest needs them. {deleteSentence}" : $"{unlistGerund} keeps the file, but clients no longer select this version for new installs. {deleteSentence}")</p>
                 <div class="bgt-actions">
-                    @if (current.Listed)
+                    @if (current.Listed && !isOci)
                     {
                         <form method="post" asp-page-handler="Unlist"
                               asp-route-id="@Model.Id"
@@ -661,7 +803,7 @@
                           asp-route-version="@version"
                           data-confirm="@(recycleBinDays > 0 ? $"Delete {name} {version}? It moves to the recycle bin and is purged after {recycleBinDays} days." : $"Permanently delete {name} {version}? This removes the package and its files and cannot be undone.")">
                         @Html.AntiForgeryToken()
-                        <button type="submit" class="btn btn-outline-danger btn-sm">Delete @version</button>
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Delete @versionLabel</button>
                     </form>
                 </div>
             </div>
@@ -754,6 +896,14 @@
     private static IReadOnlyDictionary<string, string> VsCodeLinks(VsCodeManifest manifest)
     {
         return VsixManifest.GetLink(manifest?.GetProperty(VsCodeGalleryApi.SourceLinkProperty)) is { } link
+            ? new Dictionary<string, string> { ["repository"] = link }
+            : null;
+    }
+
+    // The source repository of an OCI manifest, when it is an http or https URL.
+    private static IReadOnlyDictionary<string, string> OciLinks(OciManifest manifest)
+    {
+        return VsixManifest.GetLink(manifest?.Annotations.GetValueOrDefault(OciAnnotations.Source)) is { } link
             ? new Dictionary<string, string> { ["repository"] = link }
             : null;
     }
