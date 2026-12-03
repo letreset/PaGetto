@@ -97,6 +97,13 @@ public class PaGettoOptions
     /// </summary>
     public int MirrorCacheRetentionDays { get; set; }
 
+    /// <summary>
+    /// How much storage, in MiB, a feed's packages may use in total, counting published and
+    /// mirrored versions; a push that would take a feed over it is refused. 0 (the default) means
+    /// no quota. This is the default for feeds that don't override it in their settings.
+    /// </summary>
+    public uint StorageQuotaMiB { get; set; }
+
     public RetentionOptions Retention { get; set; }
 
     public DatabaseOptions Database { get; set; }

@@ -216,6 +216,13 @@ public class NpmPackageController : Controller
                     return NpmError(StatusCodes.Status403Forbidden, "You do not have permission to publish packages to this feed.");
                 }
 
+                // Only a publish adds content: deprecating and unpublishing work on a full feed.
+                if (push == FeedChangeAccess.QuotaExceeded)
+                {
+                    await AuditAsync(LogLevel.Warning, "package_upload_quota_exceeded", name, null);
+                    return NpmError(StatusCodes.Status413PayloadTooLarge, _changes.QuotaExceededMessage);
+                }
+
                 var published = await _packages.PublishAsync(feed, name, body, maxTarballBytes, cancellationToken);
                 await AuditAsync(
                     published.Status == NpmStatus.Success ? LogLevel.Information : LogLevel.Warning,

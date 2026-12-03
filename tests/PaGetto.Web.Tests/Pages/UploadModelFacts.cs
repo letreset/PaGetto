@@ -410,7 +410,8 @@ public class UploadModelFacts
                 SymbolIndexer.Object,
                 Packages.Object,
                 TestWebAuditLog.Create(AuditLogger.Object),
-                Mock.Of<ILogger<UploadModel>>())
+                Mock.Of<ILogger<UploadModel>>(),
+                new FeedStorageQuota(FeedSettings.Object, Mock.Of<IFeedStorageUsageService>(), Mock.Of<ILogger<FeedStorageQuota>>()))
             {
                 PageContext = new PageContext { HttpContext = httpContext },
                 Url = url.Object,

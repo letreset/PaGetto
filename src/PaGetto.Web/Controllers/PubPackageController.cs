@@ -247,6 +247,12 @@ public partial class PubPackageController : Controller
             return PubError(400, "ReadOnly", "This feed is read-only.");
         }
 
+        if (access == FeedChangeAccess.QuotaExceeded)
+        {
+            await AuditAsync(LogLevel.Warning, "package_upload_quota_exceeded", null, null);
+            return PubError(413, "QuotaExceeded", _changes.QuotaExceededMessage);
+        }
+
         return null;
     }
 

@@ -294,7 +294,8 @@ public class PackagePublishControllerFacts
                 Deletion.Object,
                 options.Object,
                 TestWebAuditLog.Create(AuditLogger.Object, AuditEvents.Object),
-                NullLogger<PackagePublishController>.Instance)
+                NullLogger<PackagePublishController>.Instance,
+                new FeedStorageQuota(FeedSettings.Object, Mock.Of<IFeedStorageUsageService>(), NullLogger<FeedStorageQuota>.Instance))
             {
                 ControllerContext = new ControllerContext { HttpContext = httpContext },
             };

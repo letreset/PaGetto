@@ -77,7 +77,13 @@ public class FeedsModelFacts
             var principal = new ClaimsPrincipal(new ClaimsIdentity(
                 new[] { new Claim(ClaimTypes.NameIdentifier, adminId.ToString()) }, "TestAuth"));
 
-            _target = new FeedsModel(_feeds.Object, _users.Object, NullLogger<FeedsModel>.Instance, TestWebAuditLog.Create())
+            _target = new FeedsModel(
+                _feeds.Object,
+                _users.Object,
+                NullLogger<FeedsModel>.Instance,
+                TestWebAuditLog.Create(),
+                Mock.Of<IFeedStorageUsageService>(),
+                Mock.Of<IFeedSettingsResolver>())
             {
                 PageContext = new PageContext(new ActionContext(
                     new DefaultHttpContext { User = principal },

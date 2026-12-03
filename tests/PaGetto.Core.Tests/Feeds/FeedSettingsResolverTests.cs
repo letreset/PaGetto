@@ -81,6 +81,33 @@ public class FeedSettingsResolverTests
         }
     }
 
+    public class GetStorageQuotaMiB : FeedSettingsResolverTests
+    {
+        [Fact]
+        public void HasNoQuotaByDefault()
+        {
+            Assert.Equal(0u, _target.GetStorageQuotaMiB(DefaultFeed()));
+        }
+
+        [Fact]
+        public void ReturnsGlobalWhenFeedHasNoOverride()
+        {
+            _globalOptions.StorageQuotaMiB = 1024;
+
+            Assert.Equal(1024u, _target.GetStorageQuotaMiB(DefaultFeed()));
+        }
+
+        [Fact]
+        public void FeedOverrideOfZeroRemovesTheGlobalQuota()
+        {
+            _globalOptions.StorageQuotaMiB = 1024;
+            var feed = DefaultFeed();
+            feed.StorageQuotaMiB = 0;
+
+            Assert.Equal(0u, _target.GetStorageQuotaMiB(feed));
+        }
+    }
+
     public class GetAllowPackageOverwrites : FeedSettingsResolverTests
     {
         [Fact]

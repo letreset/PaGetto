@@ -244,6 +244,19 @@ public class MavenRepositoryIntegrationTests : IDisposable
     }
 
     [Fact]
+    public async Task FileOverTheFeedsStorageQuotaIsRejected()
+    {
+        await _app.CreateMavenFeedAsync(Feed, configure: f => f.StorageQuotaMiB = 1);
+
+        using var response = await _client.PutBytesAsync(
+            MavenTestClient.FileUrl(Feed, "com.example", "my-lib", "1.0", "my-lib-1.0.jar"),
+            new byte[(1024 * 1024) + 1]);
+
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+        Assert.Contains("storage quota of 1 MiB", response.ReasonPhrase);
+    }
+
+    [Fact]
     public async Task DownloadsOfTheMainFileAreCounted()
     {
         var feed = await _app.CreateMavenFeedAsync(Feed);

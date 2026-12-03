@@ -245,6 +245,12 @@ public class CranRepositoryController : Controller
             return Text(StatusCodes.Status403Forbidden, "This feed is read-only.");
         }
 
+        if (access == FeedChangeAccess.QuotaExceeded)
+        {
+            await AuditAsync(LogLevel.Warning, "package_upload_quota_exceeded", name, version);
+            return Text(StatusCodes.Status413PayloadTooLarge, _changes.QuotaExceededMessage);
+        }
+
         return null;
     }
 

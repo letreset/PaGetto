@@ -1221,6 +1221,7 @@ html:not(.bgt-view-grid) .bgt-pkg-grid { display: none; }
 .bgt-grip { flex: none; width: 24px; height: 36px; display: grid; place-items: center; color: var(--bgt-muted); cursor: grab; }
 .bgt-feed-name { font-size: 14px; font-weight: 600; }
 .bgt-feed-desc { font-size: 13px; color: var(--bgt-muted); margin-top: 2px; overflow-wrap: anywhere; }
+.bgt-feed-storage { flex: 0 0 140px; font-size: 13px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .bgt-feed-created { flex: 0 0 100px; font-size: 13px; color: var(--bgt-muted); }
 .bgt-feed-actions { flex: 0 0 auto; min-width: 170px; display: flex; gap: 6px; justify-content: flex-end; margin-left: auto; }
 .bgt-feed-actions form { margin: 0; }

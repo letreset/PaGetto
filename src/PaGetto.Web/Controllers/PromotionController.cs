@@ -57,6 +57,11 @@ public class PromotionController : Controller
             return Problem("The feed is read-only.", statusCode: StatusCodes.Status403Forbidden);
         }
 
+        if (access == FeedChangeAccess.QuotaExceeded)
+        {
+            return Problem(_authorizer.GetQuotaExceededMessage(target), statusCode: StatusCodes.Status413PayloadTooLarge);
+        }
+
         var result = await _promotions.PromoteAsync(source, target, packageId, version, move, GetActor(), cancellationToken);
 
         return result switch

@@ -333,6 +333,9 @@ namespace PaGetto.Database.SqlServer.Migrations
                         .HasColumnType("int")
                         .HasDefaultValue(0);
 
+                    b.Property<long?>("StorageQuotaMiB")
+                        .HasColumnType("bigint");
+
                     b.Property<int>("Type")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")

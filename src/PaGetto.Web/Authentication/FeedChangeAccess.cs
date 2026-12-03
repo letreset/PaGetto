@@ -16,4 +16,10 @@ public enum FeedChangeAccess
     /// The caller may change the feed, but the feed is read-only.
     /// </summary>
     ReadOnly,
+
+    /// <summary>
+    /// The caller may push to the feed, but it is full or the push would take it over its storage
+    /// quota; <see cref="FeedChangeAuthorizer.QuotaExceededMessage"/> says so.
+    /// </summary>
+    QuotaExceeded,
 }

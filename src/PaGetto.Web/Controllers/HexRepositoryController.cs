@@ -367,6 +367,12 @@ public class HexRepositoryController : Controller
             return HexError(StatusCodes.Status403Forbidden, "This feed is read-only.");
         }
 
+        if (access == FeedChangeAccess.QuotaExceeded)
+        {
+            await AuditAsync(LogLevel.Warning, $"{action}_quota_exceeded", packageName, packageVersion);
+            return HexError(StatusCodes.Status413PayloadTooLarge, _changes.QuotaExceededMessage);
+        }
+
         return null;
     }
 

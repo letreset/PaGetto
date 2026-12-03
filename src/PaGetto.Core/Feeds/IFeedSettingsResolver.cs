@@ -39,6 +39,11 @@ public interface IFeedSettingsResolver
     int GetMirrorCacheRetentionDays(Feed feed);
 
     /// <summary>
+    /// How much storage, in MiB, the feed's packages may use in total. Zero when it has no quota.
+    /// </summary>
+    uint GetStorageQuotaMiB(Feed feed);
+
+    /// <summary>
     /// Whether versions that the malicious packages data lists are refused from the feed's mirrors.
     /// </summary>
     bool GetBlockMaliciousPackages(Feed feed);

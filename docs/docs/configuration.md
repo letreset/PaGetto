@@ -531,6 +531,24 @@ This can be useful if you are hosting a private feed and need to host large pack
 
 A [feed](feeds.md#feed-settings) can set its own, lower limit. The server-wide value still caps every request, because it applies before PaGetto knows which feed a push is for, so a feed can't raise it. Pushes over a feed's limit are rejected with `413 Payload Too Large`.
 
+## Storage quota
+
+`StorageQuotaMiB` limits how much storage the packages of a feed may use in total, so one feed can't fill the disk for every other. The default, `0`, means no quota; a feed can set its own value, `0` included, under **Storage quota** on its settings page.
+
+```json
+{
+    ...
+    "StorageQuotaMiB": 10240
+    ...
+}
+```
+
+- A feed's usage is the size of its NuGet packages and of the versions of every other feed type, published and mirrored ones, quarantined ones too. Symbol packages are not counted.
+- A push is refused with `413 Payload Too Large` and a message in the client's own format ("The push would exceed the feed's storage quota of … MiB") when the feed is full, or when the length of the request would take it over the quota. A chunked request without a length is only refused once the feed is full. Promoting a version to a full feed is refused too.
+- Versions stored from a mirror count toward the usage but are never refused, so a full feed keeps serving its mirrors. [Unused mirrored packages](#unused-mirrored-packages) frees their space.
+- Deleting is never refused for the quota. On a NuGet feed whose [deletion behavior](#enable-package-hard-deletions) is unlist, an unlisted package keeps its space.
+- Admin > Feeds shows each feed's usage, and its settings page shows the usage next to the quota. Both mark a feed **nearly full** from 90% of its quota and **full** at 100%, and every push that leaves a feed at 90% or more logs a warning (category `PaGetto.Core.Feeds.FeedStorageQuota`).
+
 ## Registration page size
 
 On NuGet feeds, packages with many versions are served as a paged [registration index](https://learn.microsoft.com/nuget/api/registration-base-url-resource).
