@@ -21,12 +21,12 @@ namespace PaGetto;
 
 public partial class Program
 {
-    public static async Task Main(string[] args)
+    public static async Task<int> Main(string[] args)
     {
         var host = CreateHostBuilder(args).Build();
         if (!host.ValidateStartupOptions())
         {
-            return;
+            return 0;
         }
 
         var app = new CommandLineApplication
@@ -51,6 +51,8 @@ public partial class Program
             });
         });
 
+        AddBackupCommands(app, host);
+
         app.Option("--urls", "The URLs that PaGetto should bind to.", CommandOptionType.SingleValue);
 
         app.OnExecuteAsync(async cancellationToken =>
@@ -74,7 +76,7 @@ public partial class Program
             await host.RunAsync(cancellationToken);
         });
 
-        await app.ExecuteAsync(args);
+        return await app.ExecuteAsync(args);
     }
 
     public static IHostBuilder CreateHostBuilder(string[] args)

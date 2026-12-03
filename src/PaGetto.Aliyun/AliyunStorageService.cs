@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Aliyun.OSS;
@@ -87,5 +89,33 @@ public class AliyunStorageService : IStorageService
     {
         _client.DeleteObject(_bucket, PrepareKey(path));
         return Task.CompletedTask;
+    }
+
+    public IAsyncEnumerable<string> ListAsync(string prefix, CancellationToken cancellationToken = default)
+    {
+        return ListKeys(prefix, cancellationToken).ToAsyncEnumerable();
+    }
+
+    private IEnumerable<string> ListKeys(string prefix, CancellationToken cancellationToken)
+    {
+        var request = new ListObjectsRequest(_bucket)
+        {
+            Prefix = string.IsNullOrEmpty(prefix) ? _prefix : PrepareKey(prefix).TrimEnd('/') + Separator,
+        };
+
+        var prefixLength = _prefix?.Length ?? 0;
+        ObjectListing listing;
+        do
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            listing = _client.ListObjects(request);
+            foreach (var summary in listing.ObjectSummaries)
+            {
+                yield return summary.Key[prefixLength..];
+            }
+
+            request.Marker = listing.NextMarker;
+        }
+        while (listing.IsTruncated);
     }
 }

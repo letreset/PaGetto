@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -95,6 +96,20 @@ public class FileStorageService : IStorageService
 
         DeleteEmptyParentDirectories(fullPath);
         return Task.CompletedTask;
+    }
+
+    public IAsyncEnumerable<string> ListAsync(string prefix, CancellationToken cancellationToken = default)
+    {
+        var folder = string.IsNullOrEmpty(prefix) ? _storePath : GetFullPath(prefix);
+        if (!Directory.Exists(folder))
+        {
+            return AsyncEnumerable.Empty<string>();
+        }
+
+        return Directory
+            .EnumerateFiles(folder, "*", SearchOption.AllDirectories)
+            .Select(file => Path.GetRelativePath(_storePath, file).Replace(Path.DirectorySeparatorChar, '/'))
+            .ToAsyncEnumerable();
     }
 
     /// <summary>

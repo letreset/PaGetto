@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Amazon.S3;
@@ -97,5 +99,28 @@ public class S3StorageService : IStorageService
     public async Task DeleteAsync(string path, CancellationToken cancellationToken = default)
     {
         await _client.DeleteObjectAsync(_bucket, PrepareKey(path), cancellationToken);
+    }
+
+    public async IAsyncEnumerable<string> ListAsync(string prefix, [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        var request = new ListObjectsV2Request
+        {
+            BucketName = _bucket,
+            Prefix = string.IsNullOrEmpty(prefix) ? _prefix : PrepareKey(prefix).TrimEnd('/') + Separator,
+        };
+
+        var prefixLength = _prefix?.Length ?? 0;
+        ListObjectsV2Response response;
+        do
+        {
+            response = await _client.ListObjectsV2Async(request, cancellationToken);
+            foreach (var item in response.S3Objects ?? [])
+            {
+                yield return item.Key[prefixLength..];
+            }
+
+            request.ContinuationToken = response.NextContinuationToken;
+        }
+        while (response.IsTruncated == true);
     }
 }

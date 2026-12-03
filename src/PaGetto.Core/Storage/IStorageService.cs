@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -59,6 +60,14 @@ public interface IStorageService
     /// <param name="cancellationToken">A token to cancel the task.</param>
     /// <returns>A task that completes when the content has been deleted.</returns>
     Task DeleteAsync(string path, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// List the content stored below a folder.
+    /// </summary>
+    /// <param name="prefix">The folder, e.g. <c>packages</c>, or an empty string for all content.</param>
+    /// <param name="cancellationToken">A token to cancel the task.</param>
+    /// <returns>The paths of the content, with <c>/</c> between folders.</returns>
+    IAsyncEnumerable<string> ListAsync(string prefix, CancellationToken cancellationToken = default);
 }
 
 /// <summary>

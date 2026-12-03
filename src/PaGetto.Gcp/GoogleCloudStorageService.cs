@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Net;
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
@@ -79,6 +81,16 @@ public class GoogleCloudStorageService : IStorageService
         }
         catch (GoogleApiException e) when (e.HttpStatusCode == HttpStatusCode.NotFound)
         {
+        }
+    }
+
+    public async IAsyncEnumerable<string> ListAsync(string prefix, [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        using var storage = await StorageClient.CreateAsync();
+        var objectPrefix = string.IsNullOrEmpty(prefix) ? null : CoercePath(prefix).TrimEnd('/') + "/";
+        await foreach (var item in storage.ListObjectsAsync(_bucketName, objectPrefix).WithCancellation(cancellationToken))
+        {
+            yield return item.Name;
         }
     }
 

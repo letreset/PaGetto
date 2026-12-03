@@ -109,6 +109,29 @@ public class BucketClient
         }
     }
 
+    public IEnumerable<string> ListKeys(string prefix)
+    {
+        string? nextMarker = null;
+        do
+        {
+            var listRequest = new GetBucketRequest(_fullBucketName);
+            if (!string.IsNullOrEmpty(prefix))
+            {
+                listRequest.SetPrefix($"{prefix.TrimEnd('/')}/");
+            }
+
+            listRequest.SetMarker(nextMarker);
+            var info = CosXml.GetBucket(listRequest).listBucket;
+            foreach (var content in info.contentsList)
+            {
+                yield return content.key;
+            }
+
+            nextMarker = info.isTruncated ? info.nextMarker : null;
+        }
+        while (nextMarker != null);
+    }
+
     public bool DoesObjectExist(string key)
     {
         var request = new DoesObjectExistRequest(_fullBucketName, key);
