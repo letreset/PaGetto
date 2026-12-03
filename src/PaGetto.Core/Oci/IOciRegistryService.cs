@@ -14,9 +14,10 @@ namespace PaGetto.Core.Oci;
 public interface IOciRegistryService
 {
     /// <summary>
-    /// Finds a manifest by a tag or a digest.
+    /// Finds a manifest by a tag or a digest. A feed with mirrors fetches a manifest it doesn't
+    /// have from them, and follows the mirrors for the tags it stored from them.
     /// </summary>
-    /// <returns>The manifest, or null if the repository has no such tag or manifest.</returns>
+    /// <returns>The manifest, or null if neither the repository nor a mirror has the tag or manifest.</returns>
     Task<OciStoredManifest> GetManifestOrNullAsync(Feed feed, string repository, string reference, CancellationToken cancellationToken);
 
     /// <summary>
@@ -61,10 +62,10 @@ public interface IOciRegistryService
     Task AddDownloadAsync(Feed feed, string repository, string digest, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Opens a blob of the feed.
+    /// Opens a blob of the feed, fetching it from the feed's mirrors when the feed doesn't have it.
     /// </summary>
-    /// <returns>The blob, which can tell its length, or null if it is not stored.</returns>
-    Task<Stream> OpenBlobOrNullAsync(Feed feed, string digest, CancellationToken cancellationToken);
+    /// <returns>The blob, which can tell its length, or null if neither the feed nor a mirror has it.</returns>
+    Task<Stream> OpenBlobOrNullAsync(Feed feed, string repository, string digest, CancellationToken cancellationToken);
 
     /// <summary>
     /// Starts a blob upload.

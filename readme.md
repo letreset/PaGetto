@@ -28,7 +28,7 @@ Each feed hosts one package format and speaks its protocol, so the standard clie
 | Scala (sbt) | [Ivy][Docs Ivy] (sbt's Ivy layout) | sbt | the sbt plugin repository |
 | Visual Studio extensions | [VSIX][Docs VSIX] (private extension gallery) | Visual Studio | other extension galleries |
 | VS Code extensions | [VS Code][Docs VS Code] (extension gallery API) | VSCodium, code-server, Code - OSS | Open VSX |
-| Container images, Helm charts | [OCI][Docs OCI] (distribution API) | Docker, Podman, Helm, ORAS | |
+| Container images, Helm charts | [OCI][Docs OCI] (distribution API) | Docker, Podman, Helm, ORAS | Docker Hub, ghcr.io, any registry |
 
 ## 📦 Features
 
