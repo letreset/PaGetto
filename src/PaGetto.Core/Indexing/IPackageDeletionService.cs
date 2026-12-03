@@ -34,9 +34,10 @@ public interface IPackageDeletionService
     /// <param name="feedSlug">The feed's slug, used to prefix storage paths.</param>
     /// <param name="id">The id of the package to delete.</param>
     /// <param name="version">The version of the package to delete.</param>
+    /// <param name="deletedBy">Who deletes the package, kept with it in the recycle bin.</param>
     /// <param name="cancellationToken"></param>
     /// <returns>False if the package does not exist.</returns>
-    Task<bool> TryDeletePackageAsync(Guid feedId, string feedSlug, string id, NuGetVersion version, CancellationToken cancellationToken);
+    Task<bool> TryDeletePackageAsync(Guid feedId, string feedSlug, string id, NuGetVersion version, string deletedBy, CancellationToken cancellationToken);
 
     /// <summary>
     /// Unlist a package (soft delete): hide it from search/listings while keeping the stored file.
@@ -71,4 +72,18 @@ public interface IPackageDeletionService
     /// <param name="cancellationToken"></param>
     /// <returns>False if the package did not exist in the database.</returns>
     Task<bool> TryHardDeletePackageAsync(Guid feedId, string feedSlug, string id, NuGetVersion version, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Removes a package for a user or a retention rule: moves it to the recycle bin when the
+    /// recycle bin is on (see <see cref="Configuration.PaGettoOptions.RecycleBinRetentionDays"/>),
+    /// else hard deletes it.
+    /// </summary>
+    /// <param name="feedId">The feed's id.</param>
+    /// <param name="feedSlug">The feed's slug, used to prefix storage paths.</param>
+    /// <param name="id">The id of the package to delete.</param>
+    /// <param name="version">The version of the package to delete.</param>
+    /// <param name="deletedBy">Who deletes the package, kept with it in the recycle bin.</param>
+    /// <param name="cancellationToken"></param>
+    /// <returns>False if the package does not exist.</returns>
+    Task<bool> TryRemovePackageAsync(Guid feedId, string feedSlug, string id, NuGetVersion version, string deletedBy, CancellationToken cancellationToken);
 }

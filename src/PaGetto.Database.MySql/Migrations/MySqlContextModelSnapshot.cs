@@ -149,6 +149,13 @@ namespace PaGetto.Database.MySql.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("varchar(128)");
 
+                    b.Property<DateTime?>("DeletedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("DeletedBy")
+                        .HasMaxLength(4000)
+                        .HasColumnType("varchar(4000)");
+
                     b.Property<string>("Description")
                         .HasMaxLength(4000)
                         .HasColumnType("varchar(4000)");
@@ -201,6 +208,8 @@ namespace PaGetto.Database.MySql.Migrations
                         .HasColumnType("datetime(6)");
 
                     b.HasKey("Key");
+
+                    b.HasIndex("DeletedAtUtc");
 
                     b.HasIndex("VulnerabilitiesScannedAtUtc");
 
@@ -653,6 +662,13 @@ namespace PaGetto.Database.MySql.Migrations
                         .HasMaxLength(4000)
                         .HasColumnType("text");
 
+                    b.Property<DateTime?>("DeletedAtUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("DeletedBy")
+                        .HasMaxLength(4000)
+                        .HasColumnType("varchar(4000)");
+
                     b.Property<string>("Description")
                         .HasMaxLength(4000)
                         .HasColumnType("text");
@@ -773,6 +789,8 @@ namespace PaGetto.Database.MySql.Migrations
                         .HasColumnType("datetime(6)");
 
                     b.HasKey("Key");
+
+                    b.HasIndex("DeletedAtUtc");
 
                     b.HasIndex("VulnerabilitiesScannedAtUtc");
 

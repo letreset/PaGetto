@@ -116,6 +116,11 @@ public class FeedSettingsResolver : IFeedSettingsResolver
         return feed?.StorageQuotaMiB ?? _options.Value.StorageQuotaMiB;
     }
 
+    public int GetRecycleBinRetentionDays()
+    {
+        return Math.Max(0, _options.Value.RecycleBinRetentionDays);
+    }
+
     public bool GetBlockMaliciousPackages(Feed feed)
     {
         feed = GetMirrorFeed(feed);

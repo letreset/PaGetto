@@ -71,13 +71,23 @@ public partial class WebAuditLog
     {
         ArgumentNullException.ThrowIfNull(httpContext);
 
+        await PackageAsync(httpContext, level, eventName, feed, packageId, packageVersion, GetApiActor(httpContext, apiKey));
+    }
+
+    /// <summary>
+    /// The caller of a package client's API as <see cref="PackageApiAsync"/> names it.
+    /// </summary>
+    public static string GetApiActor(HttpContext httpContext, string apiKey)
+    {
+        ArgumentNullException.ThrowIfNull(httpContext);
+
         var actor = httpContext.User.Identity?.Name;
         if (string.IsNullOrEmpty(actor))
         {
             actor = string.IsNullOrEmpty(apiKey) ? "anonymous" : "api-key";
         }
 
-        await PackageAsync(httpContext, level, eventName, feed, packageId, packageVersion, actor);
+        return actor;
     }
 
     /// <summary>
@@ -169,7 +179,10 @@ public partial class WebAuditLog
         }
     }
 
-    private static string GetActor(HttpContext httpContext)
+    /// <summary>
+    /// The signed-in user's name, or <c>anonymous</c>.
+    /// </summary>
+    public static string GetActor(HttpContext httpContext)
     {
         var user = httpContext.User;
         var name = user.Identity?.Name;

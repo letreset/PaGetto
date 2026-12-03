@@ -239,7 +239,7 @@ public class NpmPackageController : Controller
                 return ToResponse(published, StatusCodes.Status201Created);
             }
 
-            var updated = await _packages.UpdateAsync(feed, name, body, canDeprecate: canPush, canUnpublish: canDelete, cancellationToken);
+            var updated = await _packages.UpdateAsync(feed, name, body, canDeprecate: canPush, canUnpublish: canDelete, WebAuditLog.GetApiActor(HttpContext, GetBearerToken()), cancellationToken);
             await AuditAsync(
                 updated.Status == NpmStatus.Success ? LogLevel.Information : LogLevel.Warning,
                 updated.Status switch
@@ -278,7 +278,7 @@ public class NpmPackageController : Controller
             return denied;
         }
 
-        var result = await _packages.UnpublishAsync(_feedContext.CurrentFeed, name, version: null, cancellationToken);
+        var result = await _packages.UnpublishAsync(_feedContext.CurrentFeed, name, version: null, WebAuditLog.GetApiActor(HttpContext, GetBearerToken()), cancellationToken);
         if (result.Status == NpmStatus.Success)
         {
             await AuditUnpublishedAsync(name, result);
@@ -308,7 +308,7 @@ public class NpmPackageController : Controller
             return denied;
         }
 
-        var result = await _packages.UnpublishAsync(_feedContext.CurrentFeed, name, version, cancellationToken);
+        var result = await _packages.UnpublishAsync(_feedContext.CurrentFeed, name, version, WebAuditLog.GetApiActor(HttpContext, GetBearerToken()), cancellationToken);
         await AuditUnpublishedAsync(name, result);
 
         return NpmOk();

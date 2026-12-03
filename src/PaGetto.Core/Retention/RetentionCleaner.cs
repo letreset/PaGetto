@@ -23,6 +23,11 @@ namespace PaGetto.Core.Retention;
 /// </summary>
 public partial class RetentionCleaner
 {
+    /// <summary>
+    /// Who the versions that retention rules remove are deleted by, in the recycle bin.
+    /// </summary>
+    public const string RetentionActor = "retention";
+
     private readonly IContext _context;
     private readonly IFeedService _feeds;
     private readonly IFeedSettingsResolver _feedSettings;
@@ -210,6 +215,13 @@ public partial class RetentionCleaner
         {
             var version = NuGetVersion.Parse(candidate.Version);
             return await _packageDeletion.TryHardDeletePackageAsync(feed.Id, feed.Slug, candidate.PackageId, version, cancellationToken);
+        }
+
+        // Versions beyond the limits go to the recycle bin when it is on; unused mirrored versions
+        // are mirrored again when they are next requested.
+        if (candidate.Reason == RetentionReason.VersionLimits)
+        {
+            return await ArtifactPublisher.DeleteAsync(_artifacts, _storage, _feedSettings, feed, candidate.PackageId, candidate.Version, RetentionActor, cancellationToken);
         }
 
         return await ArtifactPublisher.RemoveAsync(_artifacts, _storage, feed, candidate.PackageId, candidate.Version, cancellationToken);

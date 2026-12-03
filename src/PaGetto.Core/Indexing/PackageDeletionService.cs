@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using PaGetto.Core.Configuration;
 using PaGetto.Core.Entities;
 using PaGetto.Core.Feeds;
+using PaGetto.Core.Retention;
 using PaGetto.Core.Storage;
 using Microsoft.Extensions.Logging;
 using NuGet.Versioning;
@@ -34,7 +35,7 @@ public partial class PackageDeletionService : IPackageDeletionService
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
-    public async Task<bool> TryDeletePackageAsync(Guid feedId, string feedSlug, string id, NuGetVersion version, CancellationToken cancellationToken)
+    public async Task<bool> TryDeletePackageAsync(Guid feedId, string feedSlug, string id, NuGetVersion version, string deletedBy, CancellationToken cancellationToken)
     {
         var feed = await _feedService.GetFeedByIdAsync(feedId, cancellationToken);
         var behavior = _feedSettings.GetPackageDeletionBehavior(feed);
@@ -44,7 +45,7 @@ public partial class PackageDeletionService : IPackageDeletionService
                 return await TryUnlistPackageAsync(feedId, id, version, cancellationToken);
 
             case PackageDeletionBehavior.HardDelete:
-                return await TryHardDeletePackageAsync(feedId, feedSlug, id, version, cancellationToken);
+                return await TryRemovePackageAsync(feedId, feedSlug, id, version, deletedBy, cancellationToken);
 
             default:
                 throw new InvalidOperationException($"Unknown deletion behavior '{behavior}'");
@@ -102,6 +103,25 @@ public partial class PackageDeletionService : IPackageDeletionService
         LogHardDeletedFromStorage(id, version);
 
         return found;
+    }
+
+    public async Task<bool> TryRemovePackageAsync(Guid feedId, string feedSlug, string id, NuGetVersion version, string deletedBy, CancellationToken cancellationToken)
+    {
+        if (_feedSettings.GetRecycleBinRetentionDays() <= 0)
+        {
+            return await TryHardDeletePackageAsync(feedId, feedSlug, id, version, cancellationToken);
+        }
+
+        if (!await _packages.MoveToRecycleBinAsync(feedId, id, version, deletedBy, cancellationToken))
+        {
+            LogPackageNotFound(id, version);
+
+            return false;
+        }
+
+        LogPackageMovedToRecycleBin(id, version, deletedBy);
+
+        return true;
     }
 
     private static List<NuGetVersion> GetValidVersions<TS, T>(IEnumerable<NuGetVersion> versions, Func<NuGetVersion, TS> getParent, Func<NuGetVersion, T> getSelector, int versionsToKeep)
@@ -177,7 +197,7 @@ public partial class PackageDeletionService : IPackageDeletionService
         var deleted = 0;
         foreach (var version in versionsToDelete)
         {
-            if (await TryHardDeletePackageAsync(feedId, feedSlug, package.Id, version.Version, cancellationToken)) deleted++;
+            if (await TryRemovePackageAsync(feedId, feedSlug, package.Id, version.Version, RetentionCleaner.RetentionActor, cancellationToken)) deleted++;
         }
         return deleted;
     }
@@ -263,6 +283,9 @@ public partial class PackageDeletionService : IPackageDeletionService
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Unlisted package {PackageId} {PackageVersion}")]
     private partial void LogPackageUnlisted(string packageId, NuGetVersion packageVersion);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Moved package {PackageId} {PackageVersion} to the recycle bin, deleted by {DeletedBy}")]
+    private partial void LogPackageMovedToRecycleBin(string packageId, NuGetVersion packageVersion, string deletedBy);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Relisting package {PackageId} {PackageVersion}...")]
     private partial void LogRelistingPackage(string packageId, NuGetVersion packageVersion);

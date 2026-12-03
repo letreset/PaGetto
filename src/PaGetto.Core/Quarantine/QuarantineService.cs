@@ -59,14 +59,14 @@ public class QuarantineService
         var packages = await _context.Packages
             .AsNoTracking()
             .IgnoreQueryFilters()
-            .Where(p => p.QuarantinedAtUtc != null)
+            .Where(p => p.QuarantinedAtUtc != null && p.DeletedAtUtc == null)
             .Select(p => new { p.Key, p.FeedId, p.Id, p.NormalizedVersionString, p.QuarantineReason, p.QuarantinedAtUtc, p.CachedFrom })
             .ToListAsync(cancellationToken);
 
         var versions = await _context.ArtifactVersions
             .AsNoTracking()
             .IgnoreQueryFilters()
-            .Where(v => v.QuarantinedAtUtc != null)
+            .Where(v => v.QuarantinedAtUtc != null && v.DeletedAtUtc == null)
             .Select(v => new { v.Key, v.Artifact.FeedId, v.Artifact.Name, v.Version, v.QuarantineReason, v.QuarantinedAtUtc, v.CachedFrom })
             .ToListAsync(cancellationToken);
 

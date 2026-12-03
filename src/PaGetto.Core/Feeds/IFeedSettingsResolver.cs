@@ -44,6 +44,12 @@ public interface IFeedSettingsResolver
     uint GetStorageQuotaMiB(Feed feed);
 
     /// <summary>
+    /// For how many days deleted versions stay in the recycle bin. Zero when deleted versions are
+    /// removed at once.
+    /// </summary>
+    int GetRecycleBinRetentionDays();
+
+    /// <summary>
     /// Whether versions that the malicious packages data lists are refused from the feed's mirrors.
     /// </summary>
     bool GetBlockMaliciousPackages(Feed feed);

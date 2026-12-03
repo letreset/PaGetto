@@ -106,6 +106,24 @@ public interface IPackageDatabase
     /// <param name="cancellationToken">A token to cancel the task.</param>
     /// <returns>False if the package doesn't exist.</returns>
     Task<bool> HardDeletePackageAsync(Guid feedId, string id, NuGetVersion version, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Moves a version to the recycle bin: it keeps its row, but is no longer served or listed.
+    /// </summary>
+    /// <param name="feedId">The feed's id.</param>
+    /// <param name="id">The package's id.</param>
+    /// <param name="version">The version.</param>
+    /// <param name="deletedBy">Who deletes the version.</param>
+    /// <param name="cancellationToken">A token to cancel the task.</param>
+    /// <returns>False if the feed doesn't have the version, or it is in the recycle bin already.</returns>
+    Task<bool> MoveToRecycleBinAsync(Guid feedId, string id, NuGetVersion version, string deletedBy, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Removes a version from the database if it is in the recycle bin, so the version can be
+    /// pushed again.
+    /// </summary>
+    /// <returns>False if the version is not in the recycle bin.</returns>
+    Task<bool> PurgeDeletedAsync(Guid feedId, string id, NuGetVersion version, CancellationToken cancellationToken);
 }
 
 /// <summary>

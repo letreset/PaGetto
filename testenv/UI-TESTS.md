@@ -269,6 +269,18 @@ M1 and M2 need internet access to osv-vulnerabilities.storage.googleapis.com, an
 | Q4 | `admin` | Set **Quarantine vulnerable versions** to High or above on Internal and push a new version of Contoso.Logging; wait a minute and reload **Quarantine** | First the version is listed with "Waiting for its first vulnerability scan."; after the scan it is gone from the list and served |
 | Q5 | `alice` | Open Internal > Contoso.Logging, then **Promote** on the side; choose Experimental, **Promote**; promote it again | The card "Promote" is shown (alice can push to Experimental); the form lists only NuGet feeds alice can push to. "is copied to feed Experimental" with a link to the copy, which has the same version. The second time: "already has version" |
 | Q6 | `carol` | Open Experimental > Contoso.Preview.Ai | No **Promote** card (carol can't push to another NuGet feed) |
+
+## Admin > Recycle bin
+
+Add `RecycleBinRetentionDays: 30` to the `environment` of the `pagetto` service in `testenv/docker-compose.yml` (without committing it) and start the environment, unless a row says otherwise.
+
+| # | Account | Steps | Expected |
+|---|---|---|---|
+| RB1 | `admin` | Open **Recycle bin** in the admin tabs (also in the user menu) | "Deleted versions are purged after 30 days"; "The recycle bin is empty." Without the setting it says "The recycle bin is off" |
+| RB2 | `admin` | Open Internal > Contoso.Logging, **Delete** its newest version and confirm; open the Dart feed, a `contoso_*` package and **Delete** a version; reload **Recycle bin** | Both versions are gone from their feeds (their URLs answer 404). **Recycle bin** lists them with their feed, **Deleted by** `admin`, today's date and a purge date 30 days later |
+| RB3 | `admin` | **Restore** the Contoso.Logging version and confirm | The toast says it is restored, the row disappears, and the version is listed and downloads again with its readme and dependencies. The audit log has `package_restore_succeeded` |
+| RB4 | `admin` | **Purge** the Dart version and confirm; then push the deleted version of Contoso.Logging again after deleting it once more | The row disappears and the audit log has `package_purge_succeeded`. The push succeeds even though Internal doesn't allow overwrites, and the version leaves the recycle bin |
+| RB5 | `alice` | Open `/admin/recyclebin` | Redirected to the package list |
 | Q7 | `carol` | Internal > Contoso.Core > **Promote**, choose Experimental, check **Move**, **Promote** | "moving it needs the delete permission on this feed"; nothing changes |
 | Q8 | `alice` | Open `/admin/quarantine` | Redirected to the package list |
 

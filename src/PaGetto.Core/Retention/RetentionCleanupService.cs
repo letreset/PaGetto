@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using PaGetto.Core.RecycleBin;
 
 namespace PaGetto.Core.Retention;
 
@@ -48,6 +49,12 @@ public partial class RetentionCleanupService : BackgroundService
                 {
                     LogCleanupCompleted(removed);
                 }
+
+                var purged = await scope.ServiceProvider.GetRequiredService<RecycleBinService>().PurgeExpiredAsync(stoppingToken);
+                if (purged > 0)
+                {
+                    LogRecycleBinPurged(purged);
+                }
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
@@ -63,6 +70,9 @@ public partial class RetentionCleanupService : BackgroundService
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Retention cleanup removed {Count} package versions.")]
     private partial void LogCleanupCompleted(int count);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Purged {Count} package versions from the recycle bin.")]
+    private partial void LogRecycleBinPurged(int count);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Retention cleanup failed; will retry after {Interval}.")]
     private partial void LogCleanupFailed(Exception exception, TimeSpan interval);

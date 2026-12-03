@@ -3,7 +3,7 @@
 @model string
 @inject ReleaseChecker ReleaseChecker
 @inject ApplicationVersion RunningVersion
-@* The model is the active tab: "Accounts", "Groups", "Feeds", "Vulnerabilities", "MaliciousPackages", "Quarantine" or "Audit". *@
+@* The model is the active tab: "Accounts", "Groups", "Feeds", "Vulnerabilities", "MaliciousPackages", "Quarantine", "RecycleBin" or "Audit". *@
 
 <div class="bgt-admin-eyebrow">Administration</div>
 <nav class="bgt-tabs bgt-admin-tabs" aria-label="Administration">
@@ -13,6 +13,7 @@
     <a asp-page="/Admin/Vulnerabilities" class="bgt-tab @(Model == "Vulnerabilities" ? "active" : null)" aria-current="@(Model == "Vulnerabilities" ? "page" : null)">Vulnerabilities</a>
     <a asp-page="/Admin/MaliciousPackages" class="bgt-tab @(Model == "MaliciousPackages" ? "active" : null)" aria-current="@(Model == "MaliciousPackages" ? "page" : null)">Malicious packages</a>
     <a asp-page="/Admin/Quarantine" class="bgt-tab @(Model == "Quarantine" ? "active" : null)" aria-current="@(Model == "Quarantine" ? "page" : null)">Quarantine</a>
+    <a asp-page="/Admin/RecycleBin" class="bgt-tab @(Model == "RecycleBin" ? "active" : null)" aria-current="@(Model == "RecycleBin" ? "page" : null)">Recycle bin</a>
     <a asp-page="/Admin/Audit" class="bgt-tab @(Model == "Audit" ? "active" : null)" aria-current="@(Model == "Audit" ? "page" : null)">Audit log</a>
 </nav>
 

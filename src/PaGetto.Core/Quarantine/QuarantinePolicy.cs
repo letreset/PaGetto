@@ -136,7 +136,7 @@ public partial class QuarantinePolicy
             var feedIds = feeds.Keys.ToList();
             var packages = await _context.Packages
                 .IgnoreQueryFilters()
-                .Where(p => packageKeys.Contains(p.Key) && feedIds.Contains(p.FeedId) && p.QuarantineReleasedAtUtc == null)
+                .Where(p => packageKeys.Contains(p.Key) && feedIds.Contains(p.FeedId) && p.QuarantineReleasedAtUtc == null && p.DeletedAtUtc == null)
                 .ToListAsync(cancellationToken);
             var findings = await _context.PackageVulnerabilities
                 .AsNoTracking()
@@ -172,7 +172,7 @@ public partial class QuarantinePolicy
             var versions = await _context.ArtifactVersions
                 .IgnoreQueryFilters()
                 .Include(v => v.Artifact)
-                .Where(v => versionKeys.Contains(v.Key) && feedIds.Contains(v.Artifact.FeedId) && v.QuarantineReleasedAtUtc == null)
+                .Where(v => versionKeys.Contains(v.Key) && feedIds.Contains(v.Artifact.FeedId) && v.QuarantineReleasedAtUtc == null && v.DeletedAtUtc == null)
                 .ToListAsync(cancellationToken);
             var findings = await _context.PackageVulnerabilities
                 .AsNoTracking()
