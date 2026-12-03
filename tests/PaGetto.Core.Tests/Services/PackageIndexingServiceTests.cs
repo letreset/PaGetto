@@ -32,6 +32,7 @@ public class PackageIndexingServiceTests
     public PackageIndexingServiceTests()
     {
         _packages = new Mock<IPackageDatabase>(MockBehavior.Strict);
+        _packages.Setup(p => p.PurgeDeletedAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<NuGetVersion>(), It.IsAny<System.Threading.CancellationToken>())).ReturnsAsync(false);
         _storage = new Mock<IPackageStorageService>(MockBehavior.Strict);
         _search = new Mock<ISearchIndexer>(MockBehavior.Strict);
         _time = new Mock<SystemTime>(MockBehavior.Loose);
@@ -240,6 +241,40 @@ public class PackageIndexingServiceTests
 
         // Assert
         Assert.Equal(PackageIndexingResult.Success, result);
+    }
+
+    [Fact]
+    public async Task IndexAsync_WhenTheVersionIsInTheRecycleBin_PurgesItsContentAndIndexesPackage()
+    {
+        // Arrange: overwrites are forbidden, but the deleted version doesn't count as existing.
+        _mockOptions.AllowPackageOverwrites = PackageOverwriteAllowed.False;
+        var builder = new PackageBuilder
+        {
+            Id = "pagetto-test",
+            Version = NuGetVersion.Parse("1.0.0"),
+            Description = "Test Description",
+        };
+        builder.Authors.Add("Test Author");
+        builder.Files.Add(new PhysicalPackageFile
+        {
+            SourcePath = GetType().Assembly.Location,
+            TargetPath = "lib/Test.dll"
+        });
+        var stream = new MemoryStream();
+        builder.Save(stream);
+        _packages.Setup(p => p.PurgeDeletedAsync(It.IsAny<Guid>(), builder.Id, builder.Version, default)).ReturnsAsync(true);
+        _packages.Setup(p => p.ExistsAsync(It.IsAny<Guid>(), builder.Id, builder.Version, default)).ReturnsAsync(false);
+        _packages.Setup(p => p.AddAsync(It.Is<Package>(p1 => p1.Id == builder.Id), default)).ReturnsAsync(PackageAddResult.Success);
+        _storage.Setup(s => s.DeleteAsync("default", builder.Id, builder.Version, default)).Returns(Task.CompletedTask);
+        _storage.Setup(s => s.SavePackageContentAsync(It.IsAny<string>(), It.Is<Package>(p => p.Id == builder.Id), stream, It.IsAny<FileStream>(), default, default, default)).Returns(Task.CompletedTask);
+        _search.Setup(s => s.IndexAsync(It.Is<Package>(p => p.Id == builder.Id), default)).Returns(Task.CompletedTask);
+
+        // Act
+        var result = await _target.IndexAsync(Guid.Empty, "default", stream, cacheFeedUrl: null, published: null, default);
+
+        // Assert
+        Assert.Equal(PackageIndexingResult.Success, result);
+        _storage.Verify(s => s.DeleteAsync("default", builder.Id, builder.Version, default), Times.Once);
     }
 
     [Fact]

@@ -264,9 +264,12 @@ public abstract class AbstractContext<TContext> : DbContext, IContext where TCon
             .IsUnique();
         package.HasIndex(p => p.VulnerabilitiesScannedAtUtc);
         package.Property(p => p.QuarantineReason).HasMaxLength(DefaultMaxStringLength);
+        package.Property(p => p.DeletedBy).HasMaxLength(DefaultMaxStringLength);
+        package.HasIndex(p => p.DeletedAtUtc);
 
-        // A quarantined version is neither served nor listed; code that must see it says IgnoreQueryFilters.
-        package.HasQueryFilter(p => p.QuarantinedAtUtc == null);
+        // A quarantined version and a version in the recycle bin are neither served nor listed;
+        // code that must see them says IgnoreQueryFilters.
+        package.HasQueryFilter(p => p.QuarantinedAtUtc == null && p.DeletedAtUtc == null);
 
         package.Property(p => p.Id)
             .HasMaxLength(MaxPackageIdLength)
@@ -399,9 +402,12 @@ public abstract class AbstractContext<TContext> : DbContext, IContext where TCon
         version.Property(v => v.CachedFrom).HasMaxLength(DefaultMaxStringLength);
         version.HasIndex(v => v.VulnerabilitiesScannedAtUtc);
         version.Property(v => v.QuarantineReason).HasMaxLength(DefaultMaxStringLength);
+        version.Property(v => v.DeletedBy).HasMaxLength(DefaultMaxStringLength);
+        version.HasIndex(v => v.DeletedAtUtc);
 
-        // A quarantined version is neither served nor listed; code that must see it says IgnoreQueryFilters.
-        version.HasQueryFilter(v => v.QuarantinedAtUtc == null);
+        // A quarantined version and a version in the recycle bin are neither served nor listed;
+        // code that must see them says IgnoreQueryFilters.
+        version.HasQueryFilter(v => v.QuarantinedAtUtc == null && v.DeletedAtUtc == null);
 
         version.HasMany(v => v.Files)
             .WithOne(f => f.ArtifactVersion)
@@ -424,8 +430,8 @@ public abstract class AbstractContext<TContext> : DbContext, IContext where TCon
         file.Property(f => f.Sha512).HasMaxLength(128).IsRequired();
         file.Property(f => f.CreatedAtUtc).IsRequired();
 
-        // Matches the filter of its version, so a quarantined version's files are left out with it.
-        file.HasQueryFilter(f => f.ArtifactVersion.QuarantinedAtUtc == null);
+        // Matches the filter of its version, so a quarantined or deleted version's files are left out with it.
+        file.HasQueryFilter(f => f.ArtifactVersion.QuarantinedAtUtc == null && f.ArtifactVersion.DeletedAtUtc == null);
     }
 
     private void BuildPackageDependencyEntity(EntityTypeBuilder<PackageDependency> dependency)
@@ -447,7 +453,7 @@ public abstract class AbstractContext<TContext> : DbContext, IContext where TCon
         type.Property(d => d.Version).HasMaxLength(MaxPackageTypeVersionLength);
 
         // Matches the filter of its package (see BuildPackageEntity).
-        type.HasQueryFilter(d => d.Package.QuarantinedAtUtc == null);
+        type.HasQueryFilter(d => d.Package.QuarantinedAtUtc == null && d.Package.DeletedAtUtc == null);
     }
 
     private void BuildTargetFrameworkEntity(EntityTypeBuilder<TargetFramework> targetFramework)
@@ -458,7 +464,7 @@ public abstract class AbstractContext<TContext> : DbContext, IContext where TCon
         targetFramework.Property(f => f.Moniker).HasMaxLength(MaxTargetFrameworkLength);
 
         // Matches the filter of its package (see BuildPackageEntity).
-        targetFramework.HasQueryFilter(f => f.Package.QuarantinedAtUtc == null);
+        targetFramework.HasQueryFilter(f => f.Package.QuarantinedAtUtc == null && f.Package.DeletedAtUtc == null);
     }
 
     private void BuildUserEntity(EntityTypeBuilder<User> user)

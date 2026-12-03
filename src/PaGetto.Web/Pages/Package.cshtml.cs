@@ -306,7 +306,7 @@ public class PackageModel : PageModel
         // The version is gone afterwards; land on the package's default view (latest remaining or not-found).
         return await ManageVersionAsync(
             "delete", id, version,
-            v => _deletionService.TryHardDeletePackageAsync(_feedContext.CurrentFeed.Id, _feedContext.CurrentFeed.Slug, id, v, cancellationToken),
+            v => _deletionService.TryRemovePackageAsync(_feedContext.CurrentFeed.Id, _feedContext.CurrentFeed.Slug, id, v, WebAuditLog.GetActor(HttpContext), cancellationToken),
             // version = null drops the ambient route value; without it the redirect would point at
             // the version that was just deleted.
             RedirectToPage(new { id, version = (string)null }),

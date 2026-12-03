@@ -126,6 +126,25 @@ downloaded if you know the package's id and version. You can override this behav
 
 The other feed types have no such setting: their clients' own delete, unpublish or yank commands decide, and the page of each [package format](Index.md#package-formats) describes what they do. Deleting a version on the web UI's package page always removes it.
 
+## Recycle bin
+
+A deleted version is removed at once by default, so a mistaken delete can only be undone from a backup. `RecycleBinRetentionDays` keeps deleted versions in a recycle bin for that many days instead, from where an administrator can restore them:
+
+```json
+{
+    ...
+    "RecycleBinRetentionDays": 30
+    ...
+}
+```
+
+- These deletions move a version to the recycle bin: `dotnet nuget delete` on a NuGet feed whose deletion behavior is `HardDelete`, **Delete** on the web UI's package page of any feed type, `npm unpublish` (and the versions an npm package document drops), and the [retention limits](#package-auto-deletion) of every feed type.
+- These still remove a version at once: [unused mirrored packages](#unused-mirrored-packages) (they are mirrored again when requested), a version replaced by an [overwrite](#enable-package-overwrites), a version deleted from [quarantine](quarantine.md) and the source of a moving promotion.
+- A version in the recycle bin keeps its row and content, but it is neither served nor listed, and the vulnerability scan skips it. It still counts toward the feed's [storage quota](#storage-quota) until it is purged.
+- It doesn't count as existing for a push: pushing or mirroring the same version again purges the deleted one first, whatever the overwrite policy says.
+- **Admin > Recycle bin** lists the deleted versions of every feed with who deleted them (a username, or `retention`), when, and when they will be purged. **Restore** brings a version back with its content and metadata (a quarantined version comes back quarantined); **Purge** removes it now. Both are stored in the audit log as `package_restore_succeeded` and `package_purge_succeeded` and sent to the feed's webhook.
+- Versions are purged once they have been in the recycle bin for `RecycleBinRetentionDays`. The check runs a minute after startup and then every hour. The default, `0`, turns the recycle bin off: deleted versions are removed at once, and the next check purges what is still in the recycle bin.
+
 ## Package auto-deletion
 
 If your build server publishes many package versions, your PaGetto server can quickly run out of space. PaGetto leverages [SemVer 2](https://semver.org/) and has logic to keep a history of packages based on the version numbering such as `<major>.<minor>.<patch>-<prerelease tag>.<prerelease build number>`.
@@ -545,7 +564,7 @@ A [feed](feeds.md#feed-settings) can set its own, lower limit. The server-wide v
 }
 ```
 
-- A feed's usage is the size of its NuGet packages and of the versions of every other feed type, published and mirrored ones, quarantined ones too. Symbol packages are not counted.
+- A feed's usage is the size of its NuGet packages and of the versions of every other feed type, published and mirrored ones, quarantined ones and those in the [recycle bin](#recycle-bin) too. Symbol packages are not counted.
 - A push is refused with `413 Payload Too Large` and a message in the client's own format ("The push would exceed the feed's storage quota of … MiB") when the feed is full, or when the length of the request would take it over the quota. A chunked request without a length is only refused once the feed is full. Promoting a version to a full feed is refused too.
 - Versions stored from a mirror count toward the usage but are never refused, so a full feed keeps serving its mirrors. [Unused mirrored packages](#unused-mirrored-packages) frees their space.
 - Deleting is never refused for the quota. On a NuGet feed whose [deletion behavior](#enable-package-hard-deletions) is unlist, an unlisted package keeps its space.
@@ -770,7 +789,7 @@ AUDIT package_upload_succeeded feed=default package_id=Contoso.Utils package_ver
 
 | Field | Value |
 |---|---|
-| Event | Client APIs: `package_upload_{succeeded,unauthorized,read_only}`, plus `package_upload_already_exists`, `package_upload_invalid_package` and `package_upload_too_large`, for a publish of any package format. The commands that unlist, yank, retract, retire, unpublish or delete a version log `package_{unlist,relist,delete}_{succeeded,unauthorized,read_only,not_found}` (on NuGet feeds `dotnet nuget delete` logs `package_delete_*`, following the deletion behavior). npm also logs `package_update_*` for a changed package document, such as a deprecation, and `package_tag_*` and `package_untag_*` for dist-tags. A symbol package over the feed's size limit logs `symbol_upload_too_large` (with `feed`, `actor` and `ip` only). Web UI (the package page's **Manage** section and **Relist** links): `package_{unlist,relist,delete}_{succeeded,unauthorized,read_only,not_found}`, where `package_delete_*` is a hard delete. Browser uploads on the **Upload** page log the same `package_upload_*` events as the API, and `symbol_upload_{succeeded,unauthorized,read_only,invalid_package,package_not_found,too_large}` for symbol packages, with the package id and version. [Quarantine and promotion](quarantine.md#audit-and-webhook-events) store `package_quarantined`, `package_released`, `package_quarantine_deleted` and `package_promoted`, with the reason or source feed as the detail |
+| Event | Client APIs: `package_upload_{succeeded,unauthorized,read_only}`, plus `package_upload_already_exists`, `package_upload_invalid_package` and `package_upload_too_large`, for a publish of any package format. The commands that unlist, yank, retract, retire, unpublish or delete a version log `package_{unlist,relist,delete}_{succeeded,unauthorized,read_only,not_found}` (on NuGet feeds `dotnet nuget delete` logs `package_delete_*`, following the deletion behavior). npm also logs `package_update_*` for a changed package document, such as a deprecation, and `package_tag_*` and `package_untag_*` for dist-tags. A symbol package over the feed's size limit logs `symbol_upload_too_large` (with `feed`, `actor` and `ip` only). Web UI (the package page's **Manage** section and **Relist** links): `package_{unlist,relist,delete}_{succeeded,unauthorized,read_only,not_found}`, where `package_delete_*` is a hard delete. Browser uploads on the **Upload** page log the same `package_upload_*` events as the API, and `symbol_upload_{succeeded,unauthorized,read_only,invalid_package,package_not_found,too_large}` for symbol packages, with the package id and version. [Quarantine and promotion](quarantine.md#audit-and-webhook-events) store `package_quarantined`, `package_released`, `package_quarantine_deleted` and `package_promoted`, with the reason or source feed as the detail. The [recycle bin](#recycle-bin) stores `package_restore_succeeded` and `package_purge_succeeded` |
 | `feed` | The feed slug |
 | `package_id`, `package_version` | Empty for uploads that are denied before the package is read |
 | `actor` | The user name (the token owner for personal access tokens), `api-key` for the shared API key in `Legacy` mode, or `anonymous` |

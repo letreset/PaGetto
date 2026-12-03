@@ -211,7 +211,7 @@ public class PackageDeletionServiceTests
             .ReturnsAsync(packageExists);
 
         // Act
-        var result = await _target.TryDeletePackageAsync(Guid.Empty, "default", _packageId, _packageVersion, cancellationToken);
+        var result = await _target.TryDeletePackageAsync(Guid.Empty, "default", _packageId, _packageVersion, "alice", cancellationToken);
 
         // Assert
         Assert.Equal(packageExists, result);
@@ -252,7 +252,7 @@ public class PackageDeletionServiceTests
             .Returns(Task.CompletedTask);
 
         // Act
-        var result = await _target.TryDeletePackageAsync(Guid.Empty, "default", _packageId, _packageVersion, cancellationToken);
+        var result = await _target.TryDeletePackageAsync(Guid.Empty, "default", _packageId, _packageVersion, "alice", cancellationToken);
 
         // Assert - The database step MUST happen before the storage step.
         Assert.Equal(packageExists, result);
@@ -270,6 +270,31 @@ public class PackageDeletionServiceTests
 
         _packages.Verify(
             p => p.UnlistPackageAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<NuGetVersion>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task WhenHardDeleteWithRecycleBin_MovesThePackageToTheRecycleBin(bool packageExists)
+    {
+        _options.PackageDeletionBehavior = PackageDeletionBehavior.HardDelete;
+        _feedSettings.Setup(r => r.GetRecycleBinRetentionDays()).Returns(30);
+        var cancellationToken = CancellationToken.None;
+
+        _packages
+            .Setup(p => p.MoveToRecycleBinAsync(It.IsAny<Guid>(), _packageId, _packageVersion, "alice", cancellationToken))
+            .ReturnsAsync(packageExists);
+
+        var result = await _target.TryDeletePackageAsync(Guid.Empty, "default", _packageId, _packageVersion, "alice", cancellationToken);
+
+        // The content stays for a restore.
+        Assert.Equal(packageExists, result);
+        _packages.Verify(
+            p => p.HardDeletePackageAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<NuGetVersion>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+        _storage.Verify(
+            s => s.DeleteAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<NuGetVersion>(), It.IsAny<CancellationToken>()),
             Times.Never);
     }
 

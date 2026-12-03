@@ -7,6 +7,7 @@ using System.Text;
 using PaGetto.Core.Artifacts;
 using PaGetto.Core.Audit;
 using PaGetto.Core.Quarantine;
+using PaGetto.Core.RecycleBin;
 using PaGetto.Core.Authentication;
 using PaGetto.Core.Authentication.Ldap;
 using PaGetto.Core.Cargo;
@@ -165,6 +166,7 @@ public static partial class DependencyInjectionExtensions
         services.TryAddScoped<MaliciousPackageGuard>();
         services.TryAddScoped<QuarantinePolicy>();
         services.TryAddScoped<QuarantineService>();
+        services.TryAddScoped<RecycleBinService>();
         services.TryAddScoped<PromotionService>();
         services.TryAddScoped<SbomService>();
         services.TryAddScoped<MaliciousPackageService>();

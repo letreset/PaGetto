@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using PaGetto.Core.Entities;
 using PaGetto.Core.Diagnostics;
+using PaGetto.Core.Feeds;
 
 namespace PaGetto.Core.Artifacts;
 
@@ -43,6 +44,9 @@ public static class ArtifactPublisher
 
         version.HasReadme = readme != null;
 
+        // A version in the recycle bin doesn't count as existing; its content makes room for the new one.
+        await PurgeDeletedAsync(artifacts, storage, feed, name, version.Version, cancellationToken);
+
         if (archive != null)
         {
             archive.Position = 0;
@@ -68,6 +72,65 @@ public static class ArtifactPublisher
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// Deletes a version for a user or a retention rule: moves it to the recycle bin when the
+    /// recycle bin is on, else removes it with its content. <c>deletedBy</c> is kept with it in
+    /// the recycle bin.
+    /// </summary>
+    /// <returns>False if the feed doesn't have the version.</returns>
+    public static async Task<bool> DeleteAsync(
+        IArtifactDatabase artifacts,
+        IArtifactStorageService storage,
+        IFeedSettingsResolver feedSettings,
+        Feed feed,
+        string name,
+        string version,
+        string deletedBy,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(artifacts);
+        ArgumentNullException.ThrowIfNull(feedSettings);
+        ArgumentNullException.ThrowIfNull(feed);
+
+        if (feedSettings.GetRecycleBinRetentionDays() > 0)
+        {
+            return await artifacts.MoveToRecycleBinAsync(feed.Id, name, version, deletedBy, cancellationToken);
+        }
+
+        return await RemoveAsync(artifacts, storage, feed, name, version, cancellationToken);
+    }
+
+    /// <summary>
+    /// Removes a version that is in the recycle bin with its content.
+    /// </summary>
+    /// <returns>False if the version is not in the recycle bin.</returns>
+    public static async Task<bool> PurgeDeletedAsync(
+        IArtifactDatabase artifacts,
+        IArtifactStorageService storage,
+        Feed feed,
+        string name,
+        string version,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(artifacts);
+        ArgumentNullException.ThrowIfNull(storage);
+        ArgumentNullException.ThrowIfNull(feed);
+
+        var files = await artifacts.PurgeDeletedVersionAsync(feed.Id, name, version, cancellationToken);
+        if (files == null)
+        {
+            return false;
+        }
+
+        await storage.DeleteAsync(feed.Slug, name, version, cancellationToken);
+        foreach (var file in files)
+        {
+            await storage.DeleteFileAsync(feed.Slug, name, version, file, cancellationToken);
+        }
+
+        return true;
     }
 
     /// <summary>

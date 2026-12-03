@@ -225,6 +225,49 @@ public class PackageDatabase : IPackageDatabase
         return true;
     }
 
+    public async Task<bool> MoveToRecycleBinAsync(Guid feedId, string id, NuGetVersion version, string deletedBy, CancellationToken cancellationToken)
+    {
+        feedId = await GetTargetAsync(feedId, id, version, cancellationToken);
+
+        // A quarantined version can be deleted too, and stays quarantined when it is restored.
+        var now = _time.UtcNow;
+        var moved = await _context.Packages
+            .IgnoreQueryFilters()
+            .Where(p => p.FeedId == feedId && p.Id == id)
+            .Where(p => p.NormalizedVersionString == version.ToNormalizedString())
+            .Where(p => p.DeletedAtUtc == null)
+            .ExecuteUpdateAsync(
+                s => s.SetProperty(p => p.DeletedAtUtc, now).SetProperty(p => p.DeletedBy, deletedBy),
+                cancellationToken);
+
+        return moved > 0;
+    }
+
+    public async Task<bool> PurgeDeletedAsync(Guid feedId, string id, NuGetVersion version, CancellationToken cancellationToken)
+    {
+        feedId = await GetTargetAsync(feedId, id, version, cancellationToken);
+
+        var package = await _context.Packages
+            .IgnoreQueryFilters()
+            .Where(p => p.FeedId == feedId && p.Id == id)
+            .Where(p => p.NormalizedVersionString == version.ToNormalizedString())
+            .Where(p => p.DeletedAtUtc != null)
+            .Include(p => p.Dependencies)
+            .Include(p => p.TargetFrameworks)
+            .AsSingleQuery()
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (package == null)
+        {
+            return false;
+        }
+
+        _context.Packages.Remove(package);
+        await _context.SaveChangesAsync(cancellationToken);
+
+        return true;
+    }
+
     private async Task<bool> TryUpdatePackageAsync(
         Guid feedId,
         string id,

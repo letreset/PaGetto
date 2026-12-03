@@ -104,6 +104,13 @@ public class PaGettoOptions
     /// </summary>
     public uint StorageQuotaMiB { get; set; }
 
+    /// <summary>
+    /// For how many days a deleted package version stays in the recycle bin, from where an
+    /// administrator can restore it, before it is purged. 0 (the default) removes deleted versions
+    /// at once.
+    /// </summary>
+    public int RecycleBinRetentionDays { get; set; }
+
     public RetentionOptions Retention { get; set; }
 
     public DatabaseOptions Database { get; set; }

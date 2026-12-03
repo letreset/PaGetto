@@ -65,6 +65,18 @@ public class Package
     /// longer applied to a released version.
     /// </summary>
     public DateTime? QuarantineReleasedAtUtc { get; set; }
+
+    /// <summary>
+    /// When the version was moved to the recycle bin, or null if it was not. A deleted version
+    /// keeps its row and content until it is restored or purged, but it is neither served nor
+    /// listed (see <see cref="RecycleBin.RecycleBinService"/>).
+    /// </summary>
+    public DateTime? DeletedAtUtc { get; set; }
+
+    /// <summary>
+    /// Who moved the version to the recycle bin: a username, or the job that removed it.
+    /// </summary>
+    public string DeletedBy { get; set; }
     public bool HasReadme { get; set; }
     public bool HasEmbeddedIcon { get; set; }
     public bool IsPrerelease { get; set; }

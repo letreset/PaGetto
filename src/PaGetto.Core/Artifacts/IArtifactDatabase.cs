@@ -83,6 +83,28 @@ public interface IArtifactDatabase
     Task<bool> HardDeleteVersionAsync(Guid feedId, string name, string version, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Moves a version to the recycle bin: it keeps its row, files and tags, but is no longer
+    /// served or listed.
+    /// </summary>
+    /// <returns>False if the version does not exist, or it is in the recycle bin already.</returns>
+    Task<bool> MoveToRecycleBinAsync(Guid feedId, string name, string version, string deletedBy, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Removes a version if it is in the recycle bin, so the version can be added again.
+    /// </summary>
+    /// <returns>
+    /// The names of the removed version's files (see <see cref="ArtifactFile"/>), whose content
+    /// the caller removes; null if the version is not in the recycle bin.
+    /// </returns>
+    Task<IReadOnlyList<string>> PurgeDeletedVersionAsync(Guid feedId, string name, string version, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Brings a version back from the recycle bin.
+    /// </summary>
+    /// <returns>False if the version is not in the recycle bin.</returns>
+    Task<bool> RestoreDeletedVersionAsync(Guid feedId, string name, string version, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Increments a version's download count.
     /// </summary>
     Task AddDownloadAsync(Guid feedId, string name, string version, CancellationToken cancellationToken);

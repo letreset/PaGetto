@@ -335,6 +335,7 @@ public partial class NpmPackageService : INpmPackageService
         JsonElement body,
         bool canDeprecate,
         bool canUnpublish,
+        string deletedBy,
         CancellationToken cancellationToken)
     {
         if (!NpmPackageName.IsValid(name))
@@ -386,7 +387,7 @@ public partial class NpmPackageService : INpmPackageService
 
         foreach (var version in removed)
         {
-            await DeleteVersionAsync(feed, storedName, version.Version, cancellationToken);
+            await DeleteVersionAsync(feed, storedName, version.Version, deletedBy, cancellationToken);
         }
 
         foreach (var (version, message) in changed)
@@ -410,7 +411,7 @@ public partial class NpmPackageService : INpmPackageService
         return new NpmResult { Status = NpmStatus.Success, Unpublished = removed.Select(v => v.Version).ToList() };
     }
 
-    public async Task<NpmResult> UnpublishAsync(Feed feed, string name, string version, CancellationToken cancellationToken)
+    public async Task<NpmResult> UnpublishAsync(Feed feed, string name, string version, string deletedBy, CancellationToken cancellationToken)
     {
         if (!NpmPackageName.IsValid(name))
         {
@@ -430,7 +431,7 @@ public partial class NpmPackageService : INpmPackageService
 
         foreach (var found in removed)
         {
-            await DeleteVersionAsync(feed, storedName, found.Version, cancellationToken);
+            await DeleteVersionAsync(feed, storedName, found.Version, deletedBy, cancellationToken);
         }
 
         return new NpmResult { Status = NpmStatus.Success, Version = version, Unpublished = removed.Select(v => v.Version).ToList() };
@@ -664,11 +665,10 @@ public partial class NpmPackageService : INpmPackageService
             cancellationToken);
     }
 
-    private async Task DeleteVersionAsync(Feed feed, string storedName, string version, CancellationToken cancellationToken)
+    private async Task DeleteVersionAsync(Feed feed, string storedName, string version, string deletedBy, CancellationToken cancellationToken)
     {
-        if (await _artifacts.HardDeleteVersionAsync(feed.Id, storedName, version, cancellationToken))
+        if (await ArtifactPublisher.DeleteAsync(_artifacts, _storage, _feedSettings, feed, storedName, version, deletedBy, cancellationToken))
         {
-            await _storage.DeleteAsync(feed.Slug, storedName, version, cancellationToken);
             LogUnpublished(storedName, version, feed.Slug);
         }
     }

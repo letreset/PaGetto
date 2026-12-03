@@ -1,0 +1,92 @@
+@page
+@model PaGetto.Web.Pages.Admin.RecycleBinModel
+
+@{
+    ViewData["Title"] = "Recycle bin";
+}
+
+@await Html.PartialAsync("_AdminTabs", "RecycleBin")
+
+<div class="bgt-page-head">
+    <div>
+        <h1>Recycle bin</h1>
+        <p class="bgt-lead">
+            Versions deleted by a user or a retention rule are kept here with their content, neither served nor listed,
+            until they are restored or purged. Pushing a version that is here replaces it.
+        </p>
+    </div>
+</div>
+
+<section class="bgt-card mb-3" aria-labelledby="deleted-versions">
+    <div class="bgt-section-head">
+        <div>
+            <h2 id="deleted-versions">Deleted versions</h2>
+            @if (Model.RetentionDays > 0)
+            {
+                <p>Deleted versions are purged after @Model.RetentionDays days (<code>RecycleBinRetentionDays</code>).</p>
+            }
+            else
+            {
+                <p>The recycle bin is off: deleted versions are removed at once. Set <code>RecycleBinRetentionDays</code> to keep them.</p>
+            }
+        </div>
+    </div>
+    @if (Model.Versions.Count == 0)
+    {
+        <div class="bgt-empty-row">The recycle bin is empty.</div>
+    }
+    else
+    {
+        <div class="overflow-x-auto">
+            <table class="bgt-audit-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Package</th>
+                        <th scope="col">Version</th>
+                        <th scope="col">Feed</th>
+                        <th scope="col">Deleted by</th>
+                        <th scope="col">Deleted</th>
+                        <th scope="col">Purged after</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var version in Model.Versions)
+                    {
+                        <tr>
+                            <td>@version.Name</td>
+                            <td>@version.Version</td>
+                            <td>@version.Feed.Name <span class="bgt-slug ms-1">@version.Feed.Type</span></td>
+                            <td>@version.DeletedBy</td>
+                            <td class="text-nowrap">@Html.DisplayDate(version.DeletedAtUtc)</td>
+                            <td class="text-nowrap">@Html.DisplayDate(version.PurgeAfterUtc)</td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <form method="post" asp-page-handler="Restore" class="m-0"
+                                          data-confirm="@($"Restore {version.Name} {version.Version}? It will be served from feed {version.Feed.Name} again.")">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="isNuGet" value="@(version.IsNuGet ? "true" : "false")" />
+                                        <input type="hidden" name="key" value="@version.Key" />
+                                        <button type="submit" class="btn btn-outline-secondary btn-sm" aria-label="Restore @version.Name @version.Version">Restore</button>
+                                    </form>
+                                    <form method="post" asp-page-handler="Purge" class="m-0"
+                                          data-confirm="@($"Purge {version.Name} {version.Version} from feed {version.Feed.Name}? This can't be undone.")">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="isNuGet" value="@(version.IsNuGet ? "true" : "false")" />
+                                        <input type="hidden" name="key" value="@version.Key" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Purge @version.Name @version.Version">Purge</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <div class="bgt-toast" role="status"><icon name="check" />@Model.SuccessMessage</div>
+}

@@ -150,7 +150,7 @@ public class PackagePublishControllerFacts
         public async Task LogsSucceeded()
         {
             Deletion
-                .Setup(d => d.TryDeletePackageAsync(Feed.Id, Feed.Slug, "Foo", NuGetVersion.Parse("1.0.0"), It.IsAny<CancellationToken>()))
+                .Setup(d => d.TryDeletePackageAsync(Feed.Id, Feed.Slug, "Foo", NuGetVersion.Parse("1.0.0"), "api-key", It.IsAny<CancellationToken>()))
                 .ReturnsAsync(true);
 
             var result = await Build(apiKey: ValidApiKey).Delete("Foo", "1.0.0", CancellationToken.None);

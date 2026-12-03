@@ -115,6 +115,11 @@ public class ArtifactDatabase : IArtifactDatabase
         feedId = await GetTargetAsync(feedId, name, version.Version, cancellationToken);
         version.NormalizedVersion = Normalize(version.Version);
 
+        // A version in the recycle bin doesn't count as existing: it makes room for the new one.
+        // ArtifactPublisher removes its content first; the ecosystems that store a version's
+        // files themselves replace them.
+        await PurgeDeletedVersionAsync(feedId, name, version.Version, cancellationToken);
+
         var quarantine = _quarantine == null ? null : await _quarantine.CheckNewVersionAsync(feedId, name, version.Version, cancellationToken);
         if (quarantine != null)
         {
@@ -336,6 +341,54 @@ public class ArtifactDatabase : IArtifactDatabase
         await RaiseRevisionAsync(feedId);
 
         return true;
+    }
+
+    public async Task<bool> MoveToRecycleBinAsync(Guid feedId, string name, string version, string deletedBy, CancellationToken cancellationToken)
+    {
+        feedId = await GetTargetAsync(feedId, name, version, cancellationToken);
+
+        var now = _time.UtcNow;
+        var moved = await Versions(feedId, name, version)
+            .ExecuteUpdateAsync(
+                s => s.SetProperty(v => v.DeletedAtUtc, now).SetProperty(v => v.DeletedBy, deletedBy),
+                cancellationToken);
+
+        return await RaiseRevisionIfAsync(feedId, moved > 0);
+    }
+
+    public async Task<IReadOnlyList<string>> PurgeDeletedVersionAsync(Guid feedId, string name, string version, CancellationToken cancellationToken)
+    {
+        feedId = await GetTargetAsync(feedId, name, version, cancellationToken);
+
+        var normalizedVersion = Normalize(version);
+        var deleted = await _context.ArtifactVersions
+            .AsNoTracking()
+            .IgnoreQueryFilters()
+            .Where(v => v.Artifact.FeedId == feedId && v.Artifact.Name == name)
+            .Where(v => v.NormalizedVersion == normalizedVersion && v.DeletedAtUtc != null)
+            .Select(v => new { Files = v.Files.Select(f => f.FileName).ToList() })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (deleted == null || !await HardDeleteVersionAsync(feedId, name, version, cancellationToken))
+        {
+            return null;
+        }
+
+        return deleted.Files;
+    }
+
+    public async Task<bool> RestoreDeletedVersionAsync(Guid feedId, string name, string version, CancellationToken cancellationToken)
+    {
+        var normalizedVersion = Normalize(version);
+        var restored = await _context.ArtifactVersions
+            .IgnoreQueryFilters()
+            .Where(v => v.Artifact.FeedId == feedId && v.Artifact.Name == name)
+            .Where(v => v.NormalizedVersion == normalizedVersion && v.DeletedAtUtc != null)
+            .ExecuteUpdateAsync(
+                s => s.SetProperty(v => v.DeletedAtUtc, (DateTime?)null).SetProperty(v => v.DeletedBy, (string)null),
+                cancellationToken);
+
+        return await RaiseRevisionIfAsync(feedId, restored > 0);
     }
 
     public async Task AddDownloadAsync(Guid feedId, string name, string version, CancellationToken cancellationToken)
@@ -652,7 +705,8 @@ public class ArtifactDatabase : IArtifactDatabase
 
     /// <summary>
     /// The stored version, quarantined or not: a version that waits in quarantine still gets the
-    /// files, tags and changes its client sends after adding it.
+    /// files, tags and changes its client sends after adding it. A version in the recycle bin
+    /// doesn't.
     /// </summary>
     private IQueryable<ArtifactVersion> Versions(Guid feedId, string name, string version)
     {
@@ -661,7 +715,7 @@ public class ArtifactDatabase : IArtifactDatabase
         return _context.ArtifactVersions
             .IgnoreQueryFilters()
             .Where(v => v.Artifact.FeedId == feedId && v.Artifact.Name == name)
-            .Where(v => v.NormalizedVersion == normalizedVersion);
+            .Where(v => v.NormalizedVersion == normalizedVersion && v.DeletedAtUtc == null);
     }
 
     private static string Normalize(string version)

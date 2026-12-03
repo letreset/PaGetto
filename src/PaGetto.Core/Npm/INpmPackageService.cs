@@ -83,6 +83,7 @@ public interface INpmPackageService
     /// <param name="body">The changed document.</param>
     /// <param name="canDeprecate">Whether the caller may deprecate and undeprecate versions.</param>
     /// <param name="canUnpublish">Whether the caller may remove versions.</param>
+    /// <param name="deletedBy">Who removes versions, kept with them in the recycle bin.</param>
     /// <param name="cancellationToken">A token to cancel the task.</param>
     Task<NpmResult> UpdateAsync(
         Feed feed,
@@ -90,6 +91,7 @@ public interface INpmPackageService
         JsonElement body,
         bool canDeprecate,
         bool canUnpublish,
+        string deletedBy,
         CancellationToken cancellationToken);
 
     /// <summary>
@@ -98,8 +100,9 @@ public interface INpmPackageService
     /// <param name="feed">The feed.</param>
     /// <param name="name">The package name.</param>
     /// <param name="version">The version, or null for every version.</param>
+    /// <param name="deletedBy">Who removes the versions, kept with them in the recycle bin.</param>
     /// <param name="cancellationToken">A token to cancel the task.</param>
-    Task<NpmResult> UnpublishAsync(Feed feed, string name, string version, CancellationToken cancellationToken);
+    Task<NpmResult> UnpublishAsync(Feed feed, string name, string version, string deletedBy, CancellationToken cancellationToken);
 
     /// <summary>
     /// Points a dist-tag at a version published to or stored in the feed.

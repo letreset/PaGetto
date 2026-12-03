@@ -491,6 +491,129 @@ public class ArtifactDatabaseTests
         }
     }
 
+    public class MoveToRecycleBinAsync : FactsBase
+    {
+        [Fact]
+        public async Task HidesTheVersionButKeepsItsRow()
+        {
+            await Target.AddVersionAsync(Feed.Id, "my_package", NewVersion("1.0.0"), Ct);
+            await Target.AddVersionAsync(Feed.Id, "my_package", NewVersion("2.0.0"), Ct);
+            await Target.SetTagAsync(Feed.Id, "my_package", "latest", "2.0.0", Ct);
+
+            Assert.True(await Target.MoveToRecycleBinAsync(Feed.Id, "my_package", "2.0.0", "alice", Ct));
+
+            Assert.Null(await Target.FindVersionOrNullAsync(Feed.Id, "my_package", "2.0.0", Ct));
+            Assert.Equal("1.0.0", Assert.Single(await Target.FindVersionsAsync(Feed.Id, "my_package", Ct)).Version);
+            Assert.Empty(await Target.FindTagsAsync(Feed.Id, "my_package", Ct));
+
+            var deleted = await Context.ArtifactVersions.AsNoTracking().IgnoreQueryFilters().SingleAsync(v => v.Version == "2.0.0", Ct);
+            Assert.Equal("alice", deleted.DeletedBy);
+            Assert.NotNull(deleted.DeletedAtUtc);
+        }
+
+        [Fact]
+        public async Task LeavesOutAPackageWhoseVersionsAreAllDeleted()
+        {
+            await Target.AddVersionAsync(Feed.Id, "my_package", NewVersion("1.0.0"), Ct);
+
+            await Target.MoveToRecycleBinAsync(Feed.Id, "my_package", "1.0.0", "alice", Ct);
+
+            Assert.Empty(await Target.FindNamesAsync(Feed.Id, Ct));
+            Assert.Equal(0, (await Target.SearchAsync(Feed.Id, null, 0, 10, Ct)).TotalHits);
+        }
+
+        [Fact]
+        public async Task ReturnsFalseForAMissingOrDeletedVersion()
+        {
+            await Target.AddVersionAsync(Feed.Id, "my_package", NewVersion("1.0.0"), Ct);
+            await Target.MoveToRecycleBinAsync(Feed.Id, "my_package", "1.0.0", "alice", Ct);
+
+            Assert.False(await Target.MoveToRecycleBinAsync(Feed.Id, "my_package", "1.0.0", "bob", Ct));
+            Assert.False(await Target.MoveToRecycleBinAsync(Feed.Id, "my_package", "9.9.9", "bob", Ct));
+            Assert.Equal("alice", (await Context.ArtifactVersions.AsNoTracking().IgnoreQueryFilters().SingleAsync(Ct)).DeletedBy);
+        }
+    }
+
+    public class RestoreDeletedVersionAsync : FactsBase
+    {
+        [Fact]
+        public async Task BringsTheVersionBackWithItsTags()
+        {
+            await Target.AddVersionAsync(Feed.Id, "my_package", NewVersion("1.0.0", "A package"), Ct);
+            await Target.SetTagAsync(Feed.Id, "my_package", "latest", "1.0.0", Ct);
+            await Target.MoveToRecycleBinAsync(Feed.Id, "my_package", "1.0.0", "alice", Ct);
+
+            Assert.True(await Target.RestoreDeletedVersionAsync(Feed.Id, "my_package", "1.0.0", Ct));
+
+            var version = await Target.FindVersionOrNullAsync(Feed.Id, "my_package", "1.0.0", Ct);
+            Assert.Equal("A package", version.Description);
+            Assert.Null(version.DeletedBy);
+            Assert.Equal("latest", Assert.Single(await Target.FindTagsAsync(Feed.Id, "my_package", Ct)).Name);
+        }
+
+        [Fact]
+        public async Task ReturnsFalseForAVersionThatIsNotDeleted()
+        {
+            await Target.AddVersionAsync(Feed.Id, "my_package", NewVersion("1.0.0"), Ct);
+
+            Assert.False(await Target.RestoreDeletedVersionAsync(Feed.Id, "my_package", "1.0.0", Ct));
+        }
+    }
+
+    public class PurgeDeletedVersionAsync : FactsBase
+    {
+        [Fact]
+        public async Task RemovesADeletedVersionAndReturnsItsFiles()
+        {
+            await Target.AddVersionAsync(Feed.Id, "my_package", NewVersion("1.0.0"), Ct);
+            await Target.AddOrReplaceFileAsync(Feed.Id, "my_package", "1.0.0", NewFile("my_package-1.0.0.jar"), Ct);
+            await Target.MoveToRecycleBinAsync(Feed.Id, "my_package", "1.0.0", "alice", Ct);
+
+            var files = await Target.PurgeDeletedVersionAsync(Feed.Id, "my_package", "1.0.0", Ct);
+
+            Assert.Equal("my_package-1.0.0.jar", Assert.Single(files));
+            Assert.False(await Context.ArtifactVersions.IgnoreQueryFilters().AnyAsync(Ct));
+            Assert.False(await Context.Artifacts.AnyAsync(Ct));
+        }
+
+        [Fact]
+        public async Task LeavesAVersionThatIsNotDeleted()
+        {
+            await Target.AddVersionAsync(Feed.Id, "my_package", NewVersion("1.0.0"), Ct);
+
+            Assert.Null(await Target.PurgeDeletedVersionAsync(Feed.Id, "my_package", "1.0.0", Ct));
+            Assert.NotNull(await Target.FindVersionOrNullAsync(Feed.Id, "my_package", "1.0.0", Ct));
+        }
+
+        [Fact]
+        public async Task AddingTheVersionAgainReplacesTheDeletedOne()
+        {
+            await Target.AddVersionAsync(Feed.Id, "my_package", NewVersion("1.0.0", "Old"), Ct);
+            await Target.MoveToRecycleBinAsync(Feed.Id, "my_package", "1.0.0", "alice", Ct);
+
+            var result = await Target.AddVersionAsync(Feed.Id, "my_package", NewVersion("1.0.0", "New"), Ct);
+
+            Assert.Equal(ArtifactAddResult.Success, result);
+            var version = await Context.ArtifactVersions.AsNoTracking().IgnoreQueryFilters().SingleAsync(Ct);
+            Assert.Equal("New", version.Description);
+            Assert.Null(version.DeletedAtUtc);
+        }
+
+        private static ArtifactFile NewFile(string fileName)
+        {
+            return new ArtifactFile
+            {
+                FileName = fileName,
+                Size = 1,
+                Sha1 = new string('a', 40),
+                Md5 = new string('b', 32),
+                Sha256 = new string('c', 64),
+                Sha512 = new string('d', 128),
+                CreatedAtUtc = DateTime.UtcNow,
+            };
+        }
+    }
+
     public class FactsBase : IDisposable
     {
         protected readonly TestDbContext Context;

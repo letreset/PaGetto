@@ -191,7 +191,9 @@ public partial class FeedService : IFeedService
         // foreign keys are NoAction (not cascade), and the relationship is optional, so EF would
         // otherwise null their PackageKey and orphan the rows rather than delete them. PackageTypes
         // is a required relationship the database cascades, so it needs no explicit removal.
+        // Quarantined versions and versions in the recycle bin too.
         var packages = await _context.Packages
+            .IgnoreQueryFilters()
             .Where(p => p.FeedId == feedId)
             .Include(p => p.Dependencies)
             .Include(p => p.TargetFrameworks)
@@ -206,6 +208,7 @@ public partial class FeedService : IFeedService
 
         // The packages of other feed types. Their rows are removed with the feed by the database.
         var artifactVersions = await _context.ArtifactVersions
+            .IgnoreQueryFilters()
             .Where(v => v.Artifact.FeedId == feedId)
             .Select(v => new { v.Artifact.Name, v.Version, Files = v.Files.Select(f => f.FileName).ToList() })
             .ToListAsync(cancellationToken);

@@ -641,7 +641,7 @@ public class PackageModelFacts
         var version = NuGetVersion.Parse("1.0.0");
         deletion.Setup(d => d.TryUnlistPackageAsync(_defaultFeedId, "testpackage", version, _cancellation)).ReturnsAsync(found);
         deletion.Setup(d => d.TryRelistPackageAsync(_defaultFeedId, "testpackage", version, _cancellation)).ReturnsAsync(found);
-        deletion.Setup(d => d.TryHardDeletePackageAsync(_defaultFeedId, DefaultFeedSlug, "testpackage", version, _cancellation)).ReturnsAsync(found);
+        deletion.Setup(d => d.TryRemovePackageAsync(_defaultFeedId, DefaultFeedSlug, "testpackage", version, It.IsAny<string>(), _cancellation)).ReturnsAsync(found);
 
         _ = handler switch
         {

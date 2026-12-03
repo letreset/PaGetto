@@ -390,7 +390,7 @@ public class ArtifactModel : PageModel
     {
         return await ManageVersionAsync(
             "delete", id, version,
-            (feed, name) => ArtifactPublisher.RemoveAsync(_artifacts, _storage, feed, name, version, cancellationToken),
+            (feed, name) => ArtifactPublisher.DeleteAsync(_artifacts, _storage, _feedSettings, feed, name, version, WebAuditLog.GetActor(HttpContext), cancellationToken),
             // version = null drops the ambient route value; without it the redirect would point at
             // the version that was just deleted.
             RedirectToPage(new { id = DecodeName(id), version = (string)null }),

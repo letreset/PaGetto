@@ -176,7 +176,7 @@ public partial class PackagePublishController : Controller
             return DeniedResult(deniedStatus);
         }
 
-        if (await _deleteService.TryDeletePackageAsync(_feedContext.CurrentFeed.Id, _feedContext.CurrentFeed.Slug, id, nugetVersion, cancellationToken))
+        if (await _deleteService.TryDeletePackageAsync(_feedContext.CurrentFeed.Id, _feedContext.CurrentFeed.Slug, id, nugetVersion, actor, cancellationToken))
         {
             await AuditAsync(LogLevel.Information, "package_delete_succeeded", id, version, actor);
             return NoContent();

@@ -106,6 +106,13 @@ public partial class PackageIndexingService : IPackageIndexingService
 
         // The package is well-formed. Ensure this is a new package.
         var feed = await _feedService.GetFeedByIdAsync(feedId, cancellationToken);
+
+        // A version in the recycle bin doesn't count as existing: it makes room for the new one.
+        if (await _packages.PurgeDeletedAsync(feedId, package.Id, package.Version, cancellationToken))
+        {
+            await _storage.DeleteAsync(feedSlug, package.Id, package.Version, cancellationToken);
+        }
+
         if (await _packages.ExistsAsync(feedId, package.Id, package.Version, cancellationToken))
         {
             if (!_feedSettings.CanOverwrite(feed, package.IsPrerelease))

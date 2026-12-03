@@ -49,6 +49,16 @@ public class InMemoryPackageDatabase : IPackageDatabase
         return Task.FromResult(removed > 0);
     }
 
+    public Task<bool> MoveToRecycleBinAsync(Guid feedId, string id, NuGetVersion version, string deletedBy, CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<bool> PurgeDeletedAsync(Guid feedId, string id, NuGetVersion version, CancellationToken cancellationToken)
+    {
+        return Task.FromResult(false);
+    }
+
     public Task<bool> RelistPackageAsync(Guid feedId, string id, NuGetVersion version, CancellationToken cancellationToken)
     {
         throw new NotImplementedException();

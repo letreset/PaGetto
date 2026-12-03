@@ -100,6 +100,20 @@ public class ValidatePaGettoOptionsTests
         }
 
         [Fact]
+        public void RejectsNegativeRecycleBinRetentionDays()
+        {
+            Assert.True(HasFailure(new PaGettoOptions { RecycleBinRetentionDays = -1 }, nameof(PaGettoOptions.RecycleBinRetentionDays)));
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(30)]
+        public void AcceptsRecycleBinRetentionDaysOfZeroOrMore(int days)
+        {
+            Assert.False(HasFailure(new PaGettoOptions { RecycleBinRetentionDays = days }, nameof(PaGettoOptions.RecycleBinRetentionDays)));
+        }
+
+        [Fact]
         public void RejectsNegativeAuditRetentionDays()
         {
             var options = new PaGettoOptions { Audit = new AuditOptions { RetentionDays = -1 } };
