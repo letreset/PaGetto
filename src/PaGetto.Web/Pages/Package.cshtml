@@ -10,6 +10,7 @@
 @inject IOptions<NugetAuthenticationOptions> AuthOptions
 @inject IFeedContext FeedContext
 @inject IUrlGenerator UrlGenerator
+@inject IFeedSettingsResolver FeedSettings
 
 @{
     ViewData["Title"] = Model.Found
@@ -436,9 +437,13 @@
 
         @if (Model.CanManage && Model.IsStoredLocally)
         {
+            var recycleBinDays = FeedSettings.GetRecycleBinRetentionDays();
+            var deleteSentence = recycleBinDays > 0
+                ? $"Deleting moves this version and its files to the recycle bin, where an administrator can restore it for {recycleBinDays} days."
+                : "Deleting permanently removes this version and its files.";
             <div class="bgt-danger-zone">
                 <div class="bgt-card-label mb-1">Manage</div>
-                <p>Unlisting hides this version from search but keeps the file. Deleting permanently removes this version and its files.</p>
+                <p>Unlisting hides this version from search but keeps the file. @deleteSentence</p>
                 <div class="bgt-actions">
                     @if (package.Listed)
                     {
@@ -453,7 +458,7 @@
                     <form method="post" asp-page-handler="Delete"
                           asp-route-id="@package.Id"
                           asp-route-version="@version"
-                          data-confirm="@($"Permanently delete {package.Id} {version}? This removes the package and its files and cannot be undone.")">
+                          data-confirm="@(recycleBinDays > 0 ? $"Delete {package.Id} {version}? It moves to the recycle bin and is purged after {recycleBinDays} days." : $"Permanently delete {package.Id} {version}? This removes the package and its files and cannot be undone.")">
                         @Html.AntiForgeryToken()
                         <button type="submit" class="btn btn-outline-danger btn-sm">Delete @version</button>
                     </form>
