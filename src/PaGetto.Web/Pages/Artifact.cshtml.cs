@@ -31,6 +31,7 @@ using PaGetto.Core.Pub;
 using PaGetto.Core.PyPI;
 using PaGetto.Core.RubyGems;
 using PaGetto.Core.Swift;
+using PaGetto.Core.Terraform;
 using PaGetto.Core.VsCode;
 using PaGetto.Core.Vsix;
 using PaGetto.Core.Vulnerabilities;
@@ -216,6 +217,11 @@ public class ArtifactModel : PageModel
     public IReadOnlyList<ConanRevisionSummary> ConanRevisions { get; private set; } = [];
 
     /// <summary>
+    /// The manifest of a Terraform module or provider version. Null on feeds of other types.
+    /// </summary>
+    public TerraformManifest TerraformManifest { get; private set; }
+
+    /// <summary>
     /// The tags of an OCI repository, which point at its manifests. Empty on feeds of other types.
     /// </summary>
     public IReadOnlyList<ArtifactTag> Tags { get; private set; } = [];
@@ -391,6 +397,13 @@ public class ArtifactModel : PageModel
             Name = ConanManifest.Name is { } conanName
                 ? ConanManifest.User == null ? conanName : $"{conanName}@{ConanManifest.User}/{ConanManifest.Channel}"
                 : Name;
+        }
+        else if (feed.Type == FeedType.Terraform)
+        {
+            TerraformManifest = TerraformManifest.Parse(Version.MetadataJson);
+
+            // The address as published; the stored name is lowercased.
+            Name = TerraformManifest.Kind == null ? Name : TerraformManifest.Address;
         }
         else if (feed.Type == FeedType.VsCode)
         {

@@ -42,6 +42,7 @@ using PaGetto.Core.ServiceIndex;
 using PaGetto.Core.Statistics;
 using PaGetto.Core.Storage;
 using PaGetto.Core.Swift;
+using PaGetto.Core.Terraform;
 using PaGetto.Core.Upstream;
 using PaGetto.Core.Webhooks;
 using PaGetto.Core.Updates;
@@ -214,6 +215,8 @@ public static partial class DependencyInjectionExtensions
         services.TryAddTransient<IGenericRepositoryService, GenericRepositoryService>();
         services.TryAddTransient<IConanRepositoryService, ConanRepositoryService>();
         services.TryAddTransient<ConanUpstreamClient>();
+        services.TryAddTransient<ITerraformRegistryService, TerraformRegistryService>();
+        services.TryAddTransient<TerraformUpstreamClient>();
         services.TryAddTransient<IPyPIPackageService, PyPIPackageService>();
         services.TryAddTransient<PyPIUpstreamClient>();
         services.TryAddTransient<ICargoPackageService, CargoPackageService>();

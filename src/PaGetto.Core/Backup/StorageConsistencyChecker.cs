@@ -32,6 +32,7 @@ public class StorageConsistencyChecker
         FeedType.VsCode,
         FeedType.Generic,
         FeedType.Conan,
+        FeedType.Terraform,
     ];
 
     private readonly IContext _context;

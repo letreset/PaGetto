@@ -22,7 +22,7 @@ Every stored version of a feed whose ecosystem OSV knows:
 | R | `CRAN` | The package name as published |
 | Conan | `ConanCenter` | The recipe name; recipes with a user and channel are not scanned |
 
-CocoaPods, Swift, VSIX and VS Code feeds are not scanned: OSV has no advisories for CocoaPods pods or Visual Studio and VS Code extensions, and it knows Swift packages by their repository URL, not by their registry identifier.
+CocoaPods, Swift, VSIX, VS Code and Terraform feeds are not scanned: OSV has no advisories for CocoaPods pods, Visual Studio and VS Code extensions or Terraform modules and providers, and it knows Swift packages by their repository URL, not by their registry identifier.
 
 Versions that are only available from a mirror are scanned once they are stored in the feed, which happens on their first download.
 

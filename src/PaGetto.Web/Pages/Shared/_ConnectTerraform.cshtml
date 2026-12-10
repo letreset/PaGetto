@@ -1,0 +1,204 @@
+@* The Connect page of a Terraform feed: how to use it as a module and provider registry and as a provider network mirror. *@
+@using Microsoft.Extensions.Options
+@using PaGetto.Core.Configuration
+@using PaGetto.Core.Entities
+@using PaGetto.Core.Feeds
+@inject IOptionsSnapshot<NugetAuthenticationOptions> AuthOptions
+@inject IOptionsSnapshot<PaGettoOptions> Options
+@inject IFeedContext FeedContext
+@inject IFeedService Feeds
+
+@{
+    var feed = FeedContext.CurrentFeed;
+    var apiUrl = Url.PageLink("/Index").TrimEnd('/') + "/terraform";
+    var host = Context.Request.Host.ToUriComponent();
+
+    // The discovery document at the host's root points at one feed; the others need a host block.
+    var configured = Options.Value.TerraformRegistryFeed;
+    var isDiscoveryFeed = string.IsNullOrEmpty(configured)
+        ? (await Feeds.GetAllFeedsAsync(Context.RequestAborted)).Count(f => f.Type == FeedType.Terraform) == 1
+        : string.Equals(configured, feed.Slug, StringComparison.OrdinalIgnoreCase);
+
+    var authMode = AuthOptions.Value.Mode;
+    var hasMirrors = feed.Mirrors?.Any(m => m.Enabled) == true;
+    var username = User.Identity?.Name ?? "YOUR_USERNAME";
+    var token = authMode == AuthenticationMode.Legacy ? "API_KEY" : "YOUR_TOKEN";
+    var curlAuth = authMode == AuthenticationMode.Legacy ? "-H \"X-NuGet-ApiKey: API_KEY\"" : $"-u {username}:{token}";
+
+    var cliConfig = new List<string> { "# ~/.terraformrc (Terraform), ~/.tofurc (OpenTofu), %APPDATA%\\terraform.rc on Windows" };
+    if (authMode != AuthenticationMode.Legacy)
+    {
+        cliConfig.Add($"credentials \"{host}\" {{");
+        cliConfig.Add($"  token = \"{token}\"");
+        cliConfig.Add("}");
+    }
+
+    if (!isDiscoveryFeed)
+    {
+        cliConfig.Add("");
+        cliConfig.Add($"# {host} points at another feed, so this block points it at this one");
+        cliConfig.Add($"host \"{host}\" {{");
+        cliConfig.Add("  services = {");
+        cliConfig.Add($"    \"modules.v1\"   = \"{apiUrl}/modules/v1/\",");
+        cliConfig.Add($"    \"providers.v1\" = \"{apiUrl}/providers/v1/\",");
+        cliConfig.Add("  }");
+        cliConfig.Add("}");
+    }
+
+    // The variable has no form for a host with a port.
+    if (authMode != AuthenticationMode.Legacy && !host.Contains(':'))
+    {
+        cliConfig.Add("");
+        cliConfig.Add("# Or, in CI, the token from the environment");
+        cliConfig.Add($"TF_TOKEN_{host.Replace(".", "_").Replace("-", "__")}={token}");
+    }
+
+    var tabs = new[]
+    {
+        new
+        {
+            name = "CLI configuration",
+            content = cliConfig.ToArray(),
+            documentation = "https://developer.hashicorp.com/terraform/cli/config/config-file",
+        },
+        new
+        {
+            name = "Use",
+            content = new[]
+            {
+                "module \"network\" {",
+                $"  source  = \"{host}/acme/network/aws\"",
+                "  version = \"1.0.0\"",
+                "}",
+                "",
+                "terraform {",
+                "  required_providers {",
+                "    example = {",
+                $"      source  = \"{host}/acme/example\"",
+                "      version = \"~> 1.0\"",
+                "    }",
+                "  }",
+                "}",
+            },
+            documentation = "https://developer.hashicorp.com/terraform/language/modules/sources#terraform-registry",
+        },
+        new
+        {
+            name = "Network mirror",
+            content = new[]
+            {
+                "# Install every provider (hashicorp/aws, ...) through this feed",
+                "provider_installation {",
+                "  network_mirror {",
+                $"    url = \"{apiUrl}/mirror/v1/\"",
+                "  }",
+                "}",
+            },
+            documentation = "https://developer.hashicorp.com/terraform/cli/config/config-file#network_mirror",
+        },
+        new
+        {
+            name = "Upload",
+            content = new[]
+            {
+                "# A module version: a .tar.gz (or .zip) of the files of the module's folder",
+                "tar -czf module.tar.gz -C ./network .",
+                $"curl {curlAuth} -X PUT --data-binary @module.tar.gz \\",
+                $"  {apiUrl}/modules/v1/acme/network/aws/1.0.0",
+                "",
+                "# A provider version: its packages, the signed checksums and the public key (what GoReleaser builds)",
+                $"curl {curlAuth} \\",
+                "  -F \"file=@terraform-provider-example_1.0.0_linux_amd64.zip\" \\",
+                "  -F \"file=@terraform-provider-example_1.0.0_darwin_arm64.zip\" \\",
+                "  -F \"file=@terraform-provider-example_1.0.0_SHA256SUMS\" \\",
+                "  -F \"file=@terraform-provider-example_1.0.0_SHA256SUMS.sig\" \\",
+                "  -F \"signing-key=<public-key.asc\" \\",
+                $"  {apiUrl}/providers/v1/acme/example/1.0.0",
+            },
+            documentation = "https://letreset.github.io/PaGetto/docs/terraform",
+        },
+    };
+}
+
+<div class="bgt-narrow bgt-stack">
+    <div>
+        <h1>Connect</h1>
+        <p class="bgt-lead">Use this feed as a Terraform and OpenTofu registry for modules and providers, and as a provider network mirror.</p>
+    </div>
+
+    <div class="bgt-card bgt-card-body" style="padding: 16px">
+        <div class="form-label" style="margin-bottom: 8px">Registry host · @feed.Name</div>
+        <div class="bgt-cmd bgt-cmd-value">
+            <code id="feed-registry-host">@host</code>
+            <button type="button" class="bgt-cmd-btn" title="Copy registry host" data-copy-target="#feed-registry-host">
+                <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+            </button>
+        </div>
+    </div>
+
+    @if (!isDiscoveryFeed)
+    {
+        <div class="bgt-callout">
+            <icon name="info" size="18" />
+            <div>
+                <div class="bgt-callout-title">This host points at another feed</div>
+                <div class="bgt-callout-body">
+                    <p>
+                        Terraform finds a registry through the host name in a module or provider address, and this server's host points at
+                        @(string.IsNullOrEmpty(configured) ? "no feed, since it has several Terraform feeds" : $"the feed {configured}").
+                        The host block below points it at this feed instead. An administrator chooses the feed of the host with the
+                        TerraformRegistryFeed setting.
+                    </p>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (authMode != AuthenticationMode.Legacy)
+    {
+        <div class="bgt-callout">
+            <icon name="lock" size="18" />
+            <div>
+                <div class="bgt-callout-title">Authentication required</div>
+                <div class="bgt-callout-body">
+                    <p>Terraform and OpenTofu send a personal access token (PAT) as the credentials of the host. Use your token in place of YOUR_TOKEN below. Accounts without web sign-in get their token from an administrator.</p>
+                </div>
+                <a asp-page="/Account/Tokens" class="d-inline-block mt-2 fw-medium">Create a personal access token &rarr;</a>
+            </div>
+        </div>
+    }
+
+    @if (!hasMirrors)
+    {
+        <div class="bgt-callout">
+            <icon name="info" size="18" />
+            <div>
+                <div class="bgt-callout-title">This feed has no mirror</div>
+                <div class="bgt-callout-body"><p>It only serves modules and providers uploaded to it. An administrator can add https://registry.terraform.io or https://registry.opentofu.org as a mirror to serve and cache the public registry's too, which the network mirror needs.</p></div>
+            </div>
+        </div>
+    }
+
+    <div class="bgt-card bgt-card-clip bgt-cmd-card" x-data="{ tabs: tabs, active: tabs[0] }">
+        <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="Client">
+            <template x-for="tab in tabs" :key="tab.name">
+                <button type="button" class="bgt-tab" role="tab" x-bind:class="{ active: active.name === tab.name }"
+                        x-bind:aria-selected="active.name === tab.name" x-text="tab.name" @@click="active = tab"></button>
+            </template>
+        </div>
+        <div class="bgt-cmd">
+            <code x-text="active.content.join('\n')"></code>
+            <button type="button" class="bgt-cmd-btn" @@click="window.pagetto.copy(active.content.join('\n'), $el)">
+                <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+            </button>
+        </div>
+        <div class="bgt-card-foot">
+            For more information, see the
+            <a target="_blank" rel="noopener noreferrer" x-bind:href="active.documentation">documentation &#x2197;</a>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    let tabs = @Json.Serialize(tabs);
+</script>

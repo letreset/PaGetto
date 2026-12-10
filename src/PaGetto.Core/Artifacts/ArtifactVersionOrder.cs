@@ -52,6 +52,9 @@ public static class ArtifactVersionOrder
             FeedType.Vsix => VsixVersion.StringComparer,
             FeedType.Conan => ConanVersion.StringComparer,
 
+            // Module and provider versions are semantic versions, ordered like crate versions.
+            FeedType.Terraform => CargoVersion.StringComparer,
+
             // A manifest is named by its digest, which has no order (see SortDescending).
             FeedType.Oci => StringComparer.Ordinal,
 
