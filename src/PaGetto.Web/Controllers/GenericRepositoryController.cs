@@ -79,7 +79,7 @@ public class GenericRepositoryController : Controller
             // The links of a listing are relative to the folder, so the root needs its slash too.
             if (!IsDirectoryRequest())
             {
-                return Redirect($"{Request.PathBase}{Request.Path}/{Request.QueryString}");
+                return LocalRedirect($"{Request.PathBase}{Request.Path}/{Request.QueryString}");
             }
 
             return await ListAsync(genericPath, cancellationToken);
@@ -92,7 +92,7 @@ public class GenericRepositoryController : Controller
             if (GenericPath.TryParse(genericPath.FilePath, isDirectory: true, out var folder)
                 && await _repository.ListAsync(feed, folder, cancellationToken) != null)
             {
-                return Redirect($"{Request.PathBase}{Request.Path}/{Request.QueryString}");
+                return LocalRedirect($"{Request.PathBase}{Request.Path}/{Request.QueryString}");
             }
 
             return TextError(StatusCodes.Status404NotFound, $"{genericPath.FilePath} was not found.");
