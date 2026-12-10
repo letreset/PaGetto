@@ -13,13 +13,14 @@ public class TerraformSigningKeyTests
             var key = TerraformSigningKey.Read(TerraformTestKey.AsciiArmor);
 
             Assert.Equal(TerraformTestKey.KeyId, key.KeyId);
+            Assert.DoesNotContain("\r", key.AsciiArmor);
             Assert.StartsWith("-----BEGIN PGP PUBLIC KEY BLOCK-----", key.AsciiArmor);
         }
 
         [Fact]
         public void AcceptsWindowsLineEndings()
         {
-            var key = TerraformSigningKey.Read(TerraformTestKey.AsciiArmor.Replace("\n", "\r\n"));
+            var key = TerraformSigningKey.Read(TerraformTestKey.AsciiArmor.ReplaceLineEndings("\r\n"));
 
             Assert.Equal(TerraformTestKey.KeyId, key.KeyId);
             Assert.DoesNotContain("\r", key.AsciiArmor);

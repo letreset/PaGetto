@@ -36,7 +36,7 @@ public sealed class TerraformSigningKey
     /// <exception cref="InvalidTerraformPackageException">The text is not an armored version 4 public key.</exception>
     public static TerraformSigningKey Read(string asciiArmor)
     {
-        var armor = asciiArmor?.Replace("\r\n", "\n", StringComparison.Ordinal).Trim();
+        var armor = asciiArmor?.ReplaceLineEndings("\n").Trim();
         if (string.IsNullOrEmpty(armor) || !armor.StartsWith(ArmorHeader, StringComparison.Ordinal) || !armor.EndsWith(ArmorFooter, StringComparison.Ordinal))
         {
             throw new InvalidTerraformPackageException($"The signing key must be an ASCII armored OpenPGP public key ({ArmorHeader}).");
@@ -83,7 +83,7 @@ public sealed class TerraformSigningKey
         return new TerraformSigningKey
         {
             KeyId = Convert.ToHexString(fingerprint, fingerprint.Length - 8, 8),
-            AsciiArmor = asciiArmor.Replace("\r\n", "\n", StringComparison.Ordinal).Trim() + "\n",
+            AsciiArmor = armor + "\n",
         };
     }
 
