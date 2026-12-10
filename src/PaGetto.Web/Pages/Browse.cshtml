@@ -83,13 +83,14 @@
 
             <div class="bgt-card bgt-card-clip">
                 <h2 class="bgt-card-head m-0">Checksums</h2>
+                <div class="bgt-tab-body">
                 <div class="bgt-table-wrap">
                     <table class="bgt-table" id="checksums">
                         <tbody>
                             @foreach (var (label, value, extension) in new[] { ("SHA-256", file.Sha256, "sha256"), ("SHA-1", file.Sha1, "sha1"), ("MD5", file.Md5, "md5"), ("SHA-512", file.Sha512, "sha512") })
                             {
                                 <tr>
-                                    <th scope="row" style="width: 7rem"><a href="@($"{fileUrl}.{extension}")">@label</a></th>
+                                    <td style="width: 7rem; font-weight: 500"><a href="@($"{fileUrl}.{extension}")">@label</a></td>
                                     <td class="mono" style="word-break: break-all">@value</td>
                                     <td style="width: 4rem">
                                         <button type="button" class="btn btn-secondary btn-sm" data-copy="@value" aria-label="Copy @label">
@@ -100,6 +101,7 @@
                             }
                         </tbody>
                     </table>
+                </div>
                 </div>
             </div>
         </div>
@@ -148,7 +150,7 @@
 
 <div class="bgt-page-head-title" style="margin-bottom: 20px">
     <h1 class="mono" style="word-break: break-all">@(Model.FilePath.Length == 0 ? "Files" : Model.Breadcrumbs[^1].Name + "/")</h1>
-    <span class="bgt-chip bgt-chip-lg bgt-chip-outline">@Model.Entries.Count(e => e.IsFolder) folders · @Model.Entries.Count(e => !e.IsFolder) files</span>
+    <span class="bgt-chip bgt-chip-lg bgt-chip-outline">@Count(Model.Entries.Count(e => e.IsFolder), "folder") · @Count(Model.Entries.Count(e => !e.IsFolder), "file")</span>
 </div>
 
 @if (Model.CanUpload)
@@ -188,6 +190,7 @@
 else
 {
     <div class="bgt-card bgt-card-clip">
+        <div class="bgt-tab-body">
         <div class="bgt-table-wrap">
             <table class="bgt-table" id="generic-entries">
                 <thead>
@@ -216,6 +219,7 @@ else
                     }
                 </tbody>
             </table>
+        </div>
         </div>
     </div>
 }
@@ -273,6 +277,11 @@ else
 }
 
 @functions {
+    private static string Count(int count, string noun)
+    {
+        return $"{count.ToString(CultureInfo.InvariantCulture)} {noun}{(count == 1 ? string.Empty : "s")}";
+    }
+
     // A path in a URL: each folder and the file name escaped, the slashes kept.
     private static string FileUrlPath(string path)
     {
