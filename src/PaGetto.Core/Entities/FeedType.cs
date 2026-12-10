@@ -114,4 +114,11 @@ public enum FeedType
     /// package named by its path, with one version whose <see cref="ArtifactFile"/> is the file.
     /// </summary>
     Generic = 17,
+
+    /// <summary>
+    /// C and C++ packages of Conan 2 (the REST API v2 of a Conan remote), stored in the
+    /// <see cref="Artifact"/> tables: a recipe version is a package version, and the files of its
+    /// recipe revisions and binaries are its <see cref="ArtifactFile"/> rows.
+    /// </summary>
+    Conan = 18,
 }

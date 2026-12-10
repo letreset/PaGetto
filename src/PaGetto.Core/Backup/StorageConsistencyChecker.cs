@@ -31,6 +31,7 @@ public class StorageConsistencyChecker
         FeedType.RubyGems,
         FeedType.VsCode,
         FeedType.Generic,
+        FeedType.Conan,
     ];
 
     private readonly IContext _context;

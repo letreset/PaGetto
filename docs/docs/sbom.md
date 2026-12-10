@@ -20,7 +20,7 @@ The request needs the same read access as a download: the pull permission on the
 |---|---|
 | `metadata.component` | The version: its name as published, version, description, [package URL](https://github.com/package-url/purl-spec) and license. A Maven or Ivy group, an npm scope and a PHP vendor are its `group`. |
 | `metadata.component.hashes` | The SHA-256 of the version's archive. NuGet packages have none. |
-| `metadata.component.components` | For a version made of several files (Maven, Ivy, Python, Ruby, VS Code), each file with its MD5, SHA-1, SHA-256 and SHA-512. |
+| `metadata.component.components` | For a version made of several files (Maven, Ivy, Python, Ruby, VS Code, Conan), each file with its MD5, SHA-1, SHA-256 and SHA-512. |
 | `components` | Each package the manifest declares as a dependency, with its package URL and the requirement it is declared with in the property `pagetto:requirement` (e.g. `^1.3.0`, or `[13.0.1, ) (net8.0)` for a NuGet dependency of one target framework). A package declared more than once has one component with a property per declaration. |
 | `dependencies` | The version depends on each of those components. |
 | `vulnerabilities` | The known vulnerabilities of the version from the [vulnerability scan](vulnerabilities.md): the advisory id and its aliases linked to osv.dev, the severity and CVSS v3 score, the summary, and the version that fixes it as the recommendation. |
@@ -51,7 +51,8 @@ What each ecosystem declares:
 | VSIX | The extension's dependencies |
 | VS Code | `extensionDependencies` and the extensions of an extension pack |
 | Swift | None: PaGetto doesn't read `Package.swift` |
+| Conan | None: a recipe's requirements are in Python code, and each binary may have others |
 
 ### Package URLs
 
-Each component has the package URL of its ecosystem: `nuget`, `npm`, `maven` (Maven and Ivy), `pypi`, `cargo`, `golang`, `gem`, `hex`, `composer`, `pub`, `cocoapods`, `cran` and `swift`. A Swift package's namespace is its registry scope (`pkg:swift/mona/LinkedList@1.1.1`). The package URL specification has no type for Visual Studio and VS Code extensions, so their components have none and are referred to by name.
+Each component has the package URL of its ecosystem: `nuget`, `npm`, `maven` (Maven and Ivy), `pypi`, `cargo`, `golang`, `gem`, `hex`, `composer`, `pub`, `cocoapods`, `cran`, `swift` and `conan` (without the user and channel). A Swift package's namespace is its registry scope (`pkg:swift/mona/LinkedList@1.1.1`). The package URL specification has no type for Visual Studio and VS Code extensions, so their components have none and are referred to by name.

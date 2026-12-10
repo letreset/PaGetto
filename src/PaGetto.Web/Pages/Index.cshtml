@@ -1,6 +1,7 @@
 @page
 @using System.Globalization
 @using PaGetto.Core.Authentication
+@using PaGetto.Core.Conan
 @using PaGetto.Core.Configuration
 @using PaGetto.Core.Entities
 @using PaGetto.Core.Feeds
@@ -479,6 +480,7 @@ else
             // An editor pointed at the gallery (see Connect) installs by identifier.
             FeedType.VsCode => $"code --install-extension {artifact.Id}",
             FeedType.Oci => $"docker pull {FeedTypeNames.GetOciRegistry(feedUrl)}/{artifact.Name}@{artifact.Version}",
+            FeedType.Conan => $"conan install --requires=\"{ConanReference.FormatStored(artifact.Name, artifact.Version)}\" -r {feedSlug}",
             _ => artifact.Name,
         };
     }

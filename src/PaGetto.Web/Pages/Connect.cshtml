@@ -125,6 +125,12 @@
     return;
 }
 
+@if (FeedContext.CurrentFeed.Type == FeedType.Conan)
+{
+    <partial name="_ConnectConan" />
+    return;
+}
+
 @if (FeedContext.CurrentFeed.Type == FeedType.Generic)
 {
     <partial name="_ConnectGeneric" />

@@ -57,6 +57,7 @@ const sidebars: SidebarsConfig = {
         'vscode',
         'oci',
         'generic',
+        'conan',
       ],
     },
     {

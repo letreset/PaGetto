@@ -24,6 +24,7 @@ public class PackageUrlTests
         [InlineData(FeedType.Swift, "mona.LinkedList", "1.1.1", "pkg:swift/mona/LinkedList@1.1.1")]
         [InlineData(FeedType.Cran, "Hello", "1.0", "pkg:cran/Hello@1.0")]
         [InlineData(FeedType.Generic, "Tools/1.0/App.zip", "latest", "pkg:generic/Tools/1.0/App.zip@latest")]
+        [InlineData(FeedType.Conan, "zlib", "1.3.1", "pkg:conan/zlib@1.3.1")]
         public void FollowsThePurlTypeOfTheEcosystem(FeedType feedType, string name, string version, string expected)
         {
             Assert.Equal(expected, PackageUrl.Create(feedType, name, version));

@@ -307,6 +307,35 @@ public class ArtifactDatabase : IArtifactDatabase
         return true;
     }
 
+    public async Task<int> RemoveFilesAsync(Guid feedId, string name, string version, IReadOnlyCollection<string> fileNames, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(fileNames);
+
+        feedId = await GetTargetAsync(feedId, name, version, cancellationToken);
+
+        var target = await Versions(feedId, name, version)
+            .Include(v => v.Files)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        var removed = target?.Files
+            .Where(f => fileNames.Contains(f.FileName, StringComparer.OrdinalIgnoreCase))
+            .ToList() ?? [];
+
+        if (removed.Count == 0)
+        {
+            return 0;
+        }
+
+        _context.ArtifactFiles.RemoveRange(removed);
+        await _context.SaveChangesAsync(cancellationToken);
+
+        await Versions(feedId, name, version)
+            .ExecuteUpdateAsync(s => s.SetProperty(v => v.Size, v => v.Files.Sum(f => f.Size)), cancellationToken);
+        await RaiseRevisionAsync(feedId);
+
+        return removed.Count;
+    }
+
     public async Task<bool> HardDeleteVersionAsync(Guid feedId, string name, string version, CancellationToken cancellationToken)
     {
         feedId = await GetTargetAsync(feedId, name, version, cancellationToken);

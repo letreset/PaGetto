@@ -33,6 +33,7 @@ public static class PackageUrl
             FeedType.Cran => "cran",
             FeedType.Oci => "oci",
             FeedType.Generic => "generic",
+            FeedType.Conan => "conan",
             _ => null,
         };
     }

@@ -15,6 +15,7 @@ using PaGetto.Core.Authentication.Ldap;
 using PaGetto.Core.Cargo;
 using PaGetto.Core.CocoaPods;
 using PaGetto.Core.Composer;
+using PaGetto.Core.Conan;
 using PaGetto.Core.Cran;
 using PaGetto.Core.Configuration;
 using PaGetto.Core.Content;
@@ -211,6 +212,8 @@ public static partial class DependencyInjectionExtensions
         services.TryAddTransient<IIvyRepositoryService, IvyRepositoryService>();
         services.TryAddTransient<IvyUpstreamClient>();
         services.TryAddTransient<IGenericRepositoryService, GenericRepositoryService>();
+        services.TryAddTransient<IConanRepositoryService, ConanRepositoryService>();
+        services.TryAddTransient<ConanUpstreamClient>();
         services.TryAddTransient<IPyPIPackageService, PyPIPackageService>();
         services.TryAddTransient<PyPIUpstreamClient>();
         services.TryAddTransient<ICargoPackageService, CargoPackageService>();

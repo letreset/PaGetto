@@ -1,0 +1,145 @@
+@* The Connect page of a Conan feed: how to use it as a Conan 2 remote. *@
+@using Microsoft.Extensions.Options
+@using PaGetto.Core.Configuration
+@using PaGetto.Core.Feeds
+@inject IOptionsSnapshot<NugetAuthenticationOptions> AuthOptions
+@inject IFeedContext FeedContext
+
+@{
+    var remoteUrl = Url.PageLink("/Index").TrimEnd('/') + "/conan";
+
+    // The feed's slug is a valid remote name, and Conan reads the credentials of a remote from
+    // environment variables named after it.
+    var remote = FeedContext.CurrentFeed.Slug;
+    var variableSuffix = remote.ToUpperInvariant().Replace('-', '_');
+
+    var authMode = AuthOptions.Value.Mode;
+    var hasMirrors = FeedContext.CurrentFeed.Mirrors?.Any(m => m.Enabled) == true;
+    var username = authMode == AuthenticationMode.Legacy ? "user" : User.Identity?.Name ?? "YOUR_USERNAME";
+    var token = authMode == AuthenticationMode.Legacy ? "API_KEY" : "YOUR_TOKEN";
+
+    var remoteCommands = new List<string>
+    {
+        $"conan remote add {remote} {remoteUrl}",
+        $"conan remote login {remote} {username} -p {token}",
+    };
+
+    if (hasMirrors)
+    {
+        remoteCommands.Add("");
+        remoteCommands.Add("# Optional: get the recipes of the mirror through this feed only");
+        remoteCommands.Add("conan remote disable conancenter");
+    }
+
+    remoteCommands.Add("");
+    remoteCommands.Add("# Or, in CI, the credentials from the environment (conan signs in when it needs to)");
+    remoteCommands.Add($"CONAN_LOGIN_USERNAME_{variableSuffix}={username}");
+    remoteCommands.Add($"CONAN_PASSWORD_{variableSuffix}={token}");
+
+    var tabs = new[]
+    {
+        new
+        {
+            name = "Remote",
+            content = remoteCommands.ToArray(),
+            documentation = "https://docs.conan.io/2/reference/commands/remote.html",
+        },
+        new
+        {
+            name = "Install",
+            content = new[]
+            {
+                "# conanfile.txt",
+                "[requires]",
+                "zlib/1.3.1",
+                "",
+                "[generators]",
+                "CMakeDeps",
+                "CMakeToolchain",
+                "",
+                $"conan install . -r {remote} --build=missing",
+            },
+            documentation = "https://docs.conan.io/2/reference/commands/install.html",
+        },
+        new
+        {
+            name = "Upload",
+            content = new[]
+            {
+                "conan create .",
+                $"conan upload \"mylib/1.0\" -r {remote}",
+                "",
+                "# Search and remove",
+                $"conan search \"mylib/*\" -r {remote}",
+                $"conan list \"mylib/1.0:*\" -r {remote}",
+                $"conan remove \"mylib/1.0\" -r {remote}",
+            },
+            documentation = "https://docs.conan.io/2/reference/commands/upload.html",
+        },
+    };
+}
+
+<div class="bgt-narrow bgt-stack">
+    <div>
+        <h1>Connect</h1>
+        <p class="bgt-lead">Use this feed as a Conan 2 remote for C and C++ packages.</p>
+    </div>
+
+    <div class="bgt-card bgt-card-body" style="padding: 16px">
+        <div class="form-label" style="margin-bottom: 8px">Remote URL · @FeedContext.CurrentFeed.Name</div>
+        <div class="bgt-cmd bgt-cmd-value">
+            <code id="feed-remote-url">@remoteUrl</code>
+            <button type="button" class="bgt-cmd-btn" title="Copy remote URL" data-copy-target="#feed-remote-url">
+                <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+            </button>
+        </div>
+    </div>
+
+    @if (authMode != AuthenticationMode.Legacy)
+    {
+        <div class="bgt-callout">
+            <icon name="lock" size="18" />
+            <div>
+                <div class="bgt-callout-title">Authentication required</div>
+                <div class="bgt-callout-body">
+                    <p>Conan signs in with your username and a personal access token (PAT) as the password, and keeps the token for this remote. Use your token in place of YOUR_TOKEN below. Accounts without web sign-in get their token from an administrator.</p>
+                </div>
+                <a asp-page="/Account/Tokens" class="d-inline-block mt-2 fw-medium">Create a personal access token &rarr;</a>
+            </div>
+        </div>
+    }
+
+    @if (!hasMirrors)
+    {
+        <div class="bgt-callout">
+            <icon name="info" size="18" />
+            <div>
+                <div class="bgt-callout-title">This feed has no mirror</div>
+                <div class="bgt-callout-body"><p>It only serves recipes and binaries uploaded to it. Dependencies from ConanCenter still come from the conancenter remote; an administrator can add https://center2.conan.io as a mirror to get them through this feed.</p></div>
+            </div>
+        </div>
+    }
+
+    <div class="bgt-card bgt-card-clip bgt-cmd-card" x-data="{ tabs: tabs, active: tabs[0] }">
+        <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="Client">
+            <template x-for="tab in tabs" :key="tab.name">
+                <button type="button" class="bgt-tab" role="tab" x-bind:class="{ active: active.name === tab.name }"
+                        x-bind:aria-selected="active.name === tab.name" x-text="tab.name" @@click="active = tab"></button>
+            </template>
+        </div>
+        <div class="bgt-cmd">
+            <code x-text="active.content.join('\n')"></code>
+            <button type="button" class="bgt-cmd-btn" @@click="window.pagetto.copy(active.content.join('\n'), $el)">
+                <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+            </button>
+        </div>
+        <div class="bgt-card-foot">
+            For more information, see the
+            <a target="_blank" rel="noopener noreferrer" x-bind:href="active.documentation">documentation &#x2197;</a>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    let tabs = @Json.Serialize(tabs);
+</script>
