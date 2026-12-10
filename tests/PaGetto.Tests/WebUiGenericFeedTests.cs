@@ -87,7 +87,8 @@ public class WebUiGenericFeedTests : IDisposable
 
         // The navigation and the breadcrumb lead to the root, not to the folder shown.
         Assert.Contains($"href=\"/feeds/{Feed}/browse\" class=\"active\">Files</a>", folder);
-        Assert.Contains($"<a href=\"/feeds/{Feed}/browse/Tools\">Tools</a>", folder);
+        // Routing lowercases links, and paths are matched regardless of case; the name keeps its case.
+        Assert.Contains($"<a href=\"/feeds/{Feed}/browse/tools\">Tools</a>", folder);
 
         var file = await reader.GetStringAsync($"/feeds/{Feed}/browse/tools/1.0/TOOL.zip");
         Assert.Contains(MavenTestClient.Checksums([1, 2, 3])["sha256"], file);
