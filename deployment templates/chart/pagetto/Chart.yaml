@@ -21,4 +21,4 @@ sources:
 dependencies:
   - name: common
     repository: https://bjw-s-labs.github.io/helm-charts
-    version: 3.0.3
+    version: 3.7.3
