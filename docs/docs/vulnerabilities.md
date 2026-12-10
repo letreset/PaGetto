@@ -20,6 +20,7 @@ Every stored version of a feed whose ecosystem OSV knows:
 | PHP | `Packagist` | `vendor/package` |
 | Dart | `Pub` | The package name |
 | R | `CRAN` | The package name as published |
+| Conan | `ConanCenter` | The recipe name; recipes with a user and channel are not scanned |
 
 CocoaPods, Swift, VSIX and VS Code feeds are not scanned: OSV has no advisories for CocoaPods pods or Visual Studio and VS Code extensions, and it knows Swift packages by their repository URL, not by their registry identifier.
 

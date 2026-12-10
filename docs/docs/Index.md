@@ -32,6 +32,7 @@ Each feed has a type, chosen when the feed is created. A feed of a type speaks t
 | [VS Code](vscode.md) | VSCodium, code-server, Code - OSS (extension gallery API) | Open VSX |
 | [OCI](oci.md) | Docker, Podman, Helm, ORAS | Docker Hub, ghcr.io and other registries |
 | [Generic](generic.md) | curl, wget, any HTTP client | other HTTP locations |
+| [Conan](conan.md) | Conan 2 (C and C++) | ConanCenter and other Conan remotes |
 
 ## Features
 

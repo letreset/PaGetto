@@ -4,6 +4,7 @@ using System.Linq;
 using PaGetto.Core.Cargo;
 using PaGetto.Core.CocoaPods;
 using PaGetto.Core.Composer;
+using PaGetto.Core.Conan;
 using PaGetto.Core.Cran;
 using PaGetto.Core.Entities;
 using PaGetto.Core.Go;
@@ -49,6 +50,7 @@ public static class ArtifactVersionOrder
             FeedType.Swift => SwiftVersion.StringComparer,
             FeedType.Cran => CranVersion.StringComparer,
             FeedType.Vsix => VsixVersion.StringComparer,
+            FeedType.Conan => ConanVersion.StringComparer,
 
             // A manifest is named by its digest, which has no order (see SortDescending).
             FeedType.Oci => StringComparer.Ordinal,

@@ -89,6 +89,8 @@ public static class SbomSamples
             "team/app", "Apache-2.0"),
         Artifact(FeedType.Generic, "tools/app.zip", "latest", """{"path": "Tools/App.zip"}""", "Tools/App.zip", null)
             .WithFiles(File("App.zip")),
+        Artifact(FeedType.Conan, "zlib", "1.3.1", """{"name": "zlib", "version": "1.3.1", "user": null, "channel": null, "license": "Zlib"}""", "zlib", "Zlib")
+            .WithFiles(File("0123abcd/export/conanfile.py"), File("0123abcd/export/conanmanifest.txt")),
         Artifact(FeedType.VsCode, "acme.hello", "1.0.0",
             """
             {"files": [{"publisher": "acme", "name": "hello", "version": "1.0.0", "targetPlatform": "universal",

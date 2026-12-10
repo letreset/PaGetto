@@ -30,6 +30,7 @@ Each feed hosts one package format and speaks its protocol, so the standard clie
 | VS Code extensions | [VS Code][Docs VS Code] (extension gallery API) | VSCodium, code-server, Code - OSS | Open VSX |
 | Container images, Helm charts | [OCI][Docs OCI] (distribution API) | Docker, Podman, Helm, ORAS | Docker Hub, ghcr.io, any registry |
 | Any files | [Generic][Docs Generic] (files at a path) | curl, wget | other HTTP locations |
+| C, C++ | [Conan][Docs Conan] (Conan 2 remote) | Conan | ConanCenter, any Conan remote |
 
 ## 📦 Features
 
@@ -106,6 +107,7 @@ Releases are cut by pushing a `vX.Y.Z` tag on `main`. Each release publishes the
 [Docs VS Code]: https://letreset.github.io/PaGetto/docs/vscode
 [Docs OCI]: https://letreset.github.io/PaGetto/docs/oci
 [Docs Generic]: https://letreset.github.io/PaGetto/docs/generic
+[Docs Conan]: https://letreset.github.io/PaGetto/docs/conan
 
 [CI badge]: https://img.shields.io/github/actions/workflow/status/letreset/PaGetto/ci.yml?branch=main&logo=github&label=CI
 [CI link]: https://github.com/letreset/PaGetto/actions/workflows/ci.yml

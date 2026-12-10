@@ -16,6 +16,7 @@ using PaGetto.Core.Authentication;
 using PaGetto.Core.Cargo;
 using PaGetto.Core.CocoaPods;
 using PaGetto.Core.Composer;
+using PaGetto.Core.Conan;
 using PaGetto.Core.Cran;
 using PaGetto.Core.Configuration;
 using PaGetto.Core.Entities;
@@ -204,6 +205,17 @@ public class ArtifactModel : PageModel
     public OciManifest OciManifest { get; private set; }
 
     /// <summary>
+    /// The manifest of a Conan recipe version. Null on feeds of other types.
+    /// </summary>
+    public ConanManifest ConanManifest { get; private set; }
+
+    /// <summary>
+    /// The recipe revisions of a Conan recipe version with their binaries, newest first; the binaries
+    /// of the latest revision with what their <c>conaninfo.txt</c> says. Empty on feeds of other types.
+    /// </summary>
+    public IReadOnlyList<ConanRevisionSummary> ConanRevisions { get; private set; } = [];
+
+    /// <summary>
     /// The tags of an OCI repository, which point at its manifests. Empty on feeds of other types.
     /// </summary>
     public IReadOnlyList<ArtifactTag> Tags { get; private set; } = [];
@@ -369,6 +381,17 @@ public class ArtifactModel : PageModel
             OciManifest = OciManifest.FromMetadataJson(Version.MetadataJson);
             Tags = tags.OrderBy(t => t.Name, StringComparer.Ordinal).ToList();
         }
+        else if (feed.Type == FeedType.Conan)
+        {
+            ConanManifest = ConanManifest.Parse(Version.MetadataJson);
+            ConanRevisions = ConanRevisionSummary.FromFiles(await _artifacts.FindFilesAsync(feed.Id, storedName, Version.Version, cancellationToken));
+            await ReadConanPackageInfoAsync(feed, storedName, cancellationToken);
+
+            // The reference as Conan shows it; the stored name is lowercased.
+            Name = ConanManifest.Name is { } conanName
+                ? ConanManifest.User == null ? conanName : $"{conanName}@{ConanManifest.User}/{ConanManifest.Channel}"
+                : Name;
+        }
         else if (feed.Type == FeedType.VsCode)
         {
             VsCodeManifest = VsCodeVersionManifest.Parse(Version.MetadataJson);
@@ -386,6 +409,29 @@ public class ArtifactModel : PageModel
         }
 
         return Page();
+    }
+
+    /// <summary>
+    /// Reads the settings and options of the binaries of the latest recipe revision.
+    /// </summary>
+    private async Task ReadConanPackageInfoAsync(Feed feed, string storedName, CancellationToken cancellationToken)
+    {
+        // conaninfo.txt is a few hundred bytes; a larger one is not read.
+        const int maxInfoBytes = 64 * 1024;
+
+        foreach (var binary in ConanRevisions.FirstOrDefault()?.Binaries ?? [])
+        {
+            await using var stream = await _storage.GetFileStreamAsync(feed.Slug, storedName, Version.Version, binary.InfoFileName, cancellationToken);
+            if (stream == null)
+            {
+                continue;
+            }
+
+            var buffer = new char[maxInfoBytes];
+            using var reader = new StreamReader(stream);
+            var read = await reader.ReadBlockAsync(buffer, cancellationToken);
+            binary.Info = ConanPackageInfo.Parse(new string(buffer, 0, read));
+        }
     }
 
     public async Task<IActionResult> OnPostUnlistAsync(string id, string version, CancellationToken cancellationToken)

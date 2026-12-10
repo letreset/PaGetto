@@ -37,6 +37,7 @@ public class PaGettoEndpointBuilder
         MapVsCodeRoutes(endpoints);
         MapOciRoutes(endpoints);
         MapGenericRoutes(endpoints);
+        MapConanRoutes(endpoints);
         MapPromotionRoutes(endpoints);
         MapSbomRoutes(endpoints);
     }
@@ -827,6 +828,59 @@ public class PaGettoEndpointBuilder
             pattern: "files/{**path}",
             defaults: new { controller = "GenericRepository", action = "Delete" },
             constraints: new { httpMethod = new HttpMethodRouteConstraint("DELETE") });
+    }
+
+    /// <summary>
+    /// The Conan 2 remote of Conan feeds, at <c>conan/</c> under the feed: the ping and sign-in of
+    /// the REST API v1 that Conan 2 still uses, and the REST API v2 of recipes and binaries.
+    /// See: https://github.com/conan-io/conan/blob/develop2/conans/client/rest/rest_client_v2.py
+    /// </summary>
+    public void MapConanRoutes(IEndpointRouteBuilder endpoints)
+    {
+        const string controller = "Conan";
+        const string recipe = "conan/v2/conans/{name}/{version}/{user}/{channel}";
+        const string recipeRevision = recipe + "/revisions/{recipeRevision}";
+        const string package = recipeRevision + "/packages/{packageId}";
+        const string packageRevision = package + "/revisions/{packageRevision}";
+
+        var get = new { httpMethod = new HttpMethodRouteConstraint("GET") };
+        var download = new { httpMethod = new HttpMethodRouteConstraint("GET", "HEAD") };
+        var put = new { httpMethod = new HttpMethodRouteConstraint("PUT") };
+        var delete = new { httpMethod = new HttpMethodRouteConstraint("DELETE") };
+
+        void Map(string pattern, string action, object constraints, object defaults = null)
+        {
+            endpoints.MapControllerRoute(
+                name: null,
+                pattern: pattern,
+                defaults: defaults ?? new { controller, action },
+                constraints: constraints);
+        }
+
+        Map("conan/v1/ping", "Ping", get);
+        Map("conan/{apiVersion:regex(^v[12]$)}/users/authenticate", "Authenticate", get);
+        Map("conan/{apiVersion:regex(^v[12]$)}/users/check_credentials", "CheckCredentials", get);
+        Map("conan/v2/conans/search", "Search", get);
+
+        Map(recipe + "/latest", "RecipeLatest", get);
+        Map(recipe + "/revisions", "RecipeRevisions", get);
+        Map(recipe + "/search", "SearchPackages", get);
+        Map(recipeRevision + "/search", "SearchPackages", get);
+        Map(recipeRevision + "/files", "Files", get);
+        Map(recipeRevision + "/files/{**path}", "Download", download);
+        Map(recipeRevision + "/files/{**path}", "Upload", put);
+
+        Map(package + "/latest", "PackageLatest", get);
+        Map(package + "/revisions", "PackageRevisions", get);
+        Map(packageRevision + "/files", "Files", get);
+        Map(packageRevision + "/files/{**path}", "Download", download);
+        Map(packageRevision + "/files/{**path}", "Upload", put);
+
+        Map(recipe, "Delete", delete);
+        Map(recipeRevision, "Delete", delete);
+        Map(recipeRevision + "/packages", "Delete", delete, new { controller, action = "Delete", packages = true });
+        Map(package, "Delete", delete);
+        Map(packageRevision, "Delete", delete);
     }
 
     /// <summary>

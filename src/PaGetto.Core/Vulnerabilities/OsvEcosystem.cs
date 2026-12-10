@@ -30,6 +30,7 @@ public static class OsvEcosystem
         FeedType.Composer,
         FeedType.Cran,
         FeedType.Ivy,
+        FeedType.Conan,
     ];
 
     /// <summary>
@@ -50,6 +51,7 @@ public static class OsvEcosystem
             FeedType.Hex => "Hex",
             FeedType.Composer => "Packagist",
             FeedType.Cran => "CRAN",
+            FeedType.Conan => "ConanCenter",
             _ => null,
         };
     }
@@ -78,6 +80,10 @@ public static class OsvEcosystem
                 // Stored lowercased; CRAN names are case-sensitive and OSV has the published case.
                 var published = CranManifest.GetName(manifestJson);
                 return string.IsNullOrEmpty(published) ? storedName : published;
+
+            case FeedType.Conan:
+                // ConanCenter has recipes without a user and channel, which are stored as name@user:channel.
+                return storedName.Contains('@', StringComparison.Ordinal) ? null : storedName;
 
             default:
                 return storedName;

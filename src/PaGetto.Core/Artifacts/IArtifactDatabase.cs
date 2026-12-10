@@ -76,6 +76,14 @@ public interface IArtifactDatabase
     Task<bool> AddOrReplaceFileAsync(Guid feedId, string name, string version, ArtifactFile file, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Removes files of a version (see <see cref="ArtifactFile"/>), compared regardless of case, and
+    /// updates the version's size to the total of the files left, e.g. for one revision of a Conan
+    /// recipe. The version stays, even without files. The caller removes their content.
+    /// </summary>
+    /// <returns>The number of files removed.</returns>
+    Task<int> RemoveFilesAsync(Guid feedId, string name, string version, IReadOnlyCollection<string> fileNames, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Removes a version and the tags that point at it, and the package itself once it has no
     /// versions left.
     /// </summary>

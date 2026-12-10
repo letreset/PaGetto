@@ -59,7 +59,7 @@ dotnet PaGetto.dll check
 
 The command compares the package versions in the database with the content below `packages/` in the storage, and lists:
 
-- **Missing content**: the path of each missing file, with the feed, package and version. For a NuGet package that is the `.nupkg` or `.nuspec`, for most other ecosystems the version's archive, and for Maven, Ivy, PyPI, RubyGems and VS Code each file the database lists.
+- **Missing content**: the path of each missing file, with the feed, package and version. For a NuGet package that is the `.nupkg` or `.nuspec`, for most other ecosystems the version's archive, and for Maven, Ivy, PyPI, RubyGems, VS Code and Conan each file the database lists.
 - **Orphaned content**: files of no package version, for example files added after the database backup was taken.
 
 Quarantined versions and versions in the recycle bin count as package versions, since they keep their content. Symbols (`symbols/`) and the other files of the storage are not checked. The check only reads, so it can run while the server runs; versions pushed during the check may show up as orphaned.

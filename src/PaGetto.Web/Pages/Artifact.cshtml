@@ -3,6 +3,7 @@
 @using Humanizer
 @using Microsoft.Extensions.Options
 @using PaGetto.Core.CocoaPods
+@using PaGetto.Core.Conan
 @using PaGetto.Core.Configuration
 @using PaGetto.Core.Cran
 @using PaGetto.Core.Entities
@@ -88,6 +89,7 @@
     var isVsix = feed.Type == FeedType.Vsix;
     var isVsCode = feed.Type == FeedType.VsCode;
     var isOci = feed.Type == FeedType.Oci;
+    var isConan = feed.Type == FeedType.Conan;
     var isYanked = isPyPI || isCargo || isRubyGems;
 
     // A Maven package is named groupId:artifactId.
@@ -115,6 +117,10 @@
     var versionsLabel = isOci ? "Manifests" : "Versions";
     var ociImage = isOci ? $"{FeedTypeNames.GetOciRegistry(feedUrl)}/{name}" : null;
     var currentTags = Model.Tags.Where(t => string.Equals(t.Version, version, StringComparison.OrdinalIgnoreCase)).Select(t => t.Name).ToList();
+
+    // A Conan recipe version is installed by its reference, name/version[@user/channel].
+    var conanReference = isConan ? Model.ConanManifest.Reference?.ToString() ?? ConanReference.FormatStored(Model.Id, version) : null;
+    var conanBinaries = Model.ConanRevisions.FirstOrDefault()?.Binaries ?? [];
 
     // A Swift package identifier is scope.name.
     var swiftScope = isSwift ? name[..name.IndexOf('.')] : null;
@@ -145,7 +151,7 @@
     var links = Model.Pubspec?.Links ?? Model.NpmManifest?.Links ?? Model.MavenPom?.Links ?? Model.PyPIManifest?.Links ?? Model.CargoManifest?.Links
         ?? Model.RubyGemsManifest?.Links ?? Model.HexManifest?.Links ?? Model.ComposerManifest?.Links
         ?? Model.CocoaPodsManifest?.Links ?? Model.SwiftManifest?.Links ?? Model.CranManifest?.Links
-        ?? Model.IvyManifest?.Links ?? VsixLinks(Model.VsixManifest) ?? VsCodeLinks(vsCode) ?? OciLinks(oci);
+        ?? Model.IvyManifest?.Links ?? VsixLinks(Model.VsixManifest) ?? VsCodeLinks(vsCode) ?? OciLinks(oci) ?? ConanLinks(Model.ConanManifest);
     var license = Model.NpmManifest?.License ?? Model.MavenPom?.License ?? Model.PyPIManifest?.License ?? Model.CargoManifest?.License
         ?? Model.RubyGemsManifest?.License
         ?? (Model.HexManifest?.Licenses.Count > 0 ? string.Join(", ", Model.HexManifest.Licenses) : null)
@@ -153,10 +159,12 @@
         ?? Model.CocoaPodsManifest?.License
         ?? Model.CranManifest?.License
         ?? Model.IvyManifest?.License
+        ?? Model.ConanManifest?.License
         ?? oci?.Annotations.GetValueOrDefault(OciAnnotations.Licenses);
     var topics = Model.Pubspec?.Topics ?? Model.NpmManifest?.Keywords ?? Model.PyPIManifest?.Keywords ?? Model.CargoManifest?.Keywords
         ?? Model.ComposerManifest?.Keywords ?? Model.VsixManifest?.Tags
-        ?? vsCode?.Tags.Where(t => !t.StartsWith("__", StringComparison.Ordinal)).ToList();
+        ?? vsCode?.Tags.Where(t => !t.StartsWith("__", StringComparison.Ordinal)).ToList()
+        ?? Model.ConanManifest?.Topics;
 
     string DownloadUrl(string rowVersion) => isPub
         ? Url.RouteUrl(Routes.PubArchiveRouteName, new { name, version = rowVersion })
@@ -297,6 +305,13 @@
         installTabs.Add(new InstallTab { Name = "ORAS", Content = [$"oras pull {reference}"] });
         installTabs.Add(new InstallTab { Name = "Digest", Content = [$"{ociImage}@{version}"] });
     }
+    else if (isConan)
+    {
+        // The feed's slug is the remote name its Connect page adds.
+        installTabs.Add(new InstallTab { Name = "conanfile.txt", Content = ["[requires]", conanReference] });
+        installTabs.Add(new InstallTab { Name = "conanfile.py", Content = ["def requirements(self):", $"    self.requires(\"{conanReference}\")"] });
+        installTabs.Add(new InstallTab { Name = "conan install", Content = [$"conan install --requires=\"{conanReference}\" -r {feed.Slug}"] });
+    }
     else if (isVsCode)
     {
         // An editor pointed at the gallery (see Connect) installs by identifier; a downloaded file installs anywhere.
@@ -402,6 +417,11 @@
                 {
                     await TabButton("files", "Files", Model.Files.Count);
                 }
+                @if (isConan)
+                {
+                    await TabButton("revisions", "Revisions", Model.ConanRevisions.Count);
+                    await TabButton("binaries", "Binaries", conanBinaries.Count);
+                }
                 @if (oci != null)
                 {
                     await TabButton("manifest", oci.IsIndex ? "Platforms" : "Layers", oci.IsIndex ? oci.Manifests.Count : oci.Layers.Count);
@@ -473,6 +493,76 @@
                             </tbody>
                         </table>
                     </div>
+                </div>
+            }
+
+            @if (isConan)
+            {
+                <div class="bgt-tab-body" x-show="tab === 'revisions'" x-cloak role="tabpanel">
+                    @if (Model.ConanRevisions.Count == 0)
+                    {
+                        <p class="text-muted mb-0">This version has no complete recipe revision.</p>
+                    }
+                    else
+                    {
+                        <div class="bgt-table-wrap">
+                            <table class="bgt-table">
+                                <thead>
+                                    <tr>
+                                        <th>Recipe revision</th>
+                                        <th>Binaries</th>
+                                        <th>Created</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var revision in Model.ConanRevisions)
+                                    {
+                                        <tr>
+                                            <td class="mono" title="@revision.Revision">@revision.Revision@(revision == Model.ConanRevisions[0] ? " (latest)" : null)</td>
+                                            <td>@revision.Binaries.Count</td>
+                                            <td class="bgt-date">@Html.DisplayDate(revision.TimeUtc)</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+
+                <div class="bgt-tab-body" x-show="tab === 'binaries'" x-cloak role="tabpanel">
+                    @if (conanBinaries.Count == 0)
+                    {
+                        <p class="text-muted mb-0">The latest recipe revision has no binaries in this feed. Binaries a mirror has appear once they were downloaded.</p>
+                    }
+                    else
+                    {
+                        <p class="text-muted" style="font-size: 13px">The binaries of the latest recipe revision, each with its latest package revision.</p>
+                        <div class="bgt-table-wrap">
+                            <table class="bgt-table">
+                                <thead>
+                                    <tr>
+                                        <th>Package ID</th>
+                                        <th>Settings</th>
+                                        <th>Options</th>
+                                        <th>Size</th>
+                                        <th>Created</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var binary in conanBinaries)
+                                    {
+                                        <tr>
+                                            <td class="mono" title="@binary.PackageId#@binary.PackageRevision">@binary.PackageId[..Math.Min(12, binary.PackageId.Length)]&hellip;</td>
+                                            <td>@string.Join(", ", (binary.Info?.Settings ?? []).Select(s => s.Value))</td>
+                                            <td class="mono" style="font-size: 12px">@string.Join(" ", (binary.Info?.Options ?? []).Select(o => $"{o.Key}={o.Value}"))</td>
+                                            <td>@binary.Size.ToFileSize()</td>
+                                            <td class="bgt-date">@Html.DisplayDate(binary.TimeUtc)</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
                 </div>
             }
 
@@ -906,6 +996,28 @@
         return VsixManifest.GetLink(manifest?.Annotations.GetValueOrDefault(OciAnnotations.Source)) is { } link
             ? new Dictionary<string, string> { ["repository"] = link }
             : null;
+    }
+
+    // The homepage of a Conan recipe, and its url, which is where the recipe is maintained.
+    private static IReadOnlyDictionary<string, string> ConanLinks(ConanManifest manifest)
+    {
+        if (manifest == null)
+        {
+            return null;
+        }
+
+        var links = new Dictionary<string, string>();
+        if (VsixManifest.GetLink(manifest.Homepage) is { } homepage)
+        {
+            links["homepage"] = homepage;
+        }
+
+        if (VsixManifest.GetLink(manifest.Url) is { } url)
+        {
+            links["repository"] = url;
+        }
+
+        return links;
     }
 
     // The links of an extension's manifest that are http or https URLs.
