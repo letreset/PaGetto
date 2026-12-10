@@ -88,7 +88,7 @@ public partial class NugetBasicAuthenticationHandler : AuthenticationHandler<Aut
         Response.Headers.WWWAuthenticate = endpointType switch
         {
             FeedType.Pub => PubBearerChallenge($"Authentication is required. Add a personal access token with: dart pub token add {Request.Scheme}://{Request.Host}{Request.PathBase}"),
-            FeedType.Maven or FeedType.Ivy or FeedType.PyPI or FeedType.Go or FeedType.RubyGems or FeedType.Hex or FeedType.Composer or FeedType.CocoaPods or FeedType.Cran or FeedType.Vsix or FeedType.VsCode => $"Basic realm=\"{MavenRealm}\"",
+            FeedType.Maven or FeedType.Ivy or FeedType.PyPI or FeedType.Go or FeedType.RubyGems or FeedType.Hex or FeedType.Composer or FeedType.CocoaPods or FeedType.Cran or FeedType.Vsix or FeedType.VsCode or FeedType.Generic => $"Basic realm=\"{MavenRealm}\"",
             FeedType.Cargo => $"Cargo login_url=\"{Request.Scheme}://{Request.Host}{Request.PathBase}/connect\"",
             _ => "Basic realm=\"NuGet Server\"",
         };
@@ -97,7 +97,7 @@ public partial class NugetBasicAuthenticationHandler : AuthenticationHandler<Aut
     }
 
     /// <summary>
-    /// The realm of the Basic challenge of Maven, Ivy, PyPI, Go, RubyGems, Hex, Composer, CocoaPods, CRAN, VSIX and VS Code feeds, which sbt credentials name.
+    /// The realm of the Basic challenge of Maven, Ivy, PyPI, Go, RubyGems, Hex, Composer, CocoaPods, CRAN, VSIX, VS Code and generic feeds, which sbt credentials name.
     /// </summary>
     public const string MavenRealm = "PaGetto";
 

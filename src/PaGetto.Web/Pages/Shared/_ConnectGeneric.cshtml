@@ -1,0 +1,144 @@
+@* The Connect page of a generic feed: how to upload, download, list and delete files with curl and wget. *@
+@using Microsoft.Extensions.Options
+@using PaGetto.Core.Configuration
+@using PaGetto.Core.Feeds
+@using PaGetto.Web.Helper
+@inject IOptionsSnapshot<NugetAuthenticationOptions> AuthOptions
+@inject IFeedContext FeedContext
+
+@{
+    var filesUrl = FeedTypeNames.GetClientUrl(PaGetto.Core.Entities.FeedType.Generic, Url.PageLink("/Index").TrimEnd('/'));
+
+    var feed = FeedContext.CurrentFeed;
+    var authMode = AuthOptions.Value.Mode;
+    var hasMirrors = feed.Mirrors?.Any(m => m.Enabled) == true;
+    var credentials = authMode == AuthenticationMode.Legacy ? "USERNAME:API_KEY" : "USERNAME:YOUR_TOKEN";
+
+    // Reading needs credentials too, unless the server runs without user accounts.
+    var readAuth = authMode == AuthenticationMode.Legacy ? string.Empty : $" -u {credentials}";
+
+    var tabs = new[]
+    {
+        new
+        {
+            name = "Upload",
+            content = new[]
+            {
+                "# Uploads a file to a path; folders are created as needed",
+                $"curl --fail-with-body -u {credentials} -T my-tool-1.2.0.tar.gz \\",
+                $"  {filesUrl}my-tool/1.2.0/my-tool-1.2.0.tar.gz",
+                "",
+                "# A path that ends with a slash takes the local file's name",
+                $"curl --fail-with-body -u {credentials} -T my-tool-1.2.0.tar.gz {filesUrl}my-tool/1.2.0/",
+            },
+            documentation = "https://curl.se/docs/manpage.html#-T",
+        },
+        new
+        {
+            name = "Download",
+            content = new[]
+            {
+                $"curl -fLO{readAuth} {filesUrl}my-tool/1.2.0/my-tool-1.2.0.tar.gz",
+                "",
+                "# Its SHA-256, also .sha1, .md5 and .sha512",
+                $"curl -fL{readAuth} {filesUrl}my-tool/1.2.0/my-tool-1.2.0.tar.gz.sha256",
+            },
+            documentation = "https://curl.se/docs/manpage.html#-O",
+        },
+        new
+        {
+            name = "List",
+            content = new[]
+            {
+                "# A folder is a directory listing, as HTML or as JSON",
+                $"curl -fL{readAuth} -H \"Accept: application/json\" {filesUrl}my-tool/",
+                "",
+                "# wget can download a whole folder",
+                $"wget -r -np -nH --cut-dirs=3{(authMode == AuthenticationMode.Legacy ? string.Empty : " --user USERNAME --password YOUR_TOKEN")} {filesUrl}my-tool/1.2.0/",
+            },
+            documentation = "https://www.gnu.org/software/wget/manual/wget.html#Recursive-Retrieval-Options",
+        },
+        new
+        {
+            name = "Delete",
+            content = new[]
+            {
+                $"curl --fail-with-body -u {credentials} -X DELETE {filesUrl}my-tool/1.2.0/my-tool-1.2.0.tar.gz",
+            },
+            documentation = "https://curl.se/docs/manpage.html#-X",
+        },
+    };
+}
+
+<div class="bgt-narrow bgt-stack">
+    <div>
+        <h1>Connect</h1>
+        <p class="bgt-lead">Store files of any kind at a path, and download them with any HTTP client.</p>
+    </div>
+
+    <div class="bgt-card bgt-card-body" style="padding: 16px">
+        <div class="form-label" style="margin-bottom: 8px">Files URL · @feed.Name</div>
+        <div class="bgt-cmd bgt-cmd-value">
+            <code id="feed-files-url">@filesUrl</code>
+            <button type="button" class="bgt-cmd-btn" title="Copy feed URL" data-copy-target="#feed-files-url">
+                <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+            </button>
+        </div>
+    </div>
+
+    @if (authMode != AuthenticationMode.Legacy)
+    {
+        <div class="bgt-callout">
+            <icon name="lock" size="18" />
+            <div>
+                <div class="bgt-callout-title">Authentication required</div>
+                <div class="bgt-callout-body">
+                    <p>Send your username and a personal access token (PAT) as the password with Basic authentication, e.g. curl -u. Uploading needs the push permission, deleting the delete permission. Accounts without web sign-in get their token from an administrator.</p>
+                </div>
+                <a asp-page="/Account/Tokens" class="d-inline-block mt-2 fw-medium">Create a personal access token &rarr;</a>
+            </div>
+        </div>
+    }
+
+    <div class="bgt-callout">
+        <icon name="info" size="18" />
+        <div>
+            <div class="bgt-callout-title">Paths</div>
+            <div class="bgt-callout-body"><p>Paths are matched regardless of case and are at most 128 characters. A file can't be stored where a folder is, or below another file. Names ending with .sha1, .md5, .sha256 or .sha512 are the checksums of the file before them: an uploaded one is checked, not stored.</p></div>
+        </div>
+    </div>
+
+    @if (hasMirrors)
+    {
+        <div class="bgt-callout">
+            <icon name="info" size="18" />
+            <div>
+                <div class="bgt-callout-title">This feed has a mirror</div>
+                <div class="bgt-callout-body"><p>A file this feed doesn't have is downloaded from its mirrors at the same path and stored here. Listings only show the files stored here.</p></div>
+            </div>
+        </div>
+    }
+
+    <div class="bgt-card bgt-card-clip bgt-cmd-card" x-data="{ tabs: tabs, active: tabs[0] }">
+        <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="Client">
+            <template x-for="tab in tabs" :key="tab.name">
+                <button type="button" class="bgt-tab" role="tab" x-bind:class="{ active: active.name === tab.name }"
+                        x-bind:aria-selected="active.name === tab.name" x-text="tab.name" @@click="active = tab"></button>
+            </template>
+        </div>
+        <div class="bgt-cmd">
+            <code x-text="active.content.join('\n')"></code>
+            <button type="button" class="bgt-cmd-btn" @@click="window.pagetto.copy(active.content.join('\n'), $el)">
+                <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+            </button>
+        </div>
+        <div class="bgt-card-foot">
+            For more information, see the
+            <a target="_blank" rel="noopener noreferrer" x-bind:href="active.documentation">documentation &#x2197;</a>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    let tabs = @Json.Serialize(tabs);
+</script>

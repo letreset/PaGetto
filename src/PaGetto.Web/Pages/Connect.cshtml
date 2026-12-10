@@ -125,6 +125,12 @@
     return;
 }
 
+@if (FeedContext.CurrentFeed.Type == FeedType.Generic)
+{
+    <partial name="_ConnectGeneric" />
+    return;
+}
+
 @if (FeedContext.CurrentFeed.Type == FeedType.Oci)
 {
     <partial name="_ConnectOci" />

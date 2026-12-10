@@ -56,6 +56,7 @@ const sidebars: SidebarsConfig = {
         'vsix',
         'vscode',
         'oci',
+        'generic',
       ],
     },
     {

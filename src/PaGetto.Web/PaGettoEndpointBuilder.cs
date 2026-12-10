@@ -36,6 +36,7 @@ public class PaGettoEndpointBuilder
         MapVsixRoutes(endpoints);
         MapVsCodeRoutes(endpoints);
         MapOciRoutes(endpoints);
+        MapGenericRoutes(endpoints);
         MapPromotionRoutes(endpoints);
         MapSbomRoutes(endpoints);
     }
@@ -801,6 +802,31 @@ public class PaGettoEndpointBuilder
             pattern: "ivy/{**path}",
             defaults: new { controller = "IvyRepository", action = "Put" },
             constraints: new { httpMethod = new HttpMethodRouteConstraint("PUT") });
+    }
+
+    /// <summary>
+    /// The files of generic feeds, at <c>files/</c> under the feed: a file of any kind at a path, its
+    /// checksums, and the directory listing of a folder (a path that ends with a slash).
+    /// </summary>
+    public void MapGenericRoutes(IEndpointRouteBuilder endpoints)
+    {
+        endpoints.MapControllerRoute(
+            name: null,
+            pattern: "files/{**path}",
+            defaults: new { controller = "GenericRepository", action = "Get" },
+            constraints: new { httpMethod = new HttpMethodRouteConstraint("GET", "HEAD") });
+
+        endpoints.MapControllerRoute(
+            name: null,
+            pattern: "files/{**path}",
+            defaults: new { controller = "GenericRepository", action = "Put" },
+            constraints: new { httpMethod = new HttpMethodRouteConstraint("PUT") });
+
+        endpoints.MapControllerRoute(
+            name: null,
+            pattern: "files/{**path}",
+            defaults: new { controller = "GenericRepository", action = "Delete" },
+            constraints: new { httpMethod = new HttpMethodRouteConstraint("DELETE") });
     }
 
     /// <summary>

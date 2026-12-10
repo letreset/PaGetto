@@ -23,6 +23,7 @@ public class PackageUrlTests
         [InlineData(FeedType.CocoaPods, "Firebase/Core", "10.0.0", "pkg:cocoapods/Firebase@10.0.0#Core")]
         [InlineData(FeedType.Swift, "mona.LinkedList", "1.1.1", "pkg:swift/mona/LinkedList@1.1.1")]
         [InlineData(FeedType.Cran, "Hello", "1.0", "pkg:cran/Hello@1.0")]
+        [InlineData(FeedType.Generic, "Tools/1.0/App.zip", "latest", "pkg:generic/Tools/1.0/App.zip@latest")]
         public void FollowsThePurlTypeOfTheEcosystem(FeedType feedType, string name, string version, string expected)
         {
             Assert.Equal(expected, PackageUrl.Create(feedType, name, version));

@@ -192,9 +192,10 @@ public partial class RetentionCleaner
         IReadOnlyCollection<RetentionCandidate> removed,
         CancellationToken cancellationToken)
     {
-        // OCI manifests are named by digests, which have no version numbers to count.
+        // OCI manifests are named by digests, which have no version numbers to count, and a
+        // generic file has one version.
         var options = _feedSettings.GetArtifactRetentionOptions(feed);
-        if (feed.Type == FeedType.Oci || !ArtifactRetention.HasLimits(options))
+        if (feed.Type is FeedType.Oci or FeedType.Generic || !ArtifactRetention.HasLimits(options))
         {
             return [];
         }

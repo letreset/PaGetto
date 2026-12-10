@@ -155,6 +155,12 @@ public class IndexModel : PageModel
             }
         }
 
+        // A generic feed has folders of files rather than a list of packages.
+        if (currentFeed.Type == FeedType.Generic)
+        {
+            return RedirectToPage("/Browse", new { path = string.Empty });
+        }
+
         if (currentFeed.Type != FeedType.NuGet)
         {
             var artifacts = await _artifacts.SearchAsync(

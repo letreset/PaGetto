@@ -30,6 +30,7 @@ public class StorageConsistencyChecker
         FeedType.PyPI,
         FeedType.RubyGems,
         FeedType.VsCode,
+        FeedType.Generic,
     ];
 
     private readonly IContext _context;

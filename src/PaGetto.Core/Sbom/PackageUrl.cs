@@ -32,6 +32,7 @@ public static class PackageUrl
             FeedType.Swift => "swift",
             FeedType.Cran => "cran",
             FeedType.Oci => "oci",
+            FeedType.Generic => "generic",
             _ => null,
         };
     }
@@ -91,7 +92,7 @@ public static class PackageUrl
 
     /// <summary>
     /// Splits a name into the parts of a package URL: the namespace (a Maven group, an npm scope, a
-    /// Composer vendor, the folder of a Go module or the scope of a Swift package), the name, and
+    /// Composer vendor, the folder of a Go module or a generic file, or the scope of a Swift package), the name, and
     /// the subpath (a CocoaPods subspec).
     /// </summary>
     public static void Split(FeedType feedType, string name, out string ns, out string shortName, out string subpath)
@@ -139,6 +140,11 @@ public static class PackageUrl
             case FeedType.Oci:
                 // The oci type has no namespace: the name is the last part of the repository.
                 shortName = name[(name.LastIndexOf('/') + 1)..];
+                break;
+
+            case FeedType.Generic:
+                // A file's folder is the namespace.
+                SplitAt(name, name.LastIndexOf('/'), ref ns, ref shortName);
                 break;
 
             case FeedType.CocoaPods:

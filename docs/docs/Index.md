@@ -31,6 +31,7 @@ Each feed has a type, chosen when the feed is created. A feed of a type speaks t
 | [VSIX](vsix.md) | Visual Studio (private extension gallery) | other extension galleries |
 | [VS Code](vscode.md) | VSCodium, code-server, Code - OSS (extension gallery API) | Open VSX |
 | [OCI](oci.md) | Docker, Podman, Helm, ORAS | Docker Hub, ghcr.io and other registries |
+| [Generic](generic.md) | curl, wget, any HTTP client | other HTTP locations |
 
 ## Features
 
