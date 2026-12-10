@@ -121,4 +121,13 @@ public enum FeedType
     /// recipe revisions and binaries are its <see cref="ArtifactFile"/> rows.
     /// </summary>
     Conan = 18,
+
+    /// <summary>
+    /// Terraform and OpenTofu modules and providers (the module and provider registry protocols and
+    /// the provider network mirror protocol), stored in the <see cref="Artifact"/> tables: a module
+    /// (<c>namespace/name/system</c>) or a provider (<c>namespace/type</c>) is a package, and the
+    /// archive of a module version, or the platform packages, checksums and signature of a provider
+    /// version, are its <see cref="ArtifactFile"/> rows.
+    /// </summary>
+    Terraform = 19,
 }

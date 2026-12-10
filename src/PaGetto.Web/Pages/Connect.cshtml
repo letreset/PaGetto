@@ -131,6 +131,12 @@
     return;
 }
 
+@if (FeedContext.CurrentFeed.Type == FeedType.Terraform)
+{
+    <partial name="_ConnectTerraform" />
+    return;
+}
+
 @if (FeedContext.CurrentFeed.Type == FeedType.Generic)
 {
     <partial name="_ConnectGeneric" />

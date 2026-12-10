@@ -7,6 +7,7 @@ using PaGetto.Web.Authentication;
 using PaGetto.Web.Controllers;
 using PaGetto.Web.Helper;
 using PaGetto.Web.Hex;
+using PaGetto.Web.Terraform;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace PaGetto.Web.Extensions;
@@ -33,6 +34,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<WebAuditLog>();
         services.AddSingleton<HexRegistryKeyStore>();
         services.AddSingleton<OciTokenService>();
+        services.AddSingleton<TerraformDownloadTokens>();
         services.AddScoped<FeedChangeAuthorizer>();
         services.AddScoped<PromotionAuthorizer>();
 

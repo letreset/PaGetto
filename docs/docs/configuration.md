@@ -590,7 +590,7 @@ Packages with fewer versions are returned in a single response, as before. The v
 
 Mirrored feeds keep upstream version lists and package metadata in memory for `UpstreamListingCacheSeconds` seconds (default `300`) instead of asking the upstream on every request. `0` turns the cache off; negative values are refused at startup. This is the default for feeds that don't set their own value. See [Upstream listing cache](feeds.md#upstream-listing-cache).
 
-`UpstreamIndexCacheSeconds` sets a separate duration for the whole indexes some mirrors publish (the RubyGems `/versions`, a CRAN `PACKAGES.gz`, a VSIX gallery feed, the CocoaPods index shards) and for the feed indexes built from them. When it is not set (the default), they use the listing cache duration. `0` turns their cache off; negative values are refused at startup.
+`UpstreamIndexCacheSeconds` sets a separate duration for the whole indexes some mirrors publish (the RubyGems `/versions`, a CRAN `PACKAGES.gz`, a VSIX gallery feed, the CocoaPods index shards, the discovery document of a Terraform registry) and for the feed indexes built from them. When it is not set (the default), they use the listing cache duration. `0` turns their cache off; negative values are refused at startup.
 
 ```json
 {
@@ -598,6 +598,20 @@ Mirrored feeds keep upstream version lists and package metadata in memory for `U
 
     "UpstreamListingCacheSeconds": 300,
     "UpstreamIndexCacheSeconds": 3600,
+
+    ...
+}
+```
+
+## Terraform registry host
+
+Terraform and OpenTofu find a registry through the host name in a module or provider address, by reading `/.well-known/terraform.json` at the root of the host, so the host can point at one [Terraform feed](terraform.md#the-registry-host). `TerraformRegistryFeed` names it by its slug; when it is not set, the host points at the only Terraform feed, if there is exactly one. Clients reach the other Terraform feeds through a `host` block of their CLI configuration.
+
+```json
+{
+    ...
+
+    "TerraformRegistryFeed": "infra",
 
     ...
 }

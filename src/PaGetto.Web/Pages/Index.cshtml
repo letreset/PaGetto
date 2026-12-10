@@ -481,6 +481,7 @@ else
             FeedType.VsCode => $"code --install-extension {artifact.Id}",
             FeedType.Oci => $"docker pull {FeedTypeNames.GetOciRegistry(feedUrl)}/{artifact.Name}@{artifact.Version}",
             FeedType.Conan => $"conan install --requires=\"{ConanReference.FormatStored(artifact.Name, artifact.Version)}\" -r {feedSlug}",
+            FeedType.Terraform => $"source = \"{FeedTypeNames.GetTerraformSource(feedUrl, artifact.Name)}\"",
             _ => artifact.Name,
         };
     }

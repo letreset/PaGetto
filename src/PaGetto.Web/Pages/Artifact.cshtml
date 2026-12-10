@@ -16,6 +16,7 @@
 @using PaGetto.Core.PyPI
 @using PaGetto.Core.RubyGems
 @using PaGetto.Core.Swift
+@using PaGetto.Core.Terraform
 @using PaGetto.Core.VsCode
 @using PaGetto.Core.Vsix
 @using PaGetto.Web.Extensions
@@ -90,6 +91,7 @@
     var isVsCode = feed.Type == FeedType.VsCode;
     var isOci = feed.Type == FeedType.Oci;
     var isConan = feed.Type == FeedType.Conan;
+    var isTerraform = feed.Type == FeedType.Terraform;
     var isYanked = isPyPI || isCargo || isRubyGems;
 
     // A Maven package is named groupId:artifactId.
@@ -311,6 +313,19 @@
         installTabs.Add(new InstallTab { Name = "conanfile.txt", Content = ["[requires]", conanReference] });
         installTabs.Add(new InstallTab { Name = "conanfile.py", Content = ["def requirements(self):", $"    self.requires(\"{conanReference}\")"] });
         installTabs.Add(new InstallTab { Name = "conan install", Content = [$"conan install --requires=\"{conanReference}\" -r {feed.Slug}"] });
+    }
+    else if (isTerraform)
+    {
+        // The host resolves to the feed through the discovery document or a host block (see Connect).
+        var terraform = Model.TerraformManifest;
+        var source = FeedTypeNames.GetTerraformSource(feedUrl, terraform.Kind == null ? Model.Id : terraform.Address);
+        installTabs.Add(terraform.IsModule
+            ? new InstallTab { Name = "Module", Content = [$"module \"{terraform.Name}\" {{", $"  source  = \"{source}\"", $"  version = \"{version}\"", "}"] }
+            : new InstallTab
+            {
+                Name = "Provider",
+                Content = ["terraform {", "  required_providers {", $"    {terraform.Type} = {{", $"      source  = \"{source}\"", $"      version = \"{version}\"", "    }", "  }", "}"],
+            });
     }
     else if (isVsCode)
     {

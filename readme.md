@@ -31,6 +31,7 @@ Each feed hosts one package format and speaks its protocol, so the standard clie
 | Container images, Helm charts | [OCI][Docs OCI] (distribution API) | Docker, Podman, Helm, ORAS | Docker Hub, ghcr.io, any registry |
 | Any files | [Generic][Docs Generic] (files at a path) | curl, wget | other HTTP locations |
 | C, C++ | [Conan][Docs Conan] (Conan 2 remote) | Conan | ConanCenter, any Conan remote |
+| Terraform modules and providers | [Terraform][Docs Terraform] (module and provider registry, network mirror) | Terraform, OpenTofu | registry.terraform.io, registry.opentofu.org |
 
 ## 📦 Features
 
@@ -108,6 +109,7 @@ Releases are cut by pushing a `vX.Y.Z` tag on `main`. Each release publishes the
 [Docs OCI]: https://letreset.github.io/PaGetto/docs/oci
 [Docs Generic]: https://letreset.github.io/PaGetto/docs/generic
 [Docs Conan]: https://letreset.github.io/PaGetto/docs/conan
+[Docs Terraform]: https://letreset.github.io/PaGetto/docs/terraform
 
 [CI badge]: https://img.shields.io/github/actions/workflow/status/letreset/PaGetto/ci.yml?branch=main&logo=github&label=CI
 [CI link]: https://github.com/letreset/PaGetto/actions/workflows/ci.yml

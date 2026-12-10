@@ -58,6 +58,7 @@ const sidebars: SidebarsConfig = {
         'oci',
         'generic',
         'conan',
+        'terraform',
       ],
     },
     {

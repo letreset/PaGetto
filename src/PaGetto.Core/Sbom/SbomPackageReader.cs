@@ -18,6 +18,7 @@ using PaGetto.Core.Pub;
 using PaGetto.Core.PyPI;
 using PaGetto.Core.RubyGems;
 using PaGetto.Core.Swift;
+using PaGetto.Core.Terraform;
 using PaGetto.Core.VsCode;
 using PaGetto.Core.Vsix;
 
@@ -158,6 +159,11 @@ public static class SbomPackageReader
             case FeedType.Conan:
                 var conan = ConanManifest.Parse(manifest);
                 (name, license) = (conan.Name, conan.License);
+                break;
+
+            case FeedType.Terraform:
+                var terraform = TerraformManifest.Parse(manifest);
+                name = terraform.Kind == null ? null : terraform.Address;
                 break;
 
             case FeedType.VsCode:

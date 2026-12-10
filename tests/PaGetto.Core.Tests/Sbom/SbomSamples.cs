@@ -91,6 +91,10 @@ public static class SbomSamples
             .WithFiles(File("App.zip")),
         Artifact(FeedType.Conan, "zlib", "1.3.1", """{"name": "zlib", "version": "1.3.1", "user": null, "channel": null, "license": "Zlib"}""", "zlib", "Zlib")
             .WithFiles(File("0123abcd/export/conanfile.py"), File("0123abcd/export/conanmanifest.txt")),
+        Artifact(FeedType.Terraform, "acme/network/aws", "1.0.0",
+            """{"kind": "module", "namespace": "Acme", "name": "network", "system": "aws", "version": "1.0.0", "file": "Acme-network-aws-1.0.0.tar.gz"}""",
+            "Acme/network/aws", null)
+            .WithFiles(File("Acme-network-aws-1.0.0.tar.gz")),
         Artifact(FeedType.VsCode, "acme.hello", "1.0.0",
             """
             {"files": [{"publisher": "acme", "name": "hello", "version": "1.0.0", "targetPlatform": "universal",

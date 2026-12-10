@@ -111,6 +111,14 @@ public class PaGettoOptions
     /// </summary>
     public int RecycleBinRetentionDays { get; set; }
 
+    /// <summary>
+    /// The slug of the Terraform feed that the service discovery document at the host's root
+    /// (<c>/.well-known/terraform.json</c>) points at, so module and provider addresses with this
+    /// server's host name use it. Not set: the only Terraform feed, if there is exactly one. Other
+    /// feeds are reached through a <c>host</c> block in the client's CLI configuration.
+    /// </summary>
+    public string TerraformRegistryFeed { get; set; }
+
     public RetentionOptions Retention { get; set; }
 
     public DatabaseOptions Database { get; set; }

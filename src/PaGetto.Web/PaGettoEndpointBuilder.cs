@@ -38,6 +38,7 @@ public class PaGettoEndpointBuilder
         MapOciRoutes(endpoints);
         MapGenericRoutes(endpoints);
         MapConanRoutes(endpoints);
+        MapTerraformRoutes(endpoints);
         MapPromotionRoutes(endpoints);
         MapSbomRoutes(endpoints);
     }
@@ -675,6 +676,72 @@ public class PaGettoEndpointBuilder
             name: null,
             pattern: "swift/{scope}/{name}/{version}/Package.swift",
             defaults: new { controller = "SwiftRegistry", action = "Manifest" },
+            constraints: get);
+    }
+
+    /// <summary>
+    /// The Terraform and OpenTofu services of Terraform feeds, at <c>terraform/</c> under the feed,
+    /// and the service discovery document, at the host's root and under each feed.
+    /// </summary>
+    public void MapTerraformRoutes(IEndpointRouteBuilder endpoints)
+    {
+        const string controller = "TerraformRegistry";
+        var get = new { httpMethod = new HttpMethodRouteConstraint("GET", "HEAD") };
+        const string modules = "terraform/modules/v1/{namespace}/{name}/{system}";
+        const string providers = "terraform/providers/v1/{namespace}/{type}";
+
+        endpoints.MapControllerRoute(
+            name: null,
+            pattern: ".well-known/terraform.json",
+            defaults: new { controller = "TerraformDiscovery", action = "Discovery" },
+            constraints: get);
+
+        endpoints.MapControllerRoute(
+            name: null,
+            pattern: modules + "/versions",
+            defaults: new { controller, action = "ModuleVersions" },
+            constraints: get);
+
+        endpoints.MapControllerRoute(
+            name: null,
+            pattern: modules + "/{version}/download",
+            defaults: new { controller, action = "ModuleDownload" },
+            constraints: get);
+
+        endpoints.MapControllerRoute(
+            name: null,
+            pattern: modules + "/{version}",
+            defaults: new { controller, action = "PublishModule" },
+            constraints: new { httpMethod = new HttpMethodRouteConstraint("PUT") });
+
+        endpoints.MapControllerRoute(
+            name: null,
+            pattern: providers + "/versions",
+            defaults: new { controller, action = "ProviderVersions" },
+            constraints: get);
+
+        endpoints.MapControllerRoute(
+            name: null,
+            pattern: providers + "/{version}/download/{os}/{arch}",
+            defaults: new { controller, action = "ProviderDownload" },
+            constraints: get);
+
+        endpoints.MapControllerRoute(
+            name: null,
+            pattern: providers + "/{version}",
+            defaults: new { controller, action = "PublishProvider" },
+            constraints: new { httpMethod = new HttpMethodRouteConstraint("POST") });
+
+        endpoints.MapControllerRoute(
+            name: null,
+            pattern: "terraform/mirror/v1/{hostname}/{namespace}/{type}/{file}",
+            defaults: new { controller, action = "Mirror" },
+            constraints: get);
+
+        endpoints.MapControllerRoute(
+            name: null,
+            pattern: "terraform/files/{token}/{fileName}",
+            defaults: new { controller, action = "DownloadFile" },
             constraints: get);
     }
 
