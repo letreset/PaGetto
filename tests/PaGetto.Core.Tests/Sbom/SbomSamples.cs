@@ -87,6 +87,8 @@ public static class SbomSamples
               "layers": [], "annotations": {"org.opencontainers.image.licenses": "Apache-2.0"}}}
             """,
             "team/app", "Apache-2.0"),
+        Artifact(FeedType.Generic, "tools/app.zip", "latest", """{"path": "Tools/App.zip"}""", "Tools/App.zip", null)
+            .WithFiles(File("App.zip")),
         Artifact(FeedType.VsCode, "acme.hello", "1.0.0",
             """
             {"files": [{"publisher": "acme", "name": "hello", "version": "1.0.0", "targetPlatform": "universal",

@@ -6,6 +6,7 @@ using PaGetto.Core.CocoaPods;
 using PaGetto.Core.Composer;
 using PaGetto.Core.Cran;
 using PaGetto.Core.Entities;
+using PaGetto.Core.Generic;
 using PaGetto.Core.Go;
 using PaGetto.Core.Hex;
 using PaGetto.Core.Ivy;
@@ -147,6 +148,10 @@ public static class SbomPackageReader
 
             case FeedType.Oci:
                 license = OciManifest.FromMetadataJson(manifest)?.Annotations.GetValueOrDefault(OciAnnotations.Licenses);
+                break;
+
+            case FeedType.Generic:
+                name = GenericManifest.GetPath(manifest, storedName);
                 break;
 
             case FeedType.VsCode:

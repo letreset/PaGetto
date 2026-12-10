@@ -107,4 +107,11 @@ public enum FeedType
     /// layers and configs in the feed's content-addressed blob store.
     /// </summary>
     Oci = 16,
+
+    /// <summary>
+    /// Files of any kind (installers, build outputs, archives, tool binaries) stored at a path, with
+    /// checksums and directory listings, stored in the <see cref="Artifact"/> tables: each file is a
+    /// package named by its path, with one version whose <see cref="ArtifactFile"/> is the file.
+    /// </summary>
+    Generic = 17,
 }

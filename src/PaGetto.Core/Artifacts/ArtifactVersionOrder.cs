@@ -52,6 +52,9 @@ public static class ArtifactVersionOrder
 
             // A manifest is named by its digest, which has no order (see SortDescending).
             FeedType.Oci => StringComparer.Ordinal,
+
+            // A file has one version, GenericPath.Version.
+            FeedType.Generic => StringComparer.OrdinalIgnoreCase,
             _ => throw new NotSupportedException($"Feeds of type {feedType} do not store artifacts."),
         };
     }

@@ -1,0 +1,281 @@
+@page "/browse/{**path}"
+@model BrowseModel
+
+@using System.Globalization
+@using Humanizer
+@using Microsoft.Extensions.Options
+@using PaGetto.Core.Configuration
+@using PaGetto.Core.Feeds
+@using PaGetto.Web.Extensions
+
+@inject IOptionsSnapshot<NugetAuthenticationOptions> AuthOptions
+@inject IFeedContext FeedContext
+@inject IFeedSettingsResolver FeedSettings
+
+@{
+    var requiresAuth = AuthOptions.Value.Mode != AuthenticationMode.Legacy;
+    if (requiresAuth && User.Identity?.IsAuthenticated != true)
+    {
+        // Generic on purpose: anonymous visitors must not learn feed or file names.
+        ViewData["Title"] = "Sign in required";
+        <div class="bgt-message">
+            <h2>Sign in required</h2>
+            <p>You need to sign in to browse this feed.</p>
+            <a asp-page="/Login" class="btn btn-primary">Sign in</a>
+        </div>
+        return;
+    }
+
+    var feed = FeedContext.CurrentFeed;
+    var filesUrl = Url.PageLink("/Index").TrimEnd('/') + "/files/";
+    var file = Model.StoredFile;
+    var title = Model.FilePath.Length == 0 ? feed.Name : Model.FilePath;
+    ViewData["Title"] = title;
+}
+
+<nav class="bgt-breadcrumb" aria-label="Breadcrumb">
+    @if (Model.Breadcrumbs.Count == 0)
+    {
+        <span class="current">@feed.Name</span>
+    }
+    else
+    {
+        <a href="@Url.Content("~/browse")">@feed.Name</a>
+        @for (var i = 0; i < Model.Breadcrumbs.Count; i++)
+        {
+            var crumb = Model.Breadcrumbs[i];
+            <span aria-hidden="true">/</span>
+            if (i == Model.Breadcrumbs.Count - 1)
+            {
+                <span class="current">@crumb.Name</span>
+            }
+            else
+            {
+                <a asp-page="/Browse" asp-route-path="@crumb.Path">@crumb.Name</a>
+            }
+        }
+    }
+</nav>
+
+@if (file != null)
+{
+    var version = file.ArtifactVersion;
+    var fileUrl = filesUrl + FileUrlPath(Model.FilePath);
+    var download = $"curl -fLO {(requiresAuth ? "-u USERNAME:TOKEN " : string.Empty)}{fileUrl}";
+    <div class="bgt-detail">
+        <div class="bgt-detail-main">
+            <div class="bgt-detail-head">
+                <div style="min-width: 0">
+                    <div class="bgt-detail-title">
+                        <h1 class="mono" style="word-break: break-all">@Model.Breadcrumbs[^1].Name</h1>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bgt-card bgt-card-clip bgt-cmd-card">
+                <div class="bgt-cmd">
+                    <code>@download</code>
+                    <button type="button" class="bgt-cmd-btn" data-copy="@download">
+                        <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bgt-card bgt-card-clip">
+                <h2 class="bgt-card-head m-0">Checksums</h2>
+                <div class="bgt-table-wrap">
+                    <table class="bgt-table" id="checksums">
+                        <tbody>
+                            @foreach (var (label, value, extension) in new[] { ("SHA-256", file.Sha256, "sha256"), ("SHA-1", file.Sha1, "sha1"), ("MD5", file.Md5, "md5"), ("SHA-512", file.Sha512, "sha512") })
+                            {
+                                <tr>
+                                    <th scope="row" style="width: 7rem"><a href="@($"{fileUrl}.{extension}")">@label</a></th>
+                                    <td class="mono" style="word-break: break-all">@value</td>
+                                    <td style="width: 4rem">
+                                        <button type="button" class="btn btn-secondary btn-sm" data-copy="@value" aria-label="Copy @label">
+                                            <icon name="copy" size="13" />
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <aside class="bgt-detail-side">
+            <div class="bgt-card bgt-side-card">
+                <div class="bgt-card-label">About</div>
+                <div class="bgt-kv">
+                    <div><span>Path</span><span class="mono" style="word-break: break-all">@Model.FilePath</span></div>
+                    <div><span>Size</span><span>@file.Size.ToFileSize()</span></div>
+                    <div><span>Updated</span><span>@Html.DisplayDate(version.Published, version.Published.Humanize(culture: CultureInfo.InvariantCulture))</span></div>
+                    <div><span>Downloads</span><span>@version.Downloads.ToString("N0", CultureInfo.InvariantCulture)</span></div>
+                    @if (version.CachedFrom != null)
+                    {
+                        <div><span>Mirrored from</span><span class="mono" style="word-break: break-all">@version.CachedFrom</span></div>
+                    }
+                </div>
+                <div class="bgt-side-links">
+                    <a href="@fileUrl" class="btn btn-primary btn-sm">Download</a>
+                </div>
+            </div>
+
+            @if (Model.CanManage)
+            {
+                var recycleBinDays = FeedSettings.GetRecycleBinRetentionDays();
+                <div class="bgt-danger-zone">
+                    <div class="bgt-card-label mb-1">Manage</div>
+                    <p>@(recycleBinDays > 0 ? $"Deleting moves this file to the recycle bin, where an administrator can restore it for {recycleBinDays} days." : "Deleting permanently removes this file.")</p>
+                    <div class="bgt-actions">
+                        <form method="post" asp-page-handler="Delete" asp-route-path="@Model.FilePath"
+                              data-confirm="@(recycleBinDays > 0 ? $"Delete {Model.FilePath}? It moves to the recycle bin and is purged after {recycleBinDays} days." : $"Permanently delete {Model.FilePath}? This cannot be undone.")">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Delete file</button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </aside>
+    </div>
+    return;
+}
+
+@{
+    var folderUrl = filesUrl + FileUrlPath(Model.FilePath) + (Model.FilePath.Length == 0 ? string.Empty : "/");
+}
+
+<div class="bgt-page-head-title" style="margin-bottom: 20px">
+    <h1 class="mono" style="word-break: break-all">@(Model.FilePath.Length == 0 ? "Files" : Model.Breadcrumbs[^1].Name + "/")</h1>
+    <span class="bgt-chip bgt-chip-lg bgt-chip-outline">@Model.Entries.Count(e => e.IsFolder) folders · @Model.Entries.Count(e => !e.IsFolder) files</span>
+</div>
+
+@if (Model.CanUpload)
+{
+    <div class="bgt-card" id="generic-upload" style="margin-bottom: 20px; padding: 16px"
+         data-folder-url="@folderUrl" data-needs-api-key="@(Model.UploadNeedsApiKey ? "true" : "false")">
+        <div class="bgt-card-label mb-2">Upload to /@(Model.FilePath.Length == 0 ? string.Empty : Model.FilePath + "/")</div>
+        <form id="generic-upload-form" class="d-flex flex-wrap gap-2 align-items-end">
+            <div>
+                <label for="generic-upload-files" class="form-label">Files</label>
+                <input id="generic-upload-files" type="file" class="form-control" multiple required />
+            </div>
+            <div>
+                <label for="generic-upload-subfolder" class="form-label">Subfolder (optional)</label>
+                <input id="generic-upload-subfolder" type="text" class="form-control mono" placeholder="e.g. 1.2.0" autocomplete="off" />
+            </div>
+            @if (Model.UploadNeedsApiKey)
+            {
+                <div>
+                    <label for="generic-upload-api-key" class="form-label">API key</label>
+                    <input id="generic-upload-api-key" type="password" class="form-control" autocomplete="off" required />
+                </div>
+            }
+            <button type="submit" class="btn btn-primary">Upload</button>
+        </form>
+        <ul id="generic-upload-results" class="list-unstyled mb-0 mt-2 mono" aria-live="polite"></ul>
+    </div>
+}
+
+@if (Model.Entries.Count == 0)
+{
+    <div class="bgt-message">
+        <h2>No files yet</h2>
+        <p>Upload files with <code>curl -T</code>; the <a asp-page="/Connect">Connect</a> page shows how.</p>
+    </div>
+}
+else
+{
+    <div class="bgt-card bgt-card-clip">
+        <div class="bgt-table-wrap">
+            <table class="bgt-table" id="generic-entries">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Size</th>
+                        <th>Updated</th>
+                        <th>Downloads</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var entry in Model.Entries)
+                    {
+                        <tr>
+                            <td class="mono">
+                                <a asp-page="/Browse" asp-route-path="@entry.Path">@(entry.IsFolder ? entry.Name + "/" : entry.Name)</a>
+                                @if (entry.CachedFrom != null)
+                                {
+                                    <span class="bgt-badge ms-1" title="@entry.CachedFrom">mirrored</span>
+                                }
+                            </td>
+                            <td>@entry.Size.ToFileSize()</td>
+                            <td>@Html.DisplayDate(entry.LastModifiedUtc)</td>
+                            <td>@(entry.IsFolder ? string.Empty : entry.Downloads.ToString("N0", CultureInfo.InvariantCulture))</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+<p class="mt-3" style="font-size: 13px">
+    This folder for clients: <a class="mono" href="@folderUrl">@folderUrl</a> (add <code>?format=json</code> for JSON).
+</p>
+
+@if (Model.CanUpload)
+{
+    <script type="text/javascript">
+        (function () {
+            var card = document.getElementById('generic-upload');
+            var form = document.getElementById('generic-upload-form');
+            var results = document.getElementById('generic-upload-results');
+
+            function encodePath(path) {
+                return path.split('/').filter(function (s) { return s.length > 0; }).map(encodeURIComponent).join('/');
+            }
+
+            form.addEventListener('submit', async function (event) {
+                event.preventDefault();
+                var files = document.getElementById('generic-upload-files').files;
+                var subfolder = encodePath(document.getElementById('generic-upload-subfolder').value.trim());
+                var headers = {};
+                if (card.dataset.needsApiKey === 'true') {
+                    headers['X-NuGet-ApiKey'] = document.getElementById('generic-upload-api-key').value;
+                }
+
+                results.textContent = '';
+                var failed = false;
+                for (var i = 0; i < files.length; i++) {
+                    var item = document.createElement('li');
+                    item.textContent = files[i].name + ': uploading…';
+                    results.appendChild(item);
+
+                    var url = card.dataset.folderUrl + (subfolder ? subfolder + '/' : '') + encodeURIComponent(files[i].name);
+                    try {
+                        var response = await fetch(url, { method: 'PUT', body: files[i], headers: headers, credentials: 'same-origin' });
+                        var message = response.ok ? 'uploaded' : (await response.text()).trim() || response.statusText;
+                        item.textContent = files[i].name + ': ' + message;
+                        failed = failed || !response.ok;
+                    } catch (e) {
+                        item.textContent = files[i].name + ': ' + e.message;
+                        failed = true;
+                    }
+                }
+
+                if (!failed) {
+                    window.location.reload();
+                }
+            });
+        })();
+    </script>
+}
+
+@functions {
+    // A path in a URL: each folder and the file name escaped, the slashes kept.
+    private static string FileUrlPath(string path)
+    {
+        return string.Join('/', path.Split('/', StringSplitOptions.RemoveEmptyEntries).Select(Uri.EscapeDataString));
+    }
+}

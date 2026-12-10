@@ -58,6 +58,9 @@
 
     // Only NuGet feeds take uploads from the browser. Other feeds explain publishing on the Connect page.
     var showUpload = canPush && FeedContext.CurrentFeed?.Type == FeedType.NuGet;
+
+    // A generic feed has files rather than packages; its Browse page uploads from the browser.
+    var isGenericFeed = FeedContext.CurrentFeed?.Type == FeedType.Generic;
 }
 
 <!DOCTYPE html>
@@ -157,7 +160,15 @@
                 <nav class="bgt-nav" aria-label="Main">
                     @if (showContent)
                     {
-                        <a asp-area="" asp-page="/Index" class="@Active("/Index", "/Package", "/Artifact")">Packages</a>
+                        @if (isGenericFeed)
+                        {
+                            @* A plain URL: a page link would keep the path of the folder shown now. *@
+                            <a href="@Url.Content("~/browse")" class="@Active("/Browse")">Files</a>
+                        }
+                        else
+                        {
+                            <a asp-area="" asp-page="/Index" class="@Active("/Index", "/Package", "/Artifact")">Packages</a>
+                        }
                         @if (canPull)
                         {
                             <a asp-area="" asp-page="/Connect" nav-link>Connect</a>
@@ -232,7 +243,15 @@
                     <nav class="bgt-drawer-nav" aria-label="Main">
                         @if (showContent)
                         {
-                            <a asp-area="" asp-page="/Index" class="@Active("/Index", "/Package", "/Artifact")">Packages</a>
+                            @if (isGenericFeed)
+                            {
+                                @* A plain URL: a page link would keep the path of the folder shown now. *@
+                                <a href="@Url.Content("~/browse")" class="@Active("/Browse")">Files</a>
+                            }
+                            else
+                            {
+                                <a asp-area="" asp-page="/Index" class="@Active("/Index", "/Package", "/Artifact")">Packages</a>
+                            }
                             @if (canPull)
                             {
                                 <a asp-area="" asp-page="/Connect" nav-link>Connect</a>

@@ -21,6 +21,7 @@ using PaGetto.Core.Content;
 using PaGetto.Core.Email;
 using PaGetto.Core.Entities;
 using PaGetto.Core.Feeds;
+using PaGetto.Core.Generic;
 using PaGetto.Core.Go;
 using PaGetto.Core.Hex;
 using PaGetto.Core.Indexing;
@@ -209,6 +210,7 @@ public static partial class DependencyInjectionExtensions
         services.TryAddTransient<MavenUpstreamClient>();
         services.TryAddTransient<IIvyRepositoryService, IvyRepositoryService>();
         services.TryAddTransient<IvyUpstreamClient>();
+        services.TryAddTransient<IGenericRepositoryService, GenericRepositoryService>();
         services.TryAddTransient<IPyPIPackageService, PyPIPackageService>();
         services.TryAddTransient<PyPIUpstreamClient>();
         services.TryAddTransient<ICargoPackageService, CargoPackageService>();

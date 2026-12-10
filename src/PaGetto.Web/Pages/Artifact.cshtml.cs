@@ -232,6 +232,9 @@ public class ArtifactModel : PageModel
         var feed = _feedContext.CurrentFeed;
         if (feed.Type == FeedType.NuGet) return NotFound();
 
+        // The links to a package, e.g. of the recycle bin and webhooks, lead to the file's page.
+        if (feed.Type == FeedType.Generic) return RedirectToPage("/Browse", new { path = DecodeName(id) });
+
         CanManage = !_feedSettings.GetIsReadOnlyMode(feed)
             && await FeedAccessGuard.CanDeleteFromCurrentFeedAsync(HttpContext, _feedContext, _permissions, authMode, cancellationToken);
 

@@ -29,6 +29,7 @@ Each feed hosts one package format and speaks its protocol, so the standard clie
 | Visual Studio extensions | [VSIX][Docs VSIX] (private extension gallery) | Visual Studio | other extension galleries |
 | VS Code extensions | [VS Code][Docs VS Code] (extension gallery API) | VSCodium, code-server, Code - OSS | Open VSX |
 | Container images, Helm charts | [OCI][Docs OCI] (distribution API) | Docker, Podman, Helm, ORAS | Docker Hub, ghcr.io, any registry |
+| Any files | [Generic][Docs Generic] (files at a path) | curl, wget | other HTTP locations |
 
 ## 📦 Features
 
@@ -104,6 +105,7 @@ Releases are cut by pushing a `vX.Y.Z` tag on `main`. Each release publishes the
 [Docs VSIX]: https://letreset.github.io/PaGetto/docs/vsix
 [Docs VS Code]: https://letreset.github.io/PaGetto/docs/vscode
 [Docs OCI]: https://letreset.github.io/PaGetto/docs/oci
+[Docs Generic]: https://letreset.github.io/PaGetto/docs/generic
 
 [CI badge]: https://img.shields.io/github/actions/workflow/status/letreset/PaGetto/ci.yml?branch=main&logo=github&label=CI
 [CI link]: https://github.com/letreset/PaGetto/actions/workflows/ci.yml
