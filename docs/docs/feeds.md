@@ -28,6 +28,7 @@ Every feed has a **type**, the kind of packages it serves, and speaks that ecosy
 | Generic | [Files of any kind](generic.md) | `https://your-server/feeds/{slug}/files/` |
 | Conan | [C and C++ packages](conan.md) | `https://your-server/feeds/{slug}/conan` |
 | Terraform | [Terraform and OpenTofu modules and providers](terraform.md) | `your-server` (see [The registry host](terraform.md#the-registry-host)), or `https://your-server/feeds/{slug}/terraform/mirror/v1/` as a provider network mirror |
+| Conda | [Conda packages](conda.md) | `https://your-server/feeds/{slug}/conda` |
 
 ## Feed URLs
 
@@ -39,7 +40,7 @@ The **default feed** (slug `default`) is created on first start, is always a NuG
 
 Feeds are managed by administrators on **Admin > Feeds**. This needs `Authentication:Mode` set to `Local`, `Entra` or `Hybrid` (see [Authentication](authentication.md)). The `Legacy` mode has no administrators, so only the default feed exists.
 
-- **Create** a feed with **New feed**: a slug, a type, a display name (at most 256 characters) and an optional description (at most 4000 characters). A slug is lowercase letters, digits and hyphens, can't start or end with a hyphen, and is at most 128 characters. It becomes part of the URL, so choose it with care. The type (NuGet, [Dart](dart.md), [npm](npm.md), [Maven](maven.md), [Python](pypi.md), [Rust](cargo.md), [Go](go.md), [Ruby](rubygems.md), [Hex](hex.md), [PHP](composer.md), [CocoaPods](cocoapods.md), [Swift](swift.md), [R](cran.md), [Ivy](ivy.md), [VSIX](vsix.md), [VS Code](vscode.md), [OCI](oci.md), [Generic](generic.md), [Conan](conan.md) or [Terraform](terraform.md)) can't be changed afterwards either.
+- **Create** a feed with **New feed**: a slug, a type, a display name (at most 256 characters) and an optional description (at most 4000 characters). A slug is lowercase letters, digits and hyphens, can't start or end with a hyphen, and is at most 128 characters. It becomes part of the URL, so choose it with care. The type (NuGet, [Dart](dart.md), [npm](npm.md), [Maven](maven.md), [Python](pypi.md), [Rust](cargo.md), [Go](go.md), [Ruby](rubygems.md), [Hex](hex.md), [PHP](composer.md), [CocoaPods](cocoapods.md), [Swift](swift.md), [R](cran.md), [Ivy](ivy.md), [VSIX](vsix.md), [VS Code](vscode.md), [OCI](oci.md), [Generic](generic.md), [Conan](conan.md), [Terraform](terraform.md) or [Conda](conda.md)) can't be changed afterwards either.
 - Tick **Group feed** in **New feed** to create a [group feed](#group-feeds), which serves the packages of other feeds of its type. Its settings page opens next, to choose its members.
 - **Reorder** feeds by dragging them. The order is used wherever feeds are listed in the UI.
 - Open a feed's **Settings** to change its display name, description and [settings](#feed-settings).
@@ -50,7 +51,7 @@ There is also a small JSON API at `/api/v1/feeds`. It only accepts the web UI's 
 | Request | Effect |
 |---|---|
 | `GET /api/v1/feeds`, `GET /api/v1/feeds/{slug}` | List all feeds, or get one |
-| `POST /api/v1/feeds` | Create a feed from `slug`, `name`, `description` and `type` (`"NuGet"`, the default, `"Pub"` for a Dart feed, `"Npm"` for an npm feed, `"Maven"` for a Maven feed, `"PyPI"` for a Python feed, `"Cargo"` for a Rust feed, `"Go"` for a Go feed, `"RubyGems"` for a Ruby feed, `"Hex"` for a Hex feed, `"Composer"` for a PHP feed, `"CocoaPods"` for a CocoaPods feed, `"Swift"` for a Swift feed, `"Cran"` for an R feed, `"Ivy"` for an Ivy feed, `"Vsix"` for a VSIX feed, `"VsCode"` for a VS Code feed, `"Oci"` for an OCI feed, `"Generic"` for a generic feed, `"Conan"` for a Conan feed or `"Terraform"` for a Terraform feed) |
+| `POST /api/v1/feeds` | Create a feed from `slug`, `name`, `description` and `type` (`"NuGet"`, the default, `"Pub"` for a Dart feed, `"Npm"` for an npm feed, `"Maven"` for a Maven feed, `"PyPI"` for a Python feed, `"Cargo"` for a Rust feed, `"Go"` for a Go feed, `"RubyGems"` for a Ruby feed, `"Hex"` for a Hex feed, `"Composer"` for a PHP feed, `"CocoaPods"` for a CocoaPods feed, `"Swift"` for a Swift feed, `"Cran"` for an R feed, `"Ivy"` for an Ivy feed, `"Vsix"` for a VSIX feed, `"VsCode"` for a VS Code feed, `"Oci"` for an OCI feed, `"Generic"` for a generic feed, `"Conan"` for a Conan feed, `"Terraform"` for a Terraform feed or `"Conda"` for a conda feed) |
 | `PUT /api/v1/feeds/{slug}` | Change only the `name` and `description` |
 | `DELETE /api/v1/feeds/{slug}` | Delete the feed and its packages. The default feed returns `409 Conflict` |
 
@@ -131,6 +132,7 @@ Every feed can mirror upstream registries of its type, such as nuget.org for a N
 | Generic | Other HTTP locations ([details](generic.md#mirror-another-http-location)) | `https://downloads.example.com/releases` |
 | Conan | Conan 2 remotes ([details](conan.md#mirror-conancenter)) | `https://center2.conan.io` |
 | Terraform | Terraform and OpenTofu registries ([details](terraform.md#mirror-the-public-registries)) | `https://registry.terraform.io` |
+| Conda | Conda channels ([details](conda.md#mirror-conda-forge)) | `https://conda.anaconda.org/conda-forge` |
 
 Mirrors are listed on each feed's settings page, under **Mirrors**. Use **Add mirror** to add one; each mirror has these settings:
 

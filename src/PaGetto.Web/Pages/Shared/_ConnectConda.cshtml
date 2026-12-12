@@ -1,0 +1,146 @@
+@* The Connect page of a conda feed: how to install packages from it with conda, mamba and pixi, and upload packages to it. *@
+@using Microsoft.Extensions.Options
+@using PaGetto.Core.Authentication
+@using PaGetto.Core.Configuration
+@using PaGetto.Core.Feeds
+@inject IOptionsSnapshot<NugetAuthenticationOptions> AuthOptions
+@inject IFeedContext FeedContext
+
+@{
+    var feedUrl = $"{Context.Request.Scheme}://{Context.Request.Host.ToUriComponent()}{Context.Request.PathBase.ToUriComponent()}";
+    var channelUrl = feedUrl + "/conda";
+    var channelUri = new Uri(channelUrl);
+
+    var feed = FeedContext.CurrentFeed;
+    var authMode = AuthOptions.Value.Mode;
+    var hasMirrors = feed.Mirrors?.Any(m => m.Enabled) == true;
+    var username = authMode == AuthenticationMode.Legacy ? "USERNAME" : FeedAuthenticationService.TokenUsername;
+    var password = authMode == AuthenticationMode.Legacy ? "API_KEY" : "YOUR_TOKEN";
+
+    // conda and mamba send the credentials of the channel URL.
+    var authenticatedChannel = $"{channelUri.Scheme}://{username}:{password}@{channelUri.Authority}{channelUri.AbsolutePath}";
+
+    var condarc = new List<string> { "channels:", $"  - {authenticatedChannel}" };
+    if (!hasMirrors)
+    {
+        // Without a mirror, public packages come from conda-forge.
+        condarc.Add("  - conda-forge");
+    }
+
+    condarc.Add("channel_priority: strict");
+
+    var tabs = new[]
+    {
+        new
+        {
+            name = ".condarc",
+            content = condarc.ToArray(),
+            documentation = "https://docs.conda.io/projects/conda/en/latest/user-guide/configuration/use-condarc.html",
+        },
+        new
+        {
+            name = "conda",
+            content = new[] { $"conda install -c {authenticatedChannel} mypackage" },
+            documentation = "https://docs.conda.io/projects/conda/en/latest/commands/install.html",
+        },
+        new
+        {
+            name = "mamba",
+            content = new[] { $"mamba install -c {authenticatedChannel} mypackage" },
+            documentation = "https://mamba.readthedocs.io/en/latest/user_guide/mamba.html",
+        },
+        new
+        {
+            name = "pixi",
+            content = new[]
+            {
+                "# pixi keeps the credentials of a host (its name, without the port) apart from the channel URL",
+                $"pixi auth login {channelUri.Host} --username {username} --password {password}",
+                "",
+                $"pixi workspace channel add {channelUrl}",
+                "pixi add mypackage",
+            },
+            documentation = "https://pixi.sh/latest/deployment/authentication/",
+        },
+        new
+        {
+            name = "Upload",
+            content = new[]
+            {
+                "# A package, as conda-build or rattler-build writes it, to its subdir (noarch, linux-64, osx-arm64, win-64, ...)",
+                $"curl --fail-with-body -u {username}:{password} -T mypackage-1.0.0-h0_0.conda \\",
+                $"  {channelUrl}/noarch/",
+                "",
+                "# or with rattler-build, which uploads to the same path",
+                $"rattler-build upload artifactory --url {feedUrl} --channel conda \\",
+                $"  --username {username} --password {password} mypackage-1.0.0-h0_0.conda",
+            },
+            documentation = "https://rattler.build/latest/package_formats_and_channels/#uploading-packages",
+        },
+    };
+}
+
+<div class="bgt-narrow bgt-stack">
+    <div>
+        <h1>Connect</h1>
+        <p class="bgt-lead">Use this feed as a conda channel with conda, mamba or pixi.</p>
+    </div>
+
+    <div class="bgt-card bgt-card-body" style="padding: 16px">
+        <div class="form-label" style="margin-bottom: 8px">Channel URL · @feed.Name</div>
+        <div class="bgt-cmd bgt-cmd-value">
+            <code id="feed-channel-url">@channelUrl</code>
+            <button type="button" class="bgt-cmd-btn" title="Copy feed URL" data-copy-target="#feed-channel-url">
+                <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+            </button>
+        </div>
+    </div>
+
+    @if (authMode != AuthenticationMode.Legacy)
+    {
+        <div class="bgt-callout">
+            <icon name="lock" size="18" />
+            <div>
+                <div class="bgt-callout-title">Authentication required</div>
+                <div class="bgt-callout-body">
+                    <p>conda and mamba send the credentials in the channel URL; pixi keeps them per host with <code>pixi auth login</code>. Use the username @FeedAuthenticationService.TokenUsername (or your username) and a personal access token (PAT) as the password. Accounts without web sign-in get their token from an administrator.</p>
+                </div>
+                <a asp-page="/Account/Tokens" class="d-inline-block mt-2 fw-medium">Create a personal access token &rarr;</a>
+            </div>
+        </div>
+    }
+
+    @if (!hasMirrors)
+    {
+        <div class="bgt-callout">
+            <icon name="info" size="18" />
+            <div>
+                <div class="bgt-callout-title">This feed has no mirror</div>
+                <div class="bgt-callout-body"><p>It only serves packages uploaded to it, so the clients still install public packages from conda-forge. An administrator can add a mirror such as https://conda.anaconda.org/conda-forge to get public packages through this feed.</p></div>
+            </div>
+        </div>
+    }
+
+    <div class="bgt-card bgt-card-clip bgt-cmd-card" x-data="{ tabs: tabs, active: tabs[0] }">
+        <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="Client">
+            <template x-for="tab in tabs" :key="tab.name">
+                <button type="button" class="bgt-tab" role="tab" x-bind:class="{ active: active.name === tab.name }"
+                        x-bind:aria-selected="active.name === tab.name" x-text="tab.name" @@click="active = tab"></button>
+            </template>
+        </div>
+        <div class="bgt-cmd">
+            <code x-text="active.content.join('\n')"></code>
+            <button type="button" class="bgt-cmd-btn" @@click="window.pagetto.copy(active.content.join('\n'), $el)">
+                <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+            </button>
+        </div>
+        <div class="bgt-card-foot">
+            For more information, see the
+            <a target="_blank" rel="noopener noreferrer" x-bind:href="active.documentation">documentation &#x2197;</a>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    let tabs = @Json.Serialize(tabs);
+</script>

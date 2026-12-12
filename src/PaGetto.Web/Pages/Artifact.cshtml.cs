@@ -17,6 +17,7 @@ using PaGetto.Core.Cargo;
 using PaGetto.Core.CocoaPods;
 using PaGetto.Core.Composer;
 using PaGetto.Core.Conan;
+using PaGetto.Core.Conda;
 using PaGetto.Core.Cran;
 using PaGetto.Core.Configuration;
 using PaGetto.Core.Entities;
@@ -217,6 +218,11 @@ public class ArtifactModel : PageModel
     public IReadOnlyList<ConanRevisionSummary> ConanRevisions { get; private set; } = [];
 
     /// <summary>
+    /// The manifest of a conda version, with the index entries of its package files. Null on feeds of other types.
+    /// </summary>
+    public CondaManifest CondaManifest { get; private set; }
+
+    /// <summary>
     /// The manifest of a Terraform module or provider version. Null on feeds of other types.
     /// </summary>
     public TerraformManifest TerraformManifest { get; private set; }
@@ -397,6 +403,10 @@ public class ArtifactModel : PageModel
             Name = ConanManifest.Name is { } conanName
                 ? ConanManifest.User == null ? conanName : $"{conanName}@{ConanManifest.User}/{ConanManifest.Channel}"
                 : Name;
+        }
+        else if (feed.Type == FeedType.Conda)
+        {
+            CondaManifest = CondaManifest.Parse(Version.MetadataJson);
         }
         else if (feed.Type == FeedType.Terraform)
         {

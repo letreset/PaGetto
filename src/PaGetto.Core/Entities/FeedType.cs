@@ -130,4 +130,12 @@ public enum FeedType
     /// version, are its <see cref="ArtifactFile"/> rows.
     /// </summary>
     Terraform = 19,
+
+    /// <summary>
+    /// Conda packages (a conda channel: the <c>repodata.json</c> index of each subdir and the
+    /// <c>.conda</c> and <c>.tar.bz2</c> package files), stored in the <see cref="Artifact"/> tables:
+    /// a package version is a version, and its package files (one per build and subdir) are its
+    /// <see cref="ArtifactFile"/> rows.
+    /// </summary>
+    Conda = 20,
 }

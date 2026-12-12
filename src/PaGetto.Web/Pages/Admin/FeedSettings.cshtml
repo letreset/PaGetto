@@ -30,7 +30,7 @@
                 </label>
                 <div>
                     <label for="@(idPrefix)PackageSource" class="form-label">Package source URL</label>
-                    <input id="@(idPrefix)PackageSource" name="@(prefix).PackageSource" value="@mirror.PackageSource" type="url" class="form-control mono mirror-source" placeholder="@(Model.Feed?.Type switch { FeedType.Pub => "https://pub.dev", FeedType.Npm => "https://registry.npmjs.org", FeedType.Maven => "https://repo.maven.apache.org/maven2", FeedType.PyPI => "https://pypi.org/simple", FeedType.Cargo => "https://index.crates.io", FeedType.Go => "https://proxy.golang.org", FeedType.RubyGems => "https://rubygems.org", FeedType.Hex => "https://repo.hex.pm", FeedType.Composer => "https://repo.packagist.org", FeedType.CocoaPods => "https://cdn.cocoapods.org", FeedType.Swift => "https://registry.example.com", FeedType.Cran => "https://cloud.r-project.org", FeedType.Vsix => "https://www.vsixgallery.com/feed/", FeedType.VsCode => "https://open-vsx.org/vscode/gallery", FeedType.Ivy => "https://repo.scala-sbt.org/scalasbt/sbt-plugin-releases", FeedType.Oci => "https://registry-1.docker.io", FeedType.Generic => "https://downloads.example.com/releases", FeedType.Conan => "https://center2.conan.io", FeedType.Terraform => "https://registry.opentofu.org", _ => "https://api.nuget.org/v3/index.json" })" required />
+                    <input id="@(idPrefix)PackageSource" name="@(prefix).PackageSource" value="@mirror.PackageSource" type="url" class="form-control mono mirror-source" placeholder="@(Model.Feed?.Type switch { FeedType.Pub => "https://pub.dev", FeedType.Npm => "https://registry.npmjs.org", FeedType.Maven => "https://repo.maven.apache.org/maven2", FeedType.PyPI => "https://pypi.org/simple", FeedType.Cargo => "https://index.crates.io", FeedType.Go => "https://proxy.golang.org", FeedType.RubyGems => "https://rubygems.org", FeedType.Hex => "https://repo.hex.pm", FeedType.Composer => "https://repo.packagist.org", FeedType.CocoaPods => "https://cdn.cocoapods.org", FeedType.Swift => "https://registry.example.com", FeedType.Cran => "https://cloud.r-project.org", FeedType.Vsix => "https://www.vsixgallery.com/feed/", FeedType.VsCode => "https://open-vsx.org/vscode/gallery", FeedType.Ivy => "https://repo.scala-sbt.org/scalasbt/sbt-plugin-releases", FeedType.Oci => "https://registry-1.docker.io", FeedType.Generic => "https://downloads.example.com/releases", FeedType.Conan => "https://center2.conan.io", FeedType.Terraform => "https://registry.opentofu.org", FeedType.Conda => "https://conda.anaconda.org/conda-forge", _ => "https://api.nuget.org/v3/index.json" })" required />
                 </div>
                 <div class="bgt-mirror-fields">
                     <div>
@@ -549,6 +549,15 @@
                             Listings only show stored files. Files uploaded to this feed come first.
                         </p>
                     }
+                    else if (Model.Feed?.Type == FeedType.Conda)
+                    {
+                        <p>
+                            Conda channels such as https://conda.anaconda.org/conda-forge, or the channel URL of another conda feed. Each mirror's
+                            index of a subdir is read whole and merged into this feed's index; of the mirrors, the first that has a package file
+                            serves it. A package file is stored on its first download, checked against the mirror's checksum, with the mirror's
+                            index entry. The mirrors' packages of a name with a version uploaded to this feed are not served.
+                        </p>
+                    }
                     else if (Model.Feed?.Type == FeedType.Terraform)
                     {
                         <p>
@@ -620,13 +629,13 @@
                 </div>
             </div>
 
-            @if (Model.Feed?.Type is FeedType.RubyGems or FeedType.Cran or FeedType.Vsix or FeedType.CocoaPods)
+            @if (Model.Feed?.Type is FeedType.RubyGems or FeedType.Cran or FeedType.Vsix or FeedType.CocoaPods or FeedType.Conda)
             {
                 <div class="bgt-setting">
                     <div class="bgt-setting-label">
                         <label asp-for="UpstreamIndexCacheSeconds">Upstream index cache</label>
                         <div class="bgt-setting-help">
-                            How long each mirror's whole index (@(Model.Feed.Type switch { FeedType.RubyGems => "/versions", FeedType.Cran => "PACKAGES.gz", FeedType.Vsix => "the gallery feed", _ => "the index shards" })) and this feed's index built from it
+                            How long each mirror's whole index (@(Model.Feed.Type switch { FeedType.RubyGems => "/versions", FeedType.Cran => "PACKAGES.gz", FeedType.Vsix => "the gallery feed", FeedType.Conda => "repodata.json of each subdir", _ => "the index shards" })) and this feed's index built from it
                             are reused before asking the upstreams again. Empty uses the upstream listing cache. 0 turns the cache off.
                         </div>
                     </div>

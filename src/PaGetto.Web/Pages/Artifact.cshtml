@@ -4,6 +4,7 @@
 @using Microsoft.Extensions.Options
 @using PaGetto.Core.CocoaPods
 @using PaGetto.Core.Conan
+@using PaGetto.Core.Conda
 @using PaGetto.Core.Configuration
 @using PaGetto.Core.Cran
 @using PaGetto.Core.Entities
@@ -92,6 +93,7 @@
     var isOci = feed.Type == FeedType.Oci;
     var isConan = feed.Type == FeedType.Conan;
     var isTerraform = feed.Type == FeedType.Terraform;
+    var isConda = feed.Type == FeedType.Conda;
     var isYanked = isPyPI || isCargo || isRubyGems;
 
     // A Maven package is named groupId:artifactId.
@@ -149,11 +151,12 @@
         ?? Model.CranManifest?.Dependencies
         ?? Model.IvyManifest?.Dependencies
         ?? Model.VsixManifest?.Dependencies.Select(d => KeyValuePair.Create(d.Id, d.Version ?? "")).ToList()
-        ?? VsCodeDependencies(vsCode);
+        ?? VsCodeDependencies(vsCode)
+        ?? CondaDependencies(Model.CondaManifest);
     var links = Model.Pubspec?.Links ?? Model.NpmManifest?.Links ?? Model.MavenPom?.Links ?? Model.PyPIManifest?.Links ?? Model.CargoManifest?.Links
         ?? Model.RubyGemsManifest?.Links ?? Model.HexManifest?.Links ?? Model.ComposerManifest?.Links
         ?? Model.CocoaPodsManifest?.Links ?? Model.SwiftManifest?.Links ?? Model.CranManifest?.Links
-        ?? Model.IvyManifest?.Links ?? VsixLinks(Model.VsixManifest) ?? VsCodeLinks(vsCode) ?? OciLinks(oci) ?? ConanLinks(Model.ConanManifest);
+        ?? Model.IvyManifest?.Links ?? VsixLinks(Model.VsixManifest) ?? VsCodeLinks(vsCode) ?? OciLinks(oci) ?? ConanLinks(Model.ConanManifest) ?? CondaLinks(Model.CondaManifest);
     var license = Model.NpmManifest?.License ?? Model.MavenPom?.License ?? Model.PyPIManifest?.License ?? Model.CargoManifest?.License
         ?? Model.RubyGemsManifest?.License
         ?? (Model.HexManifest?.Licenses.Count > 0 ? string.Join(", ", Model.HexManifest.Licenses) : null)
@@ -162,6 +165,7 @@
         ?? Model.CranManifest?.License
         ?? Model.IvyManifest?.License
         ?? Model.ConanManifest?.License
+        ?? Model.CondaManifest?.License
         ?? oci?.Annotations.GetValueOrDefault(OciAnnotations.Licenses);
     var topics = Model.Pubspec?.Topics ?? Model.NpmManifest?.Keywords ?? Model.PyPIManifest?.Keywords ?? Model.CargoManifest?.Keywords
         ?? Model.ComposerManifest?.Keywords ?? Model.VsixManifest?.Tags
@@ -314,6 +318,14 @@
         installTabs.Add(new InstallTab { Name = "conanfile.py", Content = ["def requirements(self):", $"    self.requires(\"{conanReference}\")"] });
         installTabs.Add(new InstallTab { Name = "conan install", Content = [$"conan install --requires=\"{conanReference}\" -r {feed.Slug}"] });
     }
+    else if (isConda)
+    {
+        // The channel is the feed's conda/ URL, which the Connect page adds with its credentials.
+        var channel = $"{feedUrl}/conda";
+        installTabs.Add(new InstallTab { Name = "conda", Content = [$"conda install -c {channel} {name}={version}"] });
+        installTabs.Add(new InstallTab { Name = "mamba", Content = [$"mamba install -c {channel} {name}={version}"] });
+        installTabs.Add(new InstallTab { Name = "pixi", Content = [$"pixi add \"{name}=={version}\""] });
+    }
     else if (isTerraform)
     {
         // The host resolves to the feed through the discovery document or a host block (see Connect).
@@ -432,6 +444,10 @@
                 {
                     await TabButton("files", "Files", Model.Files.Count);
                 }
+                @if (isConda)
+                {
+                    await TabButton("files", "Files", Model.CondaManifest.Files.Count);
+                }
                 @if (isConan)
                 {
                     await TabButton("revisions", "Revisions", Model.ConanRevisions.Count);
@@ -503,6 +519,38 @@
                                         <td class="mono"><a href="@fileUrl">@file.FileName</a></td>
                                         <td>@file.Size.ToFileSize()</td>
                                         <td class="mono" title="@hash">@hash[..12]&hellip;</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+
+            @if (isConda)
+            {
+                <div class="bgt-tab-body" x-show="tab === 'files'" x-cloak role="tabpanel">
+                    <div class="bgt-table-wrap">
+                        <table class="bgt-table">
+                            <thead>
+                                <tr>
+                                    <th>File</th>
+                                    <th>Subdir</th>
+                                    <th>Build</th>
+                                    <th>Size</th>
+                                    <th>SHA-256</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var file in Model.CondaManifest.Files)
+                                {
+                                    var hash = file.Sha256 ?? "";
+                                    <tr>
+                                        <td class="mono"><a href="@feedUrl/conda/@file.Subdir/@Uri.EscapeDataString(file.FileName)">@file.FileName</a></td>
+                                        <td class="mono">@file.Subdir</td>
+                                        <td class="mono">@file.Build</td>
+                                        <td>@((file.Size ?? 0).ToFileSize())</td>
+                                        <td class="mono" title="@hash">@hash[..Math.Min(12, hash.Length)]&hellip;</td>
                                     </tr>
                                 }
                             </tbody>
@@ -1033,6 +1081,38 @@
         }
 
         return links;
+    }
+
+    // The home, development and documentation links of a conda package's about.json.
+    private static IReadOnlyDictionary<string, string> CondaLinks(CondaManifest manifest)
+    {
+        if (manifest == null)
+        {
+            return null;
+        }
+
+        var links = new Dictionary<string, string>();
+        foreach (var (key, value) in new[] { ("homepage", manifest.Home), ("repository", manifest.DevUrl), ("documentation", manifest.DocUrl) })
+        {
+            if (VsixManifest.GetLink(value) is { } link)
+            {
+                links[key] = link;
+            }
+        }
+
+        return links;
+    }
+
+    // The dependencies of a conda version's builds: a match specification is "name version build".
+    private static IReadOnlyList<KeyValuePair<string, string>> CondaDependencies(CondaManifest manifest)
+    {
+        return manifest?.Files
+            .SelectMany(f => f.Depends)
+            .Distinct(StringComparer.Ordinal)
+            .Select(d => d.Split(' ', 2))
+            .Select(d => KeyValuePair.Create(d[0], d.Length > 1 ? d[1] : ""))
+            .OrderBy(d => d.Key, StringComparer.Ordinal)
+            .ToList();
     }
 
     // The links of an extension's manifest that are http or https URLs.

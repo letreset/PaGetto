@@ -9,7 +9,7 @@ namespace PaGetto.Web.Helper;
 public static class FeedTypeNames
 {
     /// <summary>
-    /// The name of the ecosystem, e.g. "NuGet", "Dart", "npm", "Maven", "Python", "Rust", "Go", "Ruby", "Hex", "PHP", "CocoaPods", "Swift", "R", "Ivy", "VSIX", "VS Code", "OCI", "Generic", "Conan" or "Terraform".
+    /// The name of the ecosystem, e.g. "NuGet", "Dart", "npm", "Maven", "Python", "Rust", "Go", "Ruby", "Hex", "PHP", "CocoaPods", "Swift", "R", "Ivy", "VSIX", "VS Code", "OCI", "Generic", "Conan", "Terraform" or "Conda".
     /// </summary>
     public static string GetDisplayName(FeedType type)
     {
@@ -34,6 +34,7 @@ public static class FeedTypeNames
             FeedType.Generic => "Generic",
             FeedType.Conan => "Conan",
             FeedType.Terraform => "Terraform",
+            FeedType.Conda => "Conda",
             _ => "NuGet",
         };
     }
@@ -45,7 +46,7 @@ public static class FeedTypeNames
     /// gem source URL of a RubyGems feed, the repository URL of a Hex feed, the repository URL of a
     /// Composer feed, the spec repository URL of a CocoaPods feed, the registry URL of a Swift feed, the
     /// repository URL of a CRAN feed, the repository URL of an Ivy feed, the gallery feed URL of a VSIX feed, the
-    /// gallery service URL of a VS Code feed, the registry prefix of an OCI feed (see <see cref="GetOciRegistry"/>), the files URL of a generic feed, the remote URL of a Conan feed, or the provider network mirror URL of a Terraform feed.
+    /// gallery service URL of a VS Code feed, the registry prefix of an OCI feed (see <see cref="GetOciRegistry"/>), the files URL of a generic feed, the remote URL of a Conan feed, the provider network mirror URL of a Terraform feed, or the channel URL of a conda feed.
     /// </summary>
     /// <param name="type">The feed's type.</param>
     /// <param name="feedUrl">The feed's root URL, e.g. <c>https://example.com/feeds/internal</c>.</param>
@@ -74,6 +75,7 @@ public static class FeedTypeNames
             FeedType.Generic => feedUrl + "/files/",
             FeedType.Conan => feedUrl + "/conan",
             FeedType.Terraform => feedUrl + "/terraform/mirror/v1/",
+            FeedType.Conda => feedUrl + "/conda",
             _ => feedUrl + "/v3/index.json",
         };
     }

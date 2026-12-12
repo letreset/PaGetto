@@ -131,6 +131,12 @@
     return;
 }
 
+@if (FeedContext.CurrentFeed.Type == FeedType.Conda)
+{
+    <partial name="_ConnectConda" />
+    return;
+}
+
 @if (FeedContext.CurrentFeed.Type == FeedType.Terraform)
 {
     <partial name="_ConnectTerraform" />
