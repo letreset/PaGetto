@@ -18,7 +18,9 @@
     <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
     <PackageReference Include="Novell.Directory.Ldap.NETStandard" />
     <PackageReference Include="NuGet.Protocol" />
+    <PackageReference Include="SharpZipLib" />
     <PackageReference Include="YamlDotNet" />
+    <PackageReference Include="ZstdSharp.Port" />
   </ItemGroup>
 
   <ItemGroup>

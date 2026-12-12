@@ -59,6 +59,7 @@ const sidebars: SidebarsConfig = {
         'generic',
         'conan',
         'terraform',
+        'conda',
       ],
     },
     {

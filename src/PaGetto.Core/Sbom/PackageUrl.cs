@@ -34,6 +34,7 @@ public static class PackageUrl
             FeedType.Oci => "oci",
             FeedType.Generic => "generic",
             FeedType.Conan => "conan",
+            FeedType.Conda => "conda",
             _ => null,
         };
     }

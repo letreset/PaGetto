@@ -16,6 +16,7 @@ using PaGetto.Core.Cargo;
 using PaGetto.Core.CocoaPods;
 using PaGetto.Core.Composer;
 using PaGetto.Core.Conan;
+using PaGetto.Core.Conda;
 using PaGetto.Core.Cran;
 using PaGetto.Core.Configuration;
 using PaGetto.Core.Content;
@@ -131,6 +132,7 @@ public static partial class DependencyInjectionExtensions
     private static void AddPaGettoServices(this IServiceCollection services)
     {
         services.TryAddSingleton<ArtifactIndexCache>();
+        services.TryAddSingleton<CondaIndexFiles>();
         services.TryAddSingleton<IFrameworkCompatibilityService, FrameworkCompatibilityService>();
         services.TryAddSingleton<IPackageDownloadsSource, PackageDownloadsJsonSource>();
 
@@ -217,6 +219,8 @@ public static partial class DependencyInjectionExtensions
         services.TryAddTransient<ConanUpstreamClient>();
         services.TryAddTransient<ITerraformRegistryService, TerraformRegistryService>();
         services.TryAddTransient<TerraformUpstreamClient>();
+        services.TryAddTransient<ICondaChannelService, CondaChannelService>();
+        services.TryAddTransient<CondaUpstreamClient>();
         services.TryAddTransient<IPyPIPackageService, PyPIPackageService>();
         services.TryAddTransient<PyPIUpstreamClient>();
         services.TryAddTransient<ICargoPackageService, CargoPackageService>();

@@ -5,6 +5,7 @@ using PaGetto.Core.Cargo;
 using PaGetto.Core.CocoaPods;
 using PaGetto.Core.Composer;
 using PaGetto.Core.Conan;
+using PaGetto.Core.Conda;
 using PaGetto.Core.Cran;
 using PaGetto.Core.Entities;
 using PaGetto.Core.Go;
@@ -51,6 +52,7 @@ public static class ArtifactVersionOrder
             FeedType.Cran => CranVersion.StringComparer,
             FeedType.Vsix => VsixVersion.StringComparer,
             FeedType.Conan => ConanVersion.StringComparer,
+            FeedType.Conda => CondaVersion.StringComparer,
 
             // Module and provider versions are semantic versions, ordered like crate versions.
             FeedType.Terraform => CargoVersion.StringComparer,

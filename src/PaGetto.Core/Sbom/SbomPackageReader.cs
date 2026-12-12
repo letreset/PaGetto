@@ -5,6 +5,7 @@ using PaGetto.Core.Cargo;
 using PaGetto.Core.CocoaPods;
 using PaGetto.Core.Composer;
 using PaGetto.Core.Conan;
+using PaGetto.Core.Conda;
 using PaGetto.Core.Cran;
 using PaGetto.Core.Entities;
 using PaGetto.Core.Generic;
@@ -159,6 +160,18 @@ public static class SbomPackageReader
             case FeedType.Conan:
                 var conan = ConanManifest.Parse(manifest);
                 (name, license) = (conan.Name, conan.License);
+                break;
+
+            case FeedType.Conda:
+                var conda = CondaManifest.Parse(manifest);
+                (name, license) = (conda.Name, conda.License);
+
+                // Each build declares its own dependencies; a specification is "name version build".
+                dependencies = conda.Files
+                    .SelectMany(f => f.Depends)
+                    .Distinct(StringComparer.Ordinal)
+                    .Select(d => d.Split(' ', 2))
+                    .Select(d => KeyValuePair.Create(d[0], d.Length > 1 ? d[1] : null));
                 break;
 
             case FeedType.Terraform:

@@ -39,6 +39,7 @@ public class PaGettoEndpointBuilder
         MapGenericRoutes(endpoints);
         MapConanRoutes(endpoints);
         MapTerraformRoutes(endpoints);
+        MapCondaRoutes(endpoints);
         MapPromotionRoutes(endpoints);
         MapSbomRoutes(endpoints);
     }
@@ -849,6 +850,27 @@ public class PaGettoEndpointBuilder
             name: null,
             pattern: "cran/src/contrib/{file}",
             defaults: new { controller = "CranRepository", action = "Upload" },
+            constraints: new { httpMethod = new HttpMethodRouteConstraint("PUT") });
+    }
+
+    /// <summary>
+    /// The conda channel of conda feeds: the index of each subdir and the package files, and an
+    /// upload of package files to their path. It is at <c>conda/</c> under the feed, clear of the
+    /// pages of the web UI; clients add <c>https://server/feeds/{slug}/conda</c> as a channel.
+    /// See: https://docs.conda.io/projects/conda-build/en/stable/concepts/generating-index.html
+    /// </summary>
+    public void MapCondaRoutes(IEndpointRouteBuilder endpoints)
+    {
+        endpoints.MapControllerRoute(
+            name: null,
+            pattern: "conda/{subdir}/{file}",
+            defaults: new { controller = "CondaChannel", action = "ChannelFile" },
+            constraints: new { httpMethod = new HttpMethodRouteConstraint("GET", "HEAD") });
+
+        endpoints.MapControllerRoute(
+            name: null,
+            pattern: "conda/{subdir}/{file}",
+            defaults: new { controller = "CondaChannel", action = "Upload" },
             constraints: new { httpMethod = new HttpMethodRouteConstraint("PUT") });
     }
 
