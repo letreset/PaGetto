@@ -69,6 +69,51 @@ public class PromotionIntegrationTests : IDisposable
         Assert.Equal(HttpStatusCode.OK, copy.StatusCode);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task PromotesAGenericFile(bool move)
+    {
+        const string path = "tools/app.zip";
+        byte[] content = [1, 2, 3];
+        await _app.CreateGenericFeedAsync(Staging);
+        await _app.CreateGenericFeedAsync(Release);
+        await _client.UploadAsync(Staging, path, content);
+        var stored = Assert.Single(await GetStoredVersionsAsync(path));
+        Assert.NotNull(stored.ContentHash);
+
+        using var response = await PromoteAsync(path, stored.Version, Release, move);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(content, await _client.GetByteArrayAsync(GenericTestClient.Url(Release, path)));
+        using var source = await _client.GetAsync(GenericTestClient.Url(Staging, path));
+        Assert.Equal(move ? HttpStatusCode.NotFound : HttpStatusCode.OK, source.StatusCode);
+        Assert.All(await GetStoredVersionsAsync(path), v => Assert.Equal((stored.ContentHash, stored.Size), (v.ContentHash, v.Size)));
+    }
+
+    [Fact]
+    public async Task PromotesATerraformModule()
+    {
+        const string module = "acme/network/aws";
+        await _app.CreateTerraformFeedAsync(Staging);
+        await _app.CreateTerraformFeedAsync(Release);
+        var archive = TerraformTestClient.ModuleArchive();
+        await _client.PublishModuleAsync(Staging, module, "1.0.0", archive);
+        var stored = Assert.Single(await GetStoredVersionsAsync(module));
+        Assert.NotNull(stored.ContentHash);
+
+        using var response = await PromoteAsync(module, "1.0.0", Release, move: false);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var download = await _client.GetAsync(TerraformTestClient.ModuleUrl(Release, module, "1.0.0/download"));
+        var location = Assert.Single(download.Headers.GetValues("X-Terraform-Get"));
+        Assert.Equal(archive, await _client.GetByteArrayAsync(TerraformTestClient.Local(location)));
+
+        var versions = await GetStoredVersionsAsync(module);
+        Assert.Equal(2, versions.Length);
+        Assert.All(versions, v => Assert.Equal((stored.ContentHash, stored.Size, true), (v.ContentHash, v.Size, v.HasReadme)));
+    }
+
     [Fact]
     public async Task RefusesAVersionTheTargetHas()
     {
@@ -151,16 +196,21 @@ public class PromotionIntegrationTests : IDisposable
 
     private Task<HttpResponseMessage> PromoteAsync(string target, bool move)
     {
-        return _client.PostAsJsonAsync(
-            $"feeds/{Staging}/api/v1/promote",
-            new { packageId = Package, version = "1.0.0", targetFeed = target, move });
+        return PromoteAsync(Package, "1.0.0", target, move);
     }
 
-    private async Task<ArtifactVersion[]> GetStoredVersionsAsync()
+    private Task<HttpResponseMessage> PromoteAsync(string package, string version, string target, bool move)
+    {
+        return _client.PostAsJsonAsync(
+            $"feeds/{Staging}/api/v1/promote",
+            new { packageId = package, version, targetFeed = target, move });
+    }
+
+    private async Task<ArtifactVersion[]> GetStoredVersionsAsync(string package = Package)
     {
         using var scope = _app.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<IContext>();
-        return await context.ArtifactVersions.Where(v => v.Artifact.Name == Package).ToArrayAsync();
+        return await context.ArtifactVersions.Where(v => v.Artifact.Name == package).ToArrayAsync();
     }
 
     private async Task<AuditEvent[]> GetAuditEventsAsync(string eventName)

@@ -23,7 +23,7 @@ public class StorageConsistencyChecker
 
     // The ecosystems that store a version as files below files/ rather than as an archive. A
     // version of these needs every file the database lists, and some content in any case.
-    private static readonly HashSet<FeedType> FileFeedTypes =
+    internal static readonly HashSet<FeedType> FileFeedTypes =
     [
         FeedType.Maven,
         FeedType.Ivy,

@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using NuGet.Versioning;
 using PaGetto.Core.Artifacts;
+using PaGetto.Core.Backup;
 using PaGetto.Core.Entities;
 using PaGetto.Core.Indexing;
 using PaGetto.Core.Storage;
@@ -174,9 +175,9 @@ public class PromotionService
 
         var files = await _artifacts.FindFilesAsync(source.Id, name, stored.Version, cancellationToken);
 
-        // Only a version with a content hash has an archive; the versions of Maven, Ivy, PyPI,
-        // RubyGems and VS Code have files instead, and a CocoaPods pod may have neither.
-        using (var archive = stored.ContentHash == null
+        // The ecosystems that store files have no archive, even when the version has a content hash
+        // (generic files, Terraform modules). A CocoaPods pod may have neither, and then has no hash.
+        using (var archive = stored.ContentHash == null || StorageConsistencyChecker.FileFeedTypes.Contains(source.Type)
             ? null
             : await CopyToTempFileAsync(await _artifactStorage.GetArchiveStreamAsync(source.Slug, name, stored.Version, cancellationToken), cancellationToken))
         {
