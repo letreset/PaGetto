@@ -146,9 +146,37 @@ public class BackgroundJobMonitor
     }
 
     /// <summary>
-    /// Waits for <paramref name="delay"/>, or less if an administrator starts the job.
+    /// Ends the wait of a job in <see cref="WaitForNextRunAsync"/> because it has something to do,
+    /// without an administrator's request. Does nothing when there is no such job.
     /// </summary>
-    /// <returns>True if an administrator started the job.</returns>
+    public void Wake(string name)
+    {
+        lock (_jobs)
+        {
+            var job = Find(name);
+            if (job != null && job.RunSignal.CurrentCount == 0)
+            {
+                job.RunSignal.Release();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Whether an administrator asked for a run that has not started yet.
+    /// </summary>
+    public bool IsRunRequested(string name)
+    {
+        lock (_jobs)
+        {
+            return Find(name)?.RunRequested == true;
+        }
+    }
+
+    /// <summary>
+    /// Waits for <paramref name="delay"/>, or less if an administrator starts the job or
+    /// <see cref="Wake"/> is called.
+    /// </summary>
+    /// <returns>True if the wait ended early.</returns>
     public async Task<bool> WaitForNextRunAsync(string name, TimeSpan delay, CancellationToken cancellationToken)
     {
         SemaphoreSlim signal;

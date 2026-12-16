@@ -169,6 +169,7 @@
         <a href="#retention">Retention</a>
         <a href="#mirrors">Mirrors</a>
         <a href="#webhook">Webhook</a>
+        <a href="#replication">Replication</a>
         }
         else
         {
@@ -760,6 +761,118 @@
                     }
                 </div>
             </div>
+        </section>
+
+        <section id="replication" class="bgt-card bgt-card-clip">
+            <div class="bgt-section-head">
+                <div>
+                    <h2>Replication</h2>
+                    <p>
+                        Keeps this feed and a feed of the same type on another PaGetto server in sync: versions are copied
+                        as stored, and unlisted, relisted and deleted with the source. Packages only one of them has stay.
+                    </p>
+                </div>
+            </div>
+            @if (Model.Feed.ReplicationMode != null)
+            {
+                <div class="bgt-setting">
+                    <div class="bgt-setting-label"><span class="title">Last replication</span></div>
+                    <div class="bgt-setting-control" id="replication-status">
+                        @if (Model.Feed.ReplicationLastRunUtc is DateTime lastRun)
+                        {
+                            <span class="@(Model.Feed.ReplicationLastFailed ? "text-danger" : null)">@(Model.Feed.ReplicationLastFailed ? "Failed" : "Succeeded")</span>
+                            @Html.DisplayDate(lastRun, lastRun.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture))
+                            <div class="bgt-setting-help text-break">@Model.Feed.ReplicationLastResult</div>
+                        }
+                        else
+                        {
+                            <span>Not yet. It starts in a moment; reload the page to see the result.</span>
+                        }
+                    </div>
+                </div>
+            }
+            <div class="bgt-setting">
+                <div class="bgt-setting-label"><label asp-for="ReplicationMode">Direction</label></div>
+                <div class="bgt-setting-control">
+                    <select asp-for="ReplicationMode" class="form-select">
+                        <option value="">Not replicated</option>
+                        <option value="@ReplicationMode.Pull">Pull: this feed follows the other one</option>
+                        <option value="@ReplicationMode.Push">Push: this feed's changes are sent to the other one</option>
+                    </select>
+                </div>
+            </div>
+            <div class="bgt-setting">
+                <div class="bgt-setting-label">
+                    <label asp-for="ReplicationUrl">The other feed's URL</label>
+                </div>
+                <div class="bgt-setting-control">
+                    <input asp-for="ReplicationUrl" type="url" class="form-control mono" maxlength="1000" placeholder="https://packages.example.com/feeds/@Model.Feed.Slug" />
+                    <span asp-validation-for="ReplicationUrl" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="bgt-setting">
+                <div class="bgt-setting-label">
+                    <label asp-for="ReplicationTokenNew">Token</label>
+                    <div class="bgt-setting-help">
+                        A personal access token (or an API key) of the other server. Pull needs the pull permission on its
+                        feed, push needs pull, push and delete.
+                    </div>
+                </div>
+                <div class="bgt-setting-control">
+                    <input asp-for="ReplicationTokenNew" type="password" class="form-control" maxlength="1000" autocomplete="new-password" placeholder="@(Model.HasReplicationToken ? "Leave blank to keep existing" : "Optional")" />
+                </div>
+            </div>
+            <div class="bgt-setting">
+                <div class="bgt-setting-label">
+                    <label asp-for="ReplicationUsername">Username</label>
+                    <div class="bgt-setting-help">Only to sign in with a username and the token as its password.</div>
+                </div>
+                <div class="bgt-setting-control">
+                    <input asp-for="ReplicationUsername" class="form-control" maxlength="256" autocomplete="off" placeholder="Optional" />
+                </div>
+            </div>
+            <div class="bgt-setting">
+                <div class="bgt-setting-label">
+                    <label asp-for="ReplicationIntervalMinutes">Full comparison every</label>
+                    <div class="bgt-setting-help">Besides the replications that changes start.</div>
+                </div>
+                <div class="bgt-setting-control">
+                    <div class="bgt-with-unit">
+                        <input asp-for="ReplicationIntervalMinutes" type="number" min="1" class="form-control bgt-num" placeholder="@PaGetto.Core.Replication.FeedReplicator.DefaultIntervalMinutes" />
+                        <span class="bgt-unit">minutes</span>
+                    </div>
+                    <span asp-validation-for="ReplicationIntervalMinutes" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="bgt-setting">
+                <div class="bgt-setting-label">
+                    <label asp-for="ReplicationWebhookSecretNew">Webhook secret (pull)</label>
+                    <div class="bgt-setting-help">
+                        Lets the other feed's webhook start a replication. Set the same secret there, with the URL of this
+                        feed followed by <code>/api/v1/replication/notify</code>.
+                    </div>
+                </div>
+                <div class="bgt-setting-control">
+                    <input asp-for="ReplicationWebhookSecretNew" type="password" class="form-control" maxlength="256" autocomplete="new-password" placeholder="@(Model.HasReplicationWebhookSecret ? "Leave blank to keep existing" : "Optional")" />
+                </div>
+            </div>
+            @if (Model.Feed.ReplicationMode != null)
+            {
+                <div class="bgt-setting">
+                    <div class="bgt-setting-label">
+                        <span class="title">Copy everything again</span>
+                        <div class="bgt-setting-help">
+                            A version deleted from the target stays deleted until it changes at the source. This copies those too, once.
+                        </div>
+                    </div>
+                    <div class="bgt-setting-control">
+                        <label class="form-check">
+                            <input asp-for="ReplicateEverything" type="checkbox" class="form-check-input" />
+                            <span class="form-check-label">With the next replication</span>
+                        </label>
+                    </div>
+                </div>
+            }
         </section>
         }
         else

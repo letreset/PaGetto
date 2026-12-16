@@ -114,6 +114,7 @@ public class ArtifactDatabase : IArtifactDatabase
     {
         feedId = await GetTargetAsync(feedId, name, version.Version, cancellationToken);
         version.NormalizedVersion = Normalize(version.Version);
+        version.ChangedAtUtc = _time.UtcNow;
 
         // A version in the recycle bin doesn't count as existing: it makes room for the new one.
         // ArtifactPublisher removes its content first; the ecosystems that store a version's
@@ -177,8 +178,9 @@ public class ArtifactDatabase : IArtifactDatabase
     {
         feedId = await GetTargetAsync(feedId, name, version, cancellationToken);
 
+        var now = _time.UtcNow;
         var updated = await Versions(feedId, name, version)
-            .ExecuteUpdateAsync(s => s.SetProperty(v => v.Listed, listed), cancellationToken);
+            .ExecuteUpdateAsync(s => s.SetProperty(v => v.Listed, listed).SetProperty(v => v.ChangedAtUtc, now), cancellationToken);
 
         return await RaiseRevisionIfAsync(feedId, updated > 0);
     }
@@ -187,9 +189,10 @@ public class ArtifactDatabase : IArtifactDatabase
     {
         feedId = await GetTargetAsync(feedId, name, version, cancellationToken);
 
+        var now = _time.UtcNow;
         var updated = await Versions(feedId, name, version)
             .ExecuteUpdateAsync(
-                s => s.SetProperty(v => v.Listed, listed).SetProperty(v => v.MetadataJson, metadataJson),
+                s => s.SetProperty(v => v.Listed, listed).SetProperty(v => v.MetadataJson, metadataJson).SetProperty(v => v.ChangedAtUtc, now),
                 cancellationToken);
 
         return await RaiseRevisionIfAsync(feedId, updated > 0);
@@ -199,9 +202,10 @@ public class ArtifactDatabase : IArtifactDatabase
     {
         feedId = await GetTargetAsync(feedId, name, version, cancellationToken);
 
+        var now = _time.UtcNow;
         var updated = await Versions(feedId, name, version)
             .ExecuteUpdateAsync(
-                s => s.SetProperty(v => v.Description, description).SetProperty(v => v.MetadataJson, metadataJson),
+                s => s.SetProperty(v => v.Description, description).SetProperty(v => v.MetadataJson, metadataJson).SetProperty(v => v.ChangedAtUtc, now),
                 cancellationToken);
 
         return await RaiseRevisionIfAsync(feedId, updated > 0);
@@ -300,8 +304,9 @@ public class ArtifactDatabase : IArtifactDatabase
         }
 
         // A single UPDATE statement, so files added at the same time are all counted.
+        var now = _time.UtcNow;
         await Versions(feedId, name, version)
-            .ExecuteUpdateAsync(s => s.SetProperty(v => v.Size, v => v.Files.Sum(f => f.Size)), cancellationToken);
+            .ExecuteUpdateAsync(s => s.SetProperty(v => v.Size, v => v.Files.Sum(f => f.Size)).SetProperty(v => v.ChangedAtUtc, now), cancellationToken);
         await RaiseRevisionAsync(feedId);
 
         return true;
@@ -329,8 +334,9 @@ public class ArtifactDatabase : IArtifactDatabase
         _context.ArtifactFiles.RemoveRange(removed);
         await _context.SaveChangesAsync(cancellationToken);
 
+        var now = _time.UtcNow;
         await Versions(feedId, name, version)
-            .ExecuteUpdateAsync(s => s.SetProperty(v => v.Size, v => v.Files.Sum(f => f.Size)), cancellationToken);
+            .ExecuteUpdateAsync(s => s.SetProperty(v => v.Size, v => v.Files.Sum(f => f.Size)).SetProperty(v => v.ChangedAtUtc, now), cancellationToken);
         await RaiseRevisionAsync(feedId);
 
         return removed.Count;
@@ -409,12 +415,13 @@ public class ArtifactDatabase : IArtifactDatabase
     public async Task<bool> RestoreDeletedVersionAsync(Guid feedId, string name, string version, CancellationToken cancellationToken)
     {
         var normalizedVersion = Normalize(version);
+        var now = _time.UtcNow;
         var restored = await _context.ArtifactVersions
             .IgnoreQueryFilters()
             .Where(v => v.Artifact.FeedId == feedId && v.Artifact.Name == name)
             .Where(v => v.NormalizedVersion == normalizedVersion && v.DeletedAtUtc != null)
             .ExecuteUpdateAsync(
-                s => s.SetProperty(v => v.DeletedAtUtc, (DateTime?)null).SetProperty(v => v.DeletedBy, (string)null),
+                s => s.SetProperty(v => v.DeletedAtUtc, (DateTime?)null).SetProperty(v => v.DeletedBy, (string)null).SetProperty(v => v.ChangedAtUtc, now),
                 cancellationToken);
 
         return await RaiseRevisionIfAsync(feedId, restored > 0);
@@ -565,6 +572,10 @@ public class ArtifactDatabase : IArtifactDatabase
             try
             {
                 await _context.SaveChangesAsync(cancellationToken);
+
+                var now = _time.UtcNow;
+                await Versions(feedId, name, version)
+                    .ExecuteUpdateAsync(s => s.SetProperty(v => v.ChangedAtUtc, now), cancellationToken);
                 await RaiseRevisionAsync(feedId);
 
                 return true;

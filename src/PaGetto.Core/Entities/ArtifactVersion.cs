@@ -65,6 +65,12 @@ public class ArtifactVersion
     public DateTime Published { get; set; }
 
     /// <summary>
+    /// When the version was stored or last changed (listed, unlisted, its metadata, files or tags),
+    /// for exporting the changes since a date (see <see cref="Transfer.BundleService"/>).
+    /// </summary>
+    public DateTime ChangedAtUtc { get; set; }
+
+    /// <summary>
     /// When the version was last matched against the vulnerability database, or null if it hasn't
     /// been yet. Versions that were never scanned, or not for a while, are scanned in the background.
     /// </summary>

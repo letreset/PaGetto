@@ -48,6 +48,8 @@ public class PackageDatabase : IPackageDatabase
     {
         ArgumentNullException.ThrowIfNull(package);
 
+        package.ChangedAtUtc = _time.UtcNow;
+
         if (_groups?.GetMembersOrNull(package.FeedId) is { } members)
         {
             // A version fetched through a group's mirrors is stored in the group's mirror member.
@@ -285,6 +287,7 @@ public class PackageDatabase : IPackageDatabase
         if (package != null)
         {
             action(package);
+            package.ChangedAtUtc = _time.UtcNow;
             await _context.SaveChangesAsync(cancellationToken);
 
             return true;

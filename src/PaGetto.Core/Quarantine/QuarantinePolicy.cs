@@ -158,6 +158,7 @@ public partial class QuarantinePolicy
                     {
                         package.QuarantinedAtUtc = at;
                         package.QuarantineReason = reason;
+                        package.ChangedAtUtc = _time.UtcNow;
                     });
                 if (change != null)
                 {
@@ -193,6 +194,7 @@ public partial class QuarantinePolicy
                     {
                         version.QuarantinedAtUtc = at;
                         version.QuarantineReason = reason;
+                        version.ChangedAtUtc = _time.UtcNow;
                     });
                 if (change != null)
                 {

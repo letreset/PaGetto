@@ -94,6 +94,52 @@ public class Feed
     /// </summary>
     public string WebhookSecret { get; set; }
 
+    /// <summary>
+    /// Whether the feed follows a feed on another PaGetto server or sends its changes to one
+    /// (see <see cref="Replication.FeedReplicator"/>); null for neither.
+    /// </summary>
+    public ReplicationMode? ReplicationMode { get; set; }
+
+    /// <summary>
+    /// The URL of the feed on the other server, e.g. <c>https://packages.example.com/feeds/internal</c>.
+    /// </summary>
+    public string ReplicationUrl { get; set; }
+
+    /// <summary>
+    /// The username sent to the other server with <see cref="ReplicationToken"/> as the password,
+    /// or null to send the token as an API key.
+    /// </summary>
+    public string ReplicationUsername { get; set; }
+
+    /// <summary>
+    /// The token (or API key or password) sent to the other server.
+    /// </summary>
+    public string ReplicationToken { get; set; }
+
+    /// <summary>
+    /// How often the feed is compared with the other server's in full, or null for
+    /// <see cref="Replication.FeedReplicator.DefaultIntervalMinutes"/>.
+    /// </summary>
+    public int? ReplicationIntervalMinutes { get; set; }
+
+    /// <summary>
+    /// The secret of the other feed's webhook, which starts a replication of a feed that follows it;
+    /// null to refuse webhooks.
+    /// </summary>
+    public string ReplicationWebhookSecret { get; set; }
+
+    /// <summary>
+    /// When the feed was last replicated, whether that succeeded or not.
+    /// </summary>
+    public DateTime? ReplicationLastRunUtc { get; set; }
+
+    /// <summary>
+    /// What the last replication did, or why it failed.
+    /// </summary>
+    public string ReplicationLastResult { get; set; }
+
+    public bool ReplicationLastFailed { get; set; }
+
     public DateTime CreatedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }
 

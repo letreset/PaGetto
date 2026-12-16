@@ -143,6 +143,9 @@ namespace PaGetto.Database.SqlServer.Migrations
                         .HasMaxLength(4000)
                         .HasColumnType("nvarchar(4000)");
 
+                    b.Property<DateTime>("ChangedAtUtc")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("ContentHash")
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)");
@@ -316,6 +319,40 @@ namespace PaGetto.Database.SqlServer.Migrations
 
                     b.Property<int?>("QuarantineSeverity")
                         .HasColumnType("int");
+
+                    b.Property<int?>("ReplicationIntervalMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("ReplicationLastFailed")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("ReplicationLastResult")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime?>("ReplicationLastRunUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ReplicationMode")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ReplicationToken")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("ReplicationUrl")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("ReplicationUsername")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("ReplicationWebhookSecret")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
 
                     b.Property<bool?>("RetentionDeletePrereleasesOfOlderMajors")
                         .HasColumnType("bit");
@@ -658,6 +695,9 @@ namespace PaGetto.Database.SqlServer.Migrations
                         .HasMaxLength(4000)
                         .HasColumnType("nvarchar(4000)");
 
+                    b.Property<DateTime>("ChangedAtUtc")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Copyright")
                         .HasMaxLength(4000)
                         .HasColumnType("nvarchar(4000)");
@@ -998,6 +1038,45 @@ namespace PaGetto.Database.SqlServer.Migrations
                     b.ToTable("PersonalAccessTokens");
                 });
 
+            modelBuilder.Entity("PaGetto.Core.Entities.ReplicatedItem", b =>
+                {
+                    b.Property<int>("Key")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Key"));
+
+                    b.Property<Guid>("FeedId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Item")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Listed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.HasKey("Key");
+
+                    b.HasIndex("FeedId");
+
+                    b.ToTable("ReplicatedItems");
+                });
+
             modelBuilder.Entity("PaGetto.Core.Entities.TargetFramework", b =>
                 {
                     b.Property<int>("Key")
@@ -1264,6 +1343,15 @@ namespace PaGetto.Database.SqlServer.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PaGetto.Core.Entities.ReplicatedItem", b =>
+                {
+                    b.HasOne("PaGetto.Core.Entities.Feed", null)
+                        .WithMany()
+                        .HasForeignKey("FeedId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("PaGetto.Core.Entities.TargetFramework", b =>

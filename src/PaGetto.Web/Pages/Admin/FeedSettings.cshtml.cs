@@ -9,6 +9,7 @@ using PaGetto.Core.Authentication;
 using PaGetto.Core.Configuration;
 using PaGetto.Core.Entities;
 using PaGetto.Core.Feeds;
+using PaGetto.Core.Replication;
 using PaGetto.Core.Retention;
 using PaGetto.Web.Audit;
 using Microsoft.AspNetCore.Authorization;
@@ -26,6 +27,8 @@ public class FeedSettingsModel : PageModel
     private readonly WebAuditLog _audit;
     private readonly IFeedStorageUsageService _storageUsage;
     private readonly RetentionCleaner _retention;
+    private readonly FeedReplicator _replicator;
+    private readonly ReplicationTrigger _replicationTrigger;
 
     public FeedSettingsModel(
         IFeedService feedService,
@@ -33,13 +36,17 @@ public class FeedSettingsModel : PageModel
         IOptions<PaGettoOptions> options,
         WebAuditLog audit,
         IFeedStorageUsageService storageUsage,
-        RetentionCleaner retention)
+        RetentionCleaner retention,
+        FeedReplicator replicator,
+        ReplicationTrigger replicationTrigger)
     {
         _feedService = feedService ?? throw new ArgumentNullException(nameof(feedService));
         _userService = userService ?? throw new ArgumentNullException(nameof(userService));
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
         _storageUsage = storageUsage ?? throw new ArgumentNullException(nameof(storageUsage));
         _retention = retention ?? throw new ArgumentNullException(nameof(retention));
+        _replicator = replicator ?? throw new ArgumentNullException(nameof(replicator));
+        _replicationTrigger = replicationTrigger ?? throw new ArgumentNullException(nameof(replicationTrigger));
         GlobalOptions = options?.Value ?? throw new ArgumentNullException(nameof(options));
     }
 
@@ -182,6 +189,42 @@ public class FeedSettingsModel : PageModel
     public bool QuarantineMaliciousPackages { get; set; }
 
     /// <summary>
+    /// Whether the feed follows a feed on another server or is pushed to one; null for neither.
+    /// </summary>
+    [BindProperty]
+    public ReplicationMode? ReplicationMode { get; set; }
+
+    [BindProperty]
+    public string ReplicationUrl { get; set; }
+
+    [BindProperty]
+    public string ReplicationUsername { get; set; }
+
+    /// <summary>
+    /// A new token; empty keeps the existing one, which is never shown.
+    /// </summary>
+    [BindProperty]
+    public string ReplicationTokenNew { get; set; }
+
+    [BindProperty]
+    public int? ReplicationIntervalMinutes { get; set; }
+
+    /// <summary>
+    /// A new webhook secret; empty keeps the existing one, which is never shown.
+    /// </summary>
+    [BindProperty]
+    public string ReplicationWebhookSecretNew { get; set; }
+
+    /// <summary>
+    /// Whether the next replication copies versions deleted from the target again.
+    /// </summary>
+    [BindProperty]
+    public bool ReplicateEverything { get; set; }
+
+    public bool HasReplicationToken { get; set; }
+    public bool HasReplicationWebhookSecret { get; set; }
+
+    /// <summary>
     /// The members of a group feed, in the order they are read.
     /// </summary>
     [BindProperty]
@@ -267,6 +310,14 @@ public class FeedSettingsModel : PageModel
         WebhookSecretNew = null;
         RemoveWebhookSecret = false;
 
+        ReplicationMode = feed.ReplicationMode;
+        ReplicationUrl = feed.ReplicationUrl;
+        ReplicationUsername = feed.ReplicationUsername;
+        ReplicationTokenNew = null;
+        ReplicationIntervalMinutes = feed.ReplicationIntervalMinutes;
+        ReplicationWebhookSecretNew = null;
+        ReplicateEverything = false;
+
         // Secrets (Password/Token) are NOT populated; use the "leave blank to keep" pattern
         Mirrors = feed.Mirrors
             .OrderBy(m => m.SortOrder)
@@ -291,6 +342,8 @@ public class FeedSettingsModel : PageModel
     private void SetSecretIndicators(Feed feed)
     {
         HasWebhookSecret = !string.IsNullOrEmpty(feed.WebhookSecret);
+        HasReplicationToken = !string.IsNullOrEmpty(feed.ReplicationToken);
+        HasReplicationWebhookSecret = !string.IsNullOrEmpty(feed.ReplicationWebhookSecret);
 
         foreach (var input in Mirrors)
         {
@@ -370,6 +423,54 @@ public class FeedSettingsModel : PageModel
 
         foreach (var mirror in mirrors.Where(m => !Feed.Mirrors.Contains(m)))
             Feed.Mirrors.Add(mirror);
+    }
+
+    /// <summary>
+    /// Applies the posted replication settings to the feed.
+    /// </summary>
+    /// <returns>True if the feed is replicated with another feed, or in another direction, than before.</returns>
+    private bool ApplyReplication()
+    {
+        var (mode, url) = (Feed.ReplicationMode, Feed.ReplicationUrl);
+
+        Feed.ReplicationMode = ReplicationMode;
+        if (ReplicationMode == null)
+        {
+            Feed.ReplicationUrl = null;
+            Feed.ReplicationUsername = null;
+            Feed.ReplicationToken = null;
+            Feed.ReplicationIntervalMinutes = null;
+            Feed.ReplicationWebhookSecret = null;
+            Feed.ReplicationLastRunUtc = null;
+            Feed.ReplicationLastResult = null;
+            Feed.ReplicationLastFailed = false;
+            return mode != null;
+        }
+
+        Feed.ReplicationUrl = ReplicationUrl.Trim();
+        Feed.ReplicationUsername = string.IsNullOrWhiteSpace(ReplicationUsername) ? null : ReplicationUsername.Trim();
+        Feed.ReplicationIntervalMinutes = ReplicationIntervalMinutes;
+
+        // The stored token is for the server it was entered for, and isn't sent to another one.
+        if (!string.IsNullOrEmpty(ReplicationTokenNew))
+        {
+            Feed.ReplicationToken = ReplicationTokenNew.Trim();
+        }
+        else if (url != Feed.ReplicationUrl)
+        {
+            Feed.ReplicationToken = null;
+        }
+
+        if (ReplicationMode != Core.Entities.ReplicationMode.Pull)
+        {
+            Feed.ReplicationWebhookSecret = null;
+        }
+        else if (!string.IsNullOrEmpty(ReplicationWebhookSecretNew))
+        {
+            Feed.ReplicationWebhookSecret = ReplicationWebhookSecretNew;
+        }
+
+        return mode != Feed.ReplicationMode || url != Feed.ReplicationUrl;
     }
 
     private static readonly HashSet<string> _blockedHeaderNames = new(StringComparer.OrdinalIgnoreCase)
@@ -547,9 +648,20 @@ public class FeedSettingsModel : PageModel
         }
 
         await ApplyMirrorsAsync();
+        var replicatesAnother = ApplyReplication();
 
         await _feedService.UpdateFeedAsync(Feed, cancellationToken);
-        await _audit.AdminAsync(HttpContext, "feed_settings_updated", Feed.Slug, $"mirrors={Feed.Mirrors.Count}");
+        if (replicatesAnother || ReplicateEverything)
+        {
+            await _replicator.ForgetAsync(Feed.Id, cancellationToken);
+        }
+
+        if (Feed.ReplicationMode is { } replicationMode)
+        {
+            _replicationTrigger.Request(Feed.Slug, replicationMode);
+        }
+
+        await _audit.AdminAsync(HttpContext, "feed_settings_updated", Feed.Slug, $"mirrors={Feed.Mirrors.Count} replication={Feed.ReplicationMode?.ToString() ?? "none"}");
 
         SuccessMessage = "Settings saved.";
         PopulateFromFeed(Feed);
@@ -627,6 +739,16 @@ public class FeedSettingsModel : PageModel
                 || (webhookUri.Scheme != Uri.UriSchemeHttps && webhookUri.Scheme != Uri.UriSchemeHttp)))
         {
             ModelState.AddModelError(nameof(WebhookUrl), "The webhook URL must be an absolute http or https URL.");
+        }
+
+        ValidateOverride(ReplicationMode == null, nameof(ReplicationIntervalMinutes), ReplicationIntervalMinutes, 1,
+            "The interval must be at least 1 minute, or empty for the default.");
+        if (ReplicationMode != null
+            && (!Uri.TryCreate(ReplicationUrl?.Trim(), UriKind.Absolute, out var replicationUri)
+                || (replicationUri.Scheme != Uri.UriSchemeHttps && replicationUri.Scheme != Uri.UriSchemeHttp)
+                || replicationUri.Query.Length + replicationUri.Fragment.Length > 0))
+        {
+            ModelState.AddModelError(nameof(ReplicationUrl), "The other feed's URL must be an absolute http or https URL.");
         }
 
         for (var i = 0; i < Mirrors.Count; i++)

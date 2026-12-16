@@ -1,5 +1,7 @@
 # Backup and restore
 
+To copy packages between servers rather than a whole install, see [Replication and air-gapped transfer](replication.md).
+
 A PaGetto install has two halves: the **database** (feeds, package versions, accounts, permissions, tokens) and the **storage** (the package files, and `dataprotection/keyring.xml`, which protects sign-in cookies). Back them up together. If they are copied at different moments, a restore can end up with package versions whose files are missing, or files that nothing points at.
 
 The rule that keeps them consistent: **back up the database first, then the storage.** PaGetto never replaces stored package content, so a storage copy taken after the database holds every file the database copy points at. Files added in between are extra, and harmless. Only a version deleted in between can be missing after a restore; the `check` command below finds it.

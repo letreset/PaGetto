@@ -11,6 +11,7 @@ public interface IContext
 
     DbSet<Feed> Feeds { get; set; }
     DbSet<FeedGroupMember> FeedGroupMembers { get; set; }
+    DbSet<ReplicatedItem> ReplicatedItems { get; set; }
     DbSet<Package> Packages { get; set; }
     DbSet<PackageDependency> PackageDependencies { get; set; }
     DbSet<TargetFramework> TargetFrameworks { get; set; }

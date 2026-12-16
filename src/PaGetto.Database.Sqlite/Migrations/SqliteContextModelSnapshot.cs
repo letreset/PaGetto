@@ -130,6 +130,9 @@ namespace PaGetto.Database.Sqlite.Migrations
                         .HasMaxLength(4000)
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime>("ChangedAtUtc")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("ContentHash")
                         .HasMaxLength(128)
                         .HasColumnType("TEXT");
@@ -303,6 +306,40 @@ namespace PaGetto.Database.Sqlite.Migrations
 
                     b.Property<int?>("QuarantineSeverity")
                         .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ReplicationIntervalMinutes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("ReplicationLastFailed")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("ReplicationLastResult")
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("ReplicationLastRunUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("ReplicationMode")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ReplicationToken")
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ReplicationUrl")
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ReplicationUsername")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ReplicationWebhookSecret")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
 
                     b.Property<bool?>("RetentionDeletePrereleasesOfOlderMajors")
                         .HasColumnType("INTEGER");
@@ -631,6 +668,9 @@ namespace PaGetto.Database.Sqlite.Migrations
 
                     b.Property<string>("CachedFrom")
                         .HasMaxLength(4000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("ChangedAtUtc")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Copyright")
@@ -965,6 +1005,43 @@ namespace PaGetto.Database.Sqlite.Migrations
                     b.ToTable("PersonalAccessTokens");
                 });
 
+            modelBuilder.Entity("PaGetto.Core.Entities.ReplicatedItem", b =>
+                {
+                    b.Property<int>("Key")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("FeedId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Item")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Listed")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Key");
+
+                    b.HasIndex("FeedId");
+
+                    b.ToTable("ReplicatedItems");
+                });
+
             modelBuilder.Entity("PaGetto.Core.Entities.TargetFramework", b =>
                 {
                     b.Property<int>("Key")
@@ -1227,6 +1304,15 @@ namespace PaGetto.Database.Sqlite.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PaGetto.Core.Entities.ReplicatedItem", b =>
+                {
+                    b.HasOne("PaGetto.Core.Entities.Feed", null)
+                        .WithMany()
+                        .HasForeignKey("FeedId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("PaGetto.Core.Entities.TargetFramework", b =>
