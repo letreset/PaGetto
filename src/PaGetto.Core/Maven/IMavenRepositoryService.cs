@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -33,6 +34,7 @@ public interface IMavenRepositoryService
     /// <param name="path">The path.</param>
     /// <param name="content">The uploaded content.</param>
     /// <param name="maxBytes">The most a file may have.</param>
+    /// <param name="publishedAtUtc">When a file copied from another server was published there; null for now.</param>
     /// <param name="cancellationToken">A token to cancel the task.</param>
-    Task<MavenPutResult> PutAsync(Feed feed, MavenPath path, Stream content, long maxBytes, CancellationToken cancellationToken);
+    Task<MavenPutResult> PutAsync(Feed feed, MavenPath path, Stream content, long maxBytes, DateTime? publishedAtUtc, CancellationToken cancellationToken);
 }

@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 
 namespace PaGetto.Core.PyPI;
@@ -36,4 +37,9 @@ public sealed class PyPIUpload
     /// The hex MD5 the client computed (<c>md5_digest</c>), or null.
     /// </summary>
     public string Md5Digest { get; init; }
+
+    /// <summary>
+    /// When the file was published elsewhere, for one copied from another server; null for now.
+    /// </summary>
+    public DateTime? PublishedAtUtc { get; init; }
 }

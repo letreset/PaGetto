@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
+using PaGetto.Core.Artifacts;
 using PaGetto.Core.Entities;
 
 namespace PaGetto.Core.Npm;
@@ -72,6 +73,24 @@ public interface INpmPackageService
     /// <param name="maxTarballBytes">The largest tarball the feed accepts.</param>
     /// <param name="cancellationToken">A token to cancel the task.</param>
     Task<NpmResult> PublishAsync(Feed feed, string name, JsonElement body, long maxTarballBytes, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Stores a version copied from another registry, unless the feed has it. Unlike a published
+    /// version it may be deprecated, and have a name from before npm required lowercase names.
+    /// </summary>
+    /// <param name="feed">The feed.</param>
+    /// <param name="archive">What was read from the tarball.</param>
+    /// <param name="manifest">The version's manifest, as the other registry has it.</param>
+    /// <param name="tarball">The tarball, which must be seekable.</param>
+    /// <param name="publishedAtUtc">When the version was published; null for now.</param>
+    /// <param name="cancellationToken">A token to cancel the task.</param>
+    Task<ArtifactAddResult> ImportAsync(
+        Feed feed,
+        NpmArchive archive,
+        JsonObject manifest,
+        Stream tarball,
+        DateTime? publishedAtUtc,
+        CancellationToken cancellationToken);
 
     /// <summary>
     /// Applies a changed package document, as <c>npm deprecate</c> and <c>npm unpublish</c> send

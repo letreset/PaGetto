@@ -52,6 +52,8 @@ sidebar_position: 1
 - Pick **Artifactory** if you need container images, generic file repositories or Linux packages next to your language packages, virtual repositories that combine several sources, or its enterprise features (replication, security scanning, a vendor support contract).
 - Pick **PaGetto** if your packages are in the formats it hosts, and you want something free and small to run, with per-feed permissions, mirrors and retention without a commercial license.
 
+To move, copy your NuGet, npm, Maven and PyPI repositories with the [import command](../Import/artifactory-nexus.md).
+
 :::note
 
 Details about Artifactory can change between editions and releases. Check the [JFrog documentation](https://jfrog.com/help/) for the current feature set.

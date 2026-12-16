@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using PaGetto.Core.Authentication;
 using PaGetto.Core.Configuration;
 using PaGetto.Core.Feeds;
+using PaGetto.Core.Migration;
 using PaGetto.Core.Upstream;
 using PaGetto.Web.Extensions;
 using McMaster.Extensions.CommandLineUtils;
@@ -49,6 +50,9 @@ public partial class Program
                     await importer.ImportAsync(cancellationToken);
                 });
             });
+
+            AddRepositoryImportCommand(import, host, RepositoryManager.Artifactory);
+            AddRepositoryImportCommand(import, host, RepositoryManager.Nexus);
         });
 
         AddBackupCommands(app, host);

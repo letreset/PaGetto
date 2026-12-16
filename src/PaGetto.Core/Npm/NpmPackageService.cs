@@ -329,6 +329,31 @@ public partial class NpmPackageService : INpmPackageService
         return NpmResult.Success(version);
     }
 
+    public async Task<ArtifactAddResult> ImportAsync(
+        Feed feed,
+        NpmArchive archive,
+        JsonObject manifest,
+        Stream tarball,
+        DateTime? publishedAtUtc,
+        CancellationToken cancellationToken)
+    {
+        tarball.Position = 0;
+        var hashes = await NpmTarballHashes.ComputeAsync(tarball, cancellationToken);
+
+        return await IndexAsync(
+            feed,
+            NpmPackageName.Normalize(archive.Name),
+            archive.Version,
+            manifest,
+            archive.Readme,
+            tarball,
+            hashes,
+            cachedFrom: null,
+            published: publishedAtUtc ?? _time.UtcNow,
+            listed: string.IsNullOrEmpty(GetString(manifest, "deprecated")),
+            cancellationToken);
+    }
+
     public async Task<NpmResult> UpdateAsync(
         Feed feed,
         string name,

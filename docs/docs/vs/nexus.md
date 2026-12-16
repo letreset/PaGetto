@@ -54,6 +54,8 @@ sidebar_position: 4
 - Pick **Nexus** if you need container images, raw file repositories or Linux packages next to your language packages, or group repositories that combine several sources.
 - Pick **PaGetto** if your packages are in the formats it hosts (including Hex, Ivy and Visual Studio extensions, which Nexus lacks), and you want something small and free to run without usage limits, with per-feed permissions, Entra ID sign-in, mirrors and retention built in.
 
+To move, copy your NuGet, npm, Maven and PyPI repositories with the [import command](../Import/artifactory-nexus.md).
+
 :::note
 
 Details about Nexus Repository can change between editions and releases. Check the [Sonatype documentation](https://help.sonatype.com/) for the current feature set and limits.

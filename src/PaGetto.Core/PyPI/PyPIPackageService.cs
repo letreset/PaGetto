@@ -240,10 +240,10 @@ public partial class PyPIPackageService : IPyPIPackageService
                 }
             }
 
-            var now = _time.UtcNow;
-            await EnsureVersionAsync(feed, name, version, archive, cachedFrom: null, published: now, listed: true, cancellationToken);
+            var published = upload.PublishedAtUtc ?? _time.UtcNow;
+            await EnsureVersionAsync(feed, name, version, archive, cachedFrom: null, published, listed: true, cancellationToken);
 
-            if (await StoreAsync(feed, name, fileName, content, archive, now, cancellationToken) == null)
+            if (await StoreAsync(feed, name, fileName, content, archive, published, cancellationToken) == null)
             {
                 return new PyPIUploadResult
                 {

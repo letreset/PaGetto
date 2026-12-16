@@ -65,7 +65,7 @@ const sidebars: SidebarsConfig = {
     {
       type: 'category',
       label: 'Operations',
-      items: ['configuration', 'backup', 'replication', 'upgrading', 'migrating-from-bagetter'],
+      items: ['configuration', 'backup', 'replication', 'upgrading', 'migrating-from-bagetter', 'Import/artifactory-nexus'],
     },
     {
       type: 'category',
