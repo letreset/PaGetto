@@ -1,13 +1,30 @@
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using PaGetto.Database.MySql;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
 namespace PaGetto.Tests;
 
+/// <summary>
+/// The migrations run against the server in <c>PAGETTO_TEST_MYSQL</c>, e.g. <c>Server=localhost;User=root;Password=…</c>.
+/// </summary>
 public class MySqlContextTests
 {
+    public class RunMigrationsAsync
+    {
+        private const string ServerVariable = "PAGETTO_TEST_MYSQL";
+
+        [DatabaseFact(ServerVariable)]
+        public async Task AppliesEveryMigration_ToNewDatabase()
+        {
+            await MigrationTest.AppliesToNewDatabaseAsync<MySqlContext>(
+                ServerVariable,
+                (efOptions, pagettoOptions) => new MySqlContext(efOptions, pagettoOptions));
+        }
+    }
+
     public class OnModelCreating
     {
         private const int MaxRowSize = 65535;

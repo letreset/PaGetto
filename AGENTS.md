@@ -132,6 +132,7 @@ Docker defaults (`Dockerfile`): the `/data` volume holds packages, symbols and t
 ## Testing
 
 - The stack is xUnit + Moq. Integration tests use a temp-dir SQLite DB.
+- `MySqlContextTests`, `PostgreSqlContextTests` and `SqlServerContextTests` apply every migration to a new database on the server whose connection string is in `PAGETTO_TEST_MYSQL`, `PAGETTO_TEST_POSTGRESQL` or `PAGETTO_TEST_SQLSERVER`, and are skipped without it (CI sets them on ubuntu).
 - Name the outer class after the type under test: `<Type>Tests` in `PaGetto.Core.Tests`, `<Type>Facts` in `PaGetto.Web.Tests`.
 - Group each method's tests in a nested class named after the method, sharing a `FactsBase` (e.g. `PermissionServiceTests` → `public class CanPushAsync : FactsBase`). Don't use the old `The<Method>Method` naming.
 - `PaGettoApplication` (`tests/PaGetto.Tests/Support/PaGettoApplication.cs`) is the `WebApplicationFactory` host. It pins `SystemTime` to 2020-01-01. Pass `inMemoryConfiguration: dict => …` to override config, and seed data with `AddPackageAsync`/`AddSymbolPackageAsync`.
