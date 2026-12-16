@@ -77,7 +77,7 @@ public partial class MavenRepositoryService : IMavenRepositoryService
             : new MavenContent { Stream = new MemoryStream(metadata), ContentType = "application/xml" };
     }
 
-    public async Task<MavenPutResult> PutAsync(Feed feed, MavenPath path, Stream content, long maxBytes, CancellationToken cancellationToken)
+    public async Task<MavenPutResult> PutAsync(Feed feed, MavenPath path, Stream content, long maxBytes, DateTime? publishedAtUtc, CancellationToken cancellationToken)
     {
         if (path.Kind != MavenPathKind.File)
         {
@@ -149,11 +149,11 @@ public partial class MavenRepositoryService : IMavenRepositoryService
                 }
             }
 
-            var now = _time.UtcNow;
-            await EnsureVersionAsync(feed, path, manifest, cachedFrom: null, published: now, cancellationToken);
+            var published = publishedAtUtc ?? _time.UtcNow;
+            await EnsureVersionAsync(feed, path, manifest, cachedFrom: null, published, cancellationToken);
 
             await _storage.SaveFileAsync(feed.Slug, name, path.Version, path.FileName, file.Stream, cancellationToken);
-            if (!await _artifacts.AddOrReplaceFileAsync(feed.Id, name, path.Version, file.ToArtifactFile(path.FileName, now), cancellationToken))
+            if (!await _artifacts.AddOrReplaceFileAsync(feed.Id, name, path.Version, file.ToArtifactFile(path.FileName, published), cancellationToken))
             {
                 return new MavenPutResult { Status = MavenPutStatus.Conflict, Message = "The version was deleted while the file was uploaded." };
             }

@@ -122,7 +122,7 @@ public class MavenRepositoryController : Controller
         MavenPutResult result;
         try
         {
-            result = await _repository.PutAsync(feed, mavenPath, Request.Body, maxBytes, cancellationToken);
+            result = await _repository.PutAsync(feed, mavenPath, Request.Body, maxBytes, publishedAtUtc: null, cancellationToken);
         }
         catch (BadHttpRequestException e) when (e.StatusCode == StatusCodes.Status413PayloadTooLarge)
         {

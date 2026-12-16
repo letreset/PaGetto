@@ -30,6 +30,7 @@ using PaGetto.Core.Indexing;
 using PaGetto.Core.Ivy;
 using PaGetto.Core.Maven;
 using PaGetto.Core.Metadata;
+using PaGetto.Core.Migration;
 using PaGetto.Core.Notifications;
 using PaGetto.Core.Npm;
 using PaGetto.Core.Oci;
@@ -184,6 +185,8 @@ public static partial class DependencyInjectionExtensions
         services.TryAddScoped<PromotionService>();
         services.TryAddScoped<VersionTransfer>();
         services.TryAddScoped<BundleService>();
+        services.TryAddScoped<RepositoryFileStore>();
+        services.TryAddScoped<RepositoryImporter>();
         services.TryAddScoped<FeedInventoryReader>();
         services.TryAddScoped<LocalFeedEditor>();
         services.TryAddScoped<FeedReplicator>();

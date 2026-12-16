@@ -134,7 +134,7 @@ public class WebUiMavenFeedTests : IDisposable
             Assert.True(MavenPath.TryParse($"com/example/my-lib/{version}/{fileName}", out var path));
 
             using var stream = new MemoryStream(content);
-            var result = await repository.PutAsync(feed, path, stream, maxBytes: 1024 * 1024, CancellationToken.None);
+            var result = await repository.PutAsync(feed, path, stream, maxBytes: 1024 * 1024, publishedAtUtc: null, CancellationToken.None);
             Assert.Equal(MavenPutStatus.Success, result.Status);
         }
     }
