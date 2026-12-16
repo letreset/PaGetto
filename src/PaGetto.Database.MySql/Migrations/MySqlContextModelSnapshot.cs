@@ -154,7 +154,7 @@ namespace PaGetto.Database.MySql.Migrations
 
                     b.Property<string>("DeletedBy")
                         .HasMaxLength(4000)
-                        .HasColumnType("varchar(4000)");
+                        .HasColumnType("text");
 
                     b.Property<string>("Description")
                         .HasMaxLength(4000)

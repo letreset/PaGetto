@@ -11,6 +11,12 @@ namespace PaGetto.Database.MySql.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            // In 1.6.0 this migration failed on its last column, and MySQL doesn't roll back schema changes:
+            // remove the columns that attempt added, so a database it left behind can be migrated.
+            DropColumnIfExists(migrationBuilder, "Packages", "DeletedAtUtc");
+            DropColumnIfExists(migrationBuilder, "Packages", "DeletedBy");
+            DropColumnIfExists(migrationBuilder, "ArtifactVersions", "DeletedAtUtc");
+
             migrationBuilder.AddColumn<DateTime>(
                 name: "DeletedAtUtc",
                 table: "Packages",
@@ -34,7 +40,7 @@ namespace PaGetto.Database.MySql.Migrations
             migrationBuilder.AddColumn<string>(
                 name: "DeletedBy",
                 table: "ArtifactVersions",
-                type: "varchar(4000)",
+                type: "text",
                 maxLength: 4000,
                 nullable: true,
                 collation: "utf8mb4_unicode_ci");
@@ -76,6 +82,23 @@ namespace PaGetto.Database.MySql.Migrations
             migrationBuilder.DropColumn(
                 name: "DeletedBy",
                 table: "ArtifactVersions");
+        }
+
+        private static void DropColumnIfExists(MigrationBuilder migrationBuilder, string table, string column)
+        {
+            // MySQL has no DROP COLUMN IF EXISTS.
+            migrationBuilder.Sql(
+                $"""
+                SET @pagetto_sql = IF(
+                    EXISTS (
+                        SELECT 1 FROM `information_schema`.`COLUMNS`
+                        WHERE `TABLE_SCHEMA` = DATABASE() AND `TABLE_NAME` = '{table}' AND `COLUMN_NAME` = '{column}'),
+                    'ALTER TABLE `{table}` DROP COLUMN `{column}`',
+                    'DO 0');
+                PREPARE pagetto_statement FROM @pagetto_sql;
+                EXECUTE pagetto_statement;
+                DEALLOCATE PREPARE pagetto_statement;
+                """);
         }
     }
 }

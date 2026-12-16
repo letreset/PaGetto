@@ -63,6 +63,9 @@ public class MySqlContext : AbstractContext<MySqlContext>
             package.Property(p => p.Summary).HasColumnType("text");
             package.Property(p => p.Tags).HasColumnType("text");
         });
+
+        // ArtifactVersions has three other varchar(4000) columns, and a fourth one exceeds the limit.
+        modelBuilder.Entity<ArtifactVersion>().Property(v => v.DeletedBy).HasColumnType("text");
     }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
