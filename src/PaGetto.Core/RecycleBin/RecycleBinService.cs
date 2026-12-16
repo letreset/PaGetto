@@ -111,11 +111,12 @@ public partial class RecycleBinService
         bool restored;
         if (isNuGet)
         {
+            var now = _time.UtcNow;
             restored = await _context.Packages
                 .IgnoreQueryFilters()
                 .Where(p => p.Key == key && p.DeletedAtUtc != null)
                 .ExecuteUpdateAsync(
-                    s => s.SetProperty(p => p.DeletedAtUtc, (DateTime?)null).SetProperty(p => p.DeletedBy, (string)null),
+                    s => s.SetProperty(p => p.DeletedAtUtc, (DateTime?)null).SetProperty(p => p.DeletedBy, (string)null).SetProperty(p => p.ChangedAtUtc, now),
                     cancellationToken) > 0;
         }
         else

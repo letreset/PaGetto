@@ -117,7 +117,7 @@ public sealed class WebUiSession : IDisposable
     /// <paramref name="tokenPagePath"/> to take the token from another page.
     /// </summary>
     public async Task<HttpResponseMessage> PostFileAsync(
-        string pagePath, string handler, Stream file, string fileName, bool includeToken = true, string tokenPagePath = null)
+        string pagePath, string handler, Stream file, string fileName, bool includeToken = true, string tokenPagePath = null, string fieldName = "package")
     {
         var body = await GetStringAsync(tokenPagePath ?? pagePath);
         using var request = new HttpRequestMessage(HttpMethod.Post, $"{pagePath}?handler={handler}");
@@ -127,7 +127,7 @@ public sealed class WebUiSession : IDisposable
         }
 
         using var content = new MultipartFormDataContent();
-        content.Add(new StreamContent(file), "package", fileName);
+        content.Add(new StreamContent(file), fieldName, fileName);
         request.Content = content;
         return await Client.SendAsync(request);
     }

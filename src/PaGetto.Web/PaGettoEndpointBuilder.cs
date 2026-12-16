@@ -42,6 +42,7 @@ public class PaGettoEndpointBuilder
         MapCondaRoutes(endpoints);
         MapPromotionRoutes(endpoints);
         MapSbomRoutes(endpoints);
+        MapReplicationRoutes(endpoints);
     }
 
     public void MapPromotionRoutes(IEndpointRouteBuilder endpoints)
@@ -60,6 +61,29 @@ public class PaGettoEndpointBuilder
             pattern: "api/v1/sbom/{id}/{version}",
             defaults: new { controller = "Sbom", action = "CycloneDx" },
             constraints: new { httpMethod = new HttpMethodRouteConstraint("GET") });
+    }
+
+    public void MapReplicationRoutes(IEndpointRouteBuilder endpoints)
+    {
+        Map("inventory", "Inventory", "GET");
+        Map("versions", "GetVersion", "GET");
+        Map("versions", "PutVersion", "POST");
+        Map("versions", "DeleteVersion", "DELETE");
+        Map("listing", "SetListing", "PUT");
+        Map("tags", "SetTag", "PUT");
+        Map("tags", "RemoveTag", "DELETE");
+        Map("blobs", "GetBlob", "GET", "HEAD");
+        Map("blobs", "PutBlob", "PUT");
+        Map("notify", "Notify", "POST");
+
+        void Map(string path, string action, params string[] methods)
+        {
+            endpoints.MapControllerRoute(
+                name: $"{Routes.ReplicationRouteName}-{action}",
+                pattern: $"api/v1/replication/{path}",
+                defaults: new { controller = "Replication", action },
+                constraints: new { httpMethod = new HttpMethodRouteConstraint(methods) });
+        }
     }
 
     public void MapServiceIndexRoutes(IEndpointRouteBuilder endpoints)

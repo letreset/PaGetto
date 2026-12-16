@@ -14,6 +14,12 @@ public abstract class AbstractContext<TContext> : DbContext, IContext where TCon
     public const int DefaultMaxStringLength = 4000;
     public const int MaxWebhookSecretLength = 256;
 
+    /// <summary>
+    /// The length of a feed's replication URL, token and result. Shorter than the other texts, since
+    /// the columns of a MySQL row may not have more than 65535 bytes together.
+    /// </summary>
+    public const int MaxReplicationTextLength = 1000;
+
     public const int MaxPackageIdLength = 128;
     public const int MaxPackageVersionLength = 64;
     public const int MaxPackageMinClientVersionLength = 44;
@@ -68,6 +74,7 @@ public abstract class AbstractContext<TContext> : DbContext, IContext where TCon
     public DbSet<Feed> Feeds { get; set; }
     public DbSet<FeedMirror> FeedMirrors { get; set; }
     public DbSet<FeedGroupMember> FeedGroupMembers { get; set; }
+    public DbSet<ReplicatedItem> ReplicatedItems { get; set; }
     public DbSet<Package> Packages { get; set; }
     public DbSet<PackageDependency> PackageDependencies { get; set; }
     public DbSet<PackageType> PackageTypes { get; set; }
@@ -165,6 +172,7 @@ public abstract class AbstractContext<TContext> : DbContext, IContext where TCon
         builder.Entity<Feed>(BuildFeedEntity);
         builder.Entity<FeedMirror>(BuildFeedMirrorEntity);
         builder.Entity<FeedGroupMember>(BuildFeedGroupMemberEntity);
+        builder.Entity<ReplicatedItem>(BuildReplicatedItemEntity);
         builder.Entity<Package>(BuildPackageEntity);
         builder.Entity<PackageDependency>(BuildPackageDependencyEntity);
         builder.Entity<PackageType>(BuildPackageTypeEntity);
@@ -206,6 +214,23 @@ public abstract class AbstractContext<TContext> : DbContext, IContext where TCon
 
         feed.Property(f => f.WebhookSecret)
             .HasMaxLength(MaxWebhookSecretLength);
+
+        feed.Property(f => f.ReplicationUrl)
+            .HasMaxLength(MaxReplicationTextLength);
+
+        feed.Property(f => f.ReplicationUsername)
+            .HasMaxLength(MaxUsernameLength);
+
+        feed.Property(f => f.ReplicationToken)
+            .HasMaxLength(MaxReplicationTextLength);
+
+        feed.Property(f => f.ReplicationWebhookSecret)
+            .HasMaxLength(MaxWebhookSecretLength);
+
+        feed.Property(f => f.ReplicationLastResult)
+            .HasMaxLength(MaxReplicationTextLength);
+
+        feed.Property(f => f.ReplicationLastFailed).IsRequired().HasDefaultValue(false);
 
         feed.Property(f => f.SortOrder).IsRequired().HasDefaultValue(0);
         feed.Property(f => f.Type).IsRequired().HasDefaultValue(FeedType.NuGet);
@@ -254,6 +279,21 @@ public abstract class AbstractContext<TContext> : DbContext, IContext where TCon
             .WithMany()
             .HasForeignKey(m => m.MemberFeedId)
             .OnDelete(DeleteBehavior.Restrict);
+    }
+
+    private void BuildReplicatedItemEntity(EntityTypeBuilder<ReplicatedItem> item)
+    {
+        item.HasKey(i => i.Key);
+        item.HasIndex(i => i.FeedId);
+
+        item.Property(i => i.Name).HasMaxLength(MaxPackageIdLength).IsRequired();
+        item.Property(i => i.Item).HasMaxLength(MaxArtifactVersionLength).IsRequired();
+        item.Property(i => i.Value).HasMaxLength(MaxArtifactVersionLength).IsRequired();
+
+        item.HasOne<Feed>()
+            .WithMany()
+            .HasForeignKey(i => i.FeedId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 
     private void BuildPackageEntity(EntityTypeBuilder<Package> package)

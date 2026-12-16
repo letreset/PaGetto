@@ -12,6 +12,7 @@ public class NullContext : IContext
 
     public DbSet<Feed> Feeds { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
     public DbSet<FeedGroupMember> FeedGroupMembers { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+    public DbSet<ReplicatedItem> ReplicatedItems { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
     public DbSet<Package> Packages { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
     public DbSet<PackageDependency> PackageDependencies { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
     public DbSet<TargetFramework> TargetFrameworks { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }

@@ -6,6 +6,7 @@ public class Routes
     public const string UploadPackageRouteName = "upload-package";
     public const string PromoteRouteName = "promote";
     public const string SbomRouteName = "sbom";
+    public const string ReplicationRouteName = "replication";
     public const string UploadSymbolRouteName = "upload-symbol";
     public const string DeleteRouteName = "delete";
     public const string RelistRouteName = "relist";

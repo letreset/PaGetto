@@ -125,7 +125,8 @@ Administrators open these pages from the user menu. They share a tab row, so you
 | Vulnerabilities | The stored versions with known vulnerabilities across feeds, with filters and an export |
 | Malicious packages | The local copy of the malicious packages data, a lookup of a package in it, and the packages allowed although it lists them |
 | Quarantine | The versions that fail their feed's quarantine policy, to release or delete |
-| Background jobs | The jobs the server runs on its own with their last run, **Run now** for the retention cleanup, and the failed webhook deliveries to send again |
+| Export & import | Export package versions into a [bundle](replication.md#carry-packages-to-a-disconnected-server) and import one, for servers without a connection between them |
+| Background jobs | The jobs the server runs on its own with their last run, **Run now** for some of them, and the failed webhook deliveries to send again |
 | Audit log | The successful package actions and administration changes, with who made them, when and from which IP address |
 
 ### Feeds
@@ -162,7 +163,7 @@ Drag a feed by its handle to change the order. The order is saved right away, an
 
 ### Background jobs
 
-**Background jobs** lists the jobs the server runs on its own: the token expiry emails, the package metadata backfill, the [audit retention](configuration.md#audit-retention), the [retention cleanup](configuration.md#package-auto-deletion) (with the recycle bin purge), the [webhook](feeds.md#webhook) delivery, the [vulnerability scan](vulnerabilities.md), the [malicious packages](malicious-packages.md) refresh and the [release check](configuration.md#release-check). Each row shows when the job runs, when its last run started (in UTC), how long it took, and its result with a short summary, such as "Removed 12 versions, purged 3 from the recycle bin", the error of a failed run, or the setting that turns the job off. **Run now** starts the retention cleanup without waiting for the next hour.
+**Background jobs** lists the jobs the server runs on its own: the token expiry emails, the package metadata backfill, the [audit retention](configuration.md#audit-retention), the [retention cleanup](configuration.md#package-auto-deletion) (with the recycle bin purge), the [webhook](feeds.md#webhook) delivery, the [feed replication](replication.md), the [vulnerability scan](vulnerabilities.md), the [malicious packages](malicious-packages.md) refresh and the [release check](configuration.md#release-check). Each row shows when the job runs, when its last run started (in UTC), how long it took, and its result with a short summary, such as "Removed 12 versions, purged 3 from the recycle bin", the error of a failed run, or the setting that turns the job off. **Run now** starts a job such as the retention cleanup or the feed replication without waiting for its next run.
 
 **Failed webhook deliveries** lists the latest 100 package changes that could not be sent to their feed's webhook, newest first, with the feed, event, package and the error of the last attempt. **Retry** sends one again.
 

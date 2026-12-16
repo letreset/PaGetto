@@ -13,6 +13,7 @@ using PaGetto.Core.Extensions;
 using PaGetto.Core.Indexing;
 using PaGetto.Core.Notifications;
 using PaGetto.Core.Oci;
+using PaGetto.Core.Replication;
 using PaGetto.Core.Retention;
 using PaGetto.Core.Search;
 using PaGetto.Core.Storage;
@@ -90,6 +91,9 @@ public class Startup
 
         // Sends package changes to the webhooks of their feeds.
         services.AddHostedService<WebhookDeliveryService>();
+
+        // Brings the feeds that are replicated with another server up to date.
+        services.AddHostedService<ReplicationService>();
 
         // Matches stored versions against the OSV vulnerability database.
         services.AddHostedService<VulnerabilityScanService>();

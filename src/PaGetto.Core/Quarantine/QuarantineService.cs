@@ -115,7 +115,8 @@ public class QuarantineService
                 .ExecuteUpdateAsync(
                     s => s.SetProperty(p => p.QuarantinedAtUtc, (DateTime?)null)
                         .SetProperty(p => p.QuarantineReason, (string)null)
-                        .SetProperty(p => p.QuarantineReleasedAtUtc, now),
+                        .SetProperty(p => p.QuarantineReleasedAtUtc, now)
+                        .SetProperty(p => p.ChangedAtUtc, now),
                     cancellationToken);
         }
         else
@@ -126,7 +127,8 @@ public class QuarantineService
                 .ExecuteUpdateAsync(
                     s => s.SetProperty(v => v.QuarantinedAtUtc, (DateTime?)null)
                         .SetProperty(v => v.QuarantineReason, (string)null)
-                        .SetProperty(v => v.QuarantineReleasedAtUtc, now),
+                        .SetProperty(v => v.QuarantineReleasedAtUtc, now)
+                        .SetProperty(v => v.ChangedAtUtc, now),
                     cancellationToken);
             await _policy.RaiseArtifactRevisionAsync(entry.Feed.Id, cancellationToken);
         }

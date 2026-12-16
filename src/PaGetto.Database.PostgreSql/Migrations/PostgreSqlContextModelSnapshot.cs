@@ -144,6 +144,9 @@ namespace PaGetto.Database.PostgreSql.Migrations
                         .HasMaxLength(4000)
                         .HasColumnType("character varying(4000)");
 
+                    b.Property<DateTime>("ChangedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("ContentHash")
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
@@ -317,6 +320,40 @@ namespace PaGetto.Database.PostgreSql.Migrations
 
                     b.Property<int?>("QuarantineSeverity")
                         .HasColumnType("integer");
+
+                    b.Property<int?>("ReplicationIntervalMinutes")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("ReplicationLastFailed")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("ReplicationLastResult")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime?>("ReplicationLastRunUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("ReplicationMode")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ReplicationToken")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("ReplicationUrl")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("ReplicationUsername")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("ReplicationWebhookSecret")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
                     b.Property<bool?>("RetentionDeletePrereleasesOfOlderMajors")
                         .HasColumnType("boolean");
@@ -657,6 +694,9 @@ namespace PaGetto.Database.PostgreSql.Migrations
                         .HasMaxLength(4000)
                         .HasColumnType("character varying(4000)");
 
+                    b.Property<DateTime>("ChangedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Copyright")
                         .HasMaxLength(4000)
                         .HasColumnType("character varying(4000)");
@@ -995,6 +1035,45 @@ namespace PaGetto.Database.PostgreSql.Migrations
                     b.ToTable("PersonalAccessTokens");
                 });
 
+            modelBuilder.Entity("PaGetto.Core.Entities.ReplicatedItem", b =>
+                {
+                    b.Property<int>("Key")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Key"));
+
+                    b.Property<Guid>("FeedId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Item")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("Listed")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.HasKey("Key");
+
+                    b.HasIndex("FeedId");
+
+                    b.ToTable("ReplicatedItems");
+                });
+
             modelBuilder.Entity("PaGetto.Core.Entities.TargetFramework", b =>
                 {
                     b.Property<int>("Key")
@@ -1259,6 +1338,15 @@ namespace PaGetto.Database.PostgreSql.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PaGetto.Core.Entities.ReplicatedItem", b =>
+                {
+                    b.HasOne("PaGetto.Core.Entities.Feed", null)
+                        .WithMany()
+                        .HasForeignKey("FeedId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("PaGetto.Core.Entities.TargetFramework", b =>

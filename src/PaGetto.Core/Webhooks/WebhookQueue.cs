@@ -1,6 +1,8 @@
 using System;
 using System.Threading.Channels;
 using Microsoft.Extensions.Logging;
+using PaGetto.Core.Entities;
+using PaGetto.Core.Replication;
 
 namespace PaGetto.Core.Webhooks;
 
@@ -17,9 +19,13 @@ public partial class WebhookQueue
 
     private readonly Channel<WebhookEvent> _channel;
     private readonly ILogger<WebhookQueue> _logger;
+    private readonly ReplicationTrigger _replication;
 
-    public WebhookQueue(ILogger<WebhookQueue> logger)
+    /// <param name="logger">The logger.</param>
+    /// <param name="replication">Starts the replication of a changed feed to another server; null for none.</param>
+    public WebhookQueue(ILogger<WebhookQueue> logger, ReplicationTrigger replication = null)
     {
+        _replication = replication;
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _channel = Channel.CreateBounded<WebhookEvent>(
             new BoundedChannelOptions(Capacity) { SingleReader = true, FullMode = BoundedChannelFullMode.DropWrite },
@@ -33,6 +39,7 @@ public partial class WebhookQueue
         ArgumentNullException.ThrowIfNull(change);
 
         _channel.Writer.TryWrite(change);
+        _replication?.Request(change.FeedSlug, ReplicationMode.Push);
     }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Webhook event {Event} of feed {Feed} dropped: {Capacity} events are already waiting")]

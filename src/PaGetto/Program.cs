@@ -52,6 +52,7 @@ public partial class Program
         });
 
         AddBackupCommands(app, host);
+        AddBundleCommands(app, host);
 
         app.Option("--urls", "The URLs that PaGetto should bind to.", CommandOptionType.SingleValue);
 

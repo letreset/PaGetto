@@ -284,11 +284,29 @@ Add `RecycleBinRetentionDays: 30` to the `environment` of the `pagetto` service 
 | Q7 | `carol` | Internal > Contoso.Core > **Promote**, choose Experimental, check **Move**, **Promote** | "moving it needs the delete permission on this feed"; nothing changes |
 | Q8 | `alice` | Open `/admin/quarantine` | Redirected to the package list |
 
+## Admin > Export & import
+
+| # | Account | Steps | Expected |
+|---|---|---|---|
+| EI1 | `admin` | Open **Export & import** in the admin tabs (also in the user menu), check Internal and click **Export** | A `pagetto-bundle-….zip` is downloaded; the audit log has `bundle_exported` with target `internal` |
+| EI2 | `admin` | Delete a version of Contoso.Logging from Internal, then choose the file of EI1 under **Import** and click **Import** | "Added 1 versions and updated 0; … were there already." and the version is back with its page. The audit log has `bundle_imported` |
+| EI3 | `admin` | Export with the package `no-such-package`; import without a file, then with a `.zip` that is no bundle | "No version matches, so there is nothing to export.", "Choose a bundle to import." and a message that the archive is not a PaGetto bundle |
+| EI4 | `alice` | Open `/admin/transfer` | Redirected to the package list |
+
+## Feed settings > Replication
+
+| # | Account | Steps | Expected |
+|---|---|---|---|
+| RP1 | `admin` | Create the NuGet feed `copy`. In its settings set **Replication** to Pull, the URL `http://localhost:8080/feeds/internal` and a token of `admin`; save and reload after a few seconds | **Last replication** is Succeeded with the number of copied versions, and the feed has the packages of Internal. The token is not shown again |
+| RP2 | `admin` | Unlist a version and delete another in Internal, then **Run now** on Feed replication in **Background jobs** | Both changes are in `copy`; its settings say "1 listed or unlisted; 1 deleted" |
+| RP3 | `admin` | Save with the URL `internal`, then with the interval 0 | Nothing is saved; the messages are next to the fields |
+| RP4 | `admin` | Save with the URL `http://localhost:8080/feeds/nope` and the token again, and reload | **Last replication** is Failed and says that the URL is not a feed |
+
 ## Admin > Background jobs
 
 | # | Account | Steps | Expected |
 |---|---|---|---|
-| BJ1 | `admin` | Open **Background jobs** in the admin tabs (also in the user menu) | Eight jobs with their schedule: Token expiry emails (Off, "Email is not configured."), Package metadata backfill and Audit retention (Succeeded, with a summary and a duration), Retention cleanup, Webhook delivery, Vulnerability scan, Malicious package refresh and Release check. "No webhook delivery failed." |
+| BJ1 | `admin` | Open **Background jobs** in the admin tabs (also in the user menu) | Ten jobs with their schedule: Token expiry emails (Off, "Email is not configured."), Package metadata backfill and Audit retention (Succeeded, with a summary and a duration), Retention cleanup, OCI garbage collection, Webhook delivery, Feed replication, Vulnerability scan, Malicious package refresh and Release check. "No webhook delivery failed." |
 | BJ2 | `admin` | Within a minute of the start, click **Run now** on Retention cleanup; reload after a few seconds | The toast says "Retention cleanup starts in a moment."; after the reload the row is Succeeded with "Removed … versions, purged … from the recycle bin" and today's time. The audit log has `background_job_started` with target `retention-cleanup` |
 | BJ3 | `admin` | In Internal's settings set the webhook URL to `http://localhost:1/hook` and save; push a package to Internal; wait about 40 seconds and reload **Background jobs** | Webhook delivery is Failed; **Failed webhook deliveries** lists Internal, `package_upload_succeeded`, the package and the connection error. **Retry** lists it again after another 40 seconds, and the audit log has `webhook_delivery_retried`. Clear the webhook URL afterwards |
 | BJ4 | `alice` | Open `/admin/backgroundjobs` | Redirected to the package list |

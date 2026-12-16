@@ -1,0 +1,115 @@
+@page
+@model PaGetto.Web.Pages.Admin.TransferModel
+
+@{
+    ViewData["Title"] = "Export & import";
+}
+
+@await Html.PartialAsync("_AdminTabs", "Transfer")
+
+<div class="bgt-page-head">
+    <div>
+        <h1>Export &amp; import</h1>
+        <p class="bgt-lead">
+            Carry packages to a server without a network connection: export versions into a bundle, a file with their content
+            and checksums, and import it there. For large bundles use the <code>bundle export</code> and
+            <code>bundle import</code> commands.
+        </p>
+    </div>
+</div>
+
+@if (Model.ErrorMessage != null)
+{
+    <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+}
+
+@if (Model.Result is { } result)
+{
+    <div class="alert @(result.Conflicts.Count + result.Failures.Count > 0 ? "alert-warning" : "alert-success")" role="status" id="import-result">
+        Added @result.Added versions and updated @result.Updated; @result.Unchanged were there already.
+        @if (result.CreatedFeeds.Count > 0)
+        {
+            <div>Created feeds: @string.Join(", ", result.CreatedFeeds). Nobody but administrators has permissions on them yet.</div>
+        }
+        @if (result.Conflicts.Count > 0)
+        {
+            <div class="mt-2">Kept, since the feed has them with other content:</div>
+            <ul class="mb-0">
+                @foreach (var conflict in result.Conflicts)
+                {
+                    <li>@conflict</li>
+                }
+            </ul>
+        }
+        @if (result.Failures.Count > 0)
+        {
+            <div class="mt-2">Failed:</div>
+            <ul class="mb-0">
+                @foreach (var failure in result.Failures)
+                {
+                    <li>@failure</li>
+                }
+            </ul>
+        }
+    </div>
+}
+
+<section class="bgt-card mb-3" aria-labelledby="export">
+    <div class="bgt-section-head">
+        <div>
+            <h2 id="export">Export</h2>
+            <p>Quarantined versions and versions in the recycle bin are left out.</p>
+        </div>
+    </div>
+    <form method="post" asp-page-handler="Export" class="bgt-card-body bgt-stack">
+        <fieldset>
+            <legend class="form-label fs-6">Feeds (none selected exports all)</legend>
+            @foreach (var feed in Model.Feeds)
+            {
+                <label class="form-check">
+                    <input type="checkbox" class="form-check-input" name="ExportFeeds" value="@feed.Slug" checked="@Model.ExportFeeds.Contains(feed.Slug)" />
+                    <span class="form-check-label">@feed.Name <span class="bgt-slug ms-1">@feed.Type</span></span>
+                </label>
+            }
+        </fieldset>
+        <div>
+            <label asp-for="ExportPackages" class="form-label">Packages, one per line (empty exports all)</label>
+            <textarea asp-for="ExportPackages" class="form-control mono" rows="3"></textarea>
+        </div>
+        <div>
+            <label asp-for="ChangedSince" class="form-label">Only versions stored or changed since (UTC)</label>
+            <input asp-for="ChangedSince" type="date" class="form-control" style="max-width: 14rem" />
+        </div>
+        <div>
+            <button type="submit" class="btn btn-primary">Export</button>
+        </div>
+    </form>
+</section>
+
+<section class="bgt-card mb-3" aria-labelledby="import">
+    <div class="bgt-section-head">
+        <div>
+            <h2 id="import">Import</h2>
+            <p>Versions go to the feeds with the same slug as on the server they were exported from.</p>
+        </div>
+    </div>
+    <form method="post" asp-page-handler="Import" enctype="multipart/form-data" class="bgt-card-body bgt-stack">
+        <div>
+            <label asp-for="Bundle" class="form-label">Bundle</label>
+            <input asp-for="Bundle" type="file" class="form-control" accept=".zip" />
+        </div>
+        <div>
+            <label class="form-check">
+                <input asp-for="CreateFeeds" type="checkbox" class="form-check-input" />
+                <span class="form-check-label">Create the feeds this server doesn't have</span>
+            </label>
+            <label class="form-check">
+                <input asp-for="Overwrite" type="checkbox" class="form-check-input" />
+                <span class="form-check-label">Replace versions a feed has with other content</span>
+            </label>
+        </div>
+        <div>
+            <button type="submit" class="btn btn-primary">Import</button>
+        </div>
+    </form>
+</section>

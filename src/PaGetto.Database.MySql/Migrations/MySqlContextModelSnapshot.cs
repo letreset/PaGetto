@@ -145,6 +145,9 @@ namespace PaGetto.Database.MySql.Migrations
                         .HasMaxLength(4000)
                         .HasColumnType("varchar(4000)");
 
+                    b.Property<DateTime>("ChangedAtUtc")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<string>("ContentHash")
                         .HasMaxLength(128)
                         .HasColumnType("varchar(128)");
@@ -318,6 +321,40 @@ namespace PaGetto.Database.MySql.Migrations
 
                     b.Property<int?>("QuarantineSeverity")
                         .HasColumnType("int");
+
+                    b.Property<int?>("ReplicationIntervalMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("ReplicationLastFailed")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("tinyint(1)")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("ReplicationLastResult")
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<DateTime?>("ReplicationLastRunUtc")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int?>("ReplicationMode")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ReplicationToken")
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<string>("ReplicationUrl")
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<string>("ReplicationUsername")
+                        .HasMaxLength(256)
+                        .HasColumnType("varchar(256)");
+
+                    b.Property<string>("ReplicationWebhookSecret")
+                        .HasMaxLength(256)
+                        .HasColumnType("varchar(256)");
 
                     b.Property<bool?>("RetentionDeletePrereleasesOfOlderMajors")
                         .HasColumnType("tinyint(1)");
@@ -658,6 +695,9 @@ namespace PaGetto.Database.MySql.Migrations
                         .HasMaxLength(4000)
                         .HasColumnType("text");
 
+                    b.Property<DateTime>("ChangedAtUtc")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<string>("Copyright")
                         .HasMaxLength(4000)
                         .HasColumnType("text");
@@ -996,6 +1036,45 @@ namespace PaGetto.Database.MySql.Migrations
                     b.ToTable("PersonalAccessTokens");
                 });
 
+            modelBuilder.Entity("PaGetto.Core.Entities.ReplicatedItem", b =>
+                {
+                    b.Property<int>("Key")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Key"));
+
+                    b.Property<Guid>("FeedId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Item")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Listed")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)");
+
+                    b.HasKey("Key");
+
+                    b.HasIndex("FeedId");
+
+                    b.ToTable("ReplicatedItems");
+                });
+
             modelBuilder.Entity("PaGetto.Core.Entities.TargetFramework", b =>
                 {
                     b.Property<int>("Key")
@@ -1260,6 +1339,15 @@ namespace PaGetto.Database.MySql.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PaGetto.Core.Entities.ReplicatedItem", b =>
+                {
+                    b.HasOne("PaGetto.Core.Entities.Feed", null)
+                        .WithMany()
+                        .HasForeignKey("FeedId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("PaGetto.Core.Entities.TargetFramework", b =>

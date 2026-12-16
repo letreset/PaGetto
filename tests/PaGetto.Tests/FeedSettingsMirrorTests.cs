@@ -304,6 +304,60 @@ public class FeedSettingsMirrorTests : IDisposable
     }
 
     [Fact]
+    public async Task PostSavesReplicationAndSendsTheTokenToNoOtherServer()
+    {
+        using var client = await SignInAsAdminAsync();
+
+        var form = await BaseFormAsync(client);
+        form.Add(new("ReplicationMode", nameof(ReplicationMode.Pull)));
+        form.Add(new("ReplicationUrl", "http://localhost:1/feeds/main"));
+        form.Add(new("ReplicationTokenNew", "replication-token"));
+        using (var response = await client.PostAsync(SettingsUrl, new FormUrlEncodedContent(form)))
+        {
+            var body = await response.Content.ReadAsStringAsync();
+            Assert.Contains("Settings saved.", body);
+            Assert.DoesNotContain("replication-token", body);
+        }
+
+        // Saved again without the token, it is kept.
+        form.RemoveAll(f => f.Key == "ReplicationTokenNew");
+        using (var response = await client.PostAsync(SettingsUrl, new FormUrlEncodedContent(form)))
+        {
+            Assert.Contains("Settings saved.", await response.Content.ReadAsStringAsync());
+        }
+
+        var feed = await GetDefaultFeedAsync();
+        Assert.Equal(ReplicationMode.Pull, feed.ReplicationMode);
+        Assert.Equal("replication-token", feed.ReplicationToken);
+
+        form.RemoveAll(f => f.Key == "ReplicationUrl");
+        form.Add(new("ReplicationUrl", "http://localhost:2/feeds/main"));
+        using (var response = await client.PostAsync(SettingsUrl, new FormUrlEncodedContent(form)))
+        {
+            Assert.Contains("Settings saved.", await response.Content.ReadAsStringAsync());
+        }
+
+        Assert.Null((await GetDefaultFeedAsync()).ReplicationToken);
+    }
+
+    [Fact]
+    public async Task PostWithInvalidReplicationIsRejected()
+    {
+        using var client = await SignInAsAdminAsync();
+
+        var form = await BaseFormAsync(client);
+        form.Add(new("ReplicationMode", nameof(ReplicationMode.Push)));
+        form.Add(new("ReplicationUrl", "main"));
+        form.Add(new("ReplicationIntervalMinutes", "0"));
+        using var response = await client.PostAsync(SettingsUrl, new FormUrlEncodedContent(form));
+
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.Contains("URL must be an absolute http or https URL.", body);
+        Assert.Contains("The interval must be at least 1 minute", body);
+        Assert.Null((await GetDefaultFeedAsync()).ReplicationMode);
+    }
+
+    [Fact]
     public async Task PostWithValidNumbersSavesThem()
     {
         using var client = await SignInAsAdminAsync();
