@@ -44,6 +44,43 @@ jobs:
           --health-interval 2s
           --health-timeout 5s
           --health-retries 30
+      # The database servers the migration tests (MySqlContextTests, PostgreSqlContextTests and
+      # SqlServerContextTests) create a new database on. Only on ubuntu, like the LDAP server. The
+      # health checks use TCP: during their setup MySQL and PostgreSQL only listen on a socket.
+      mysql:
+        image: ${{ matrix.os == 'ubuntu-latest' && 'mysql:8.4' || '' }}
+        env:
+          MYSQL_ROOT_PASSWORD: PaGetto-Test1
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -pPaGetto-Test1"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 60
+      postgres:
+        image: ${{ matrix.os == 'ubuntu-latest' && 'postgres:17-alpine' || '' }}
+        env:
+          POSTGRES_PASSWORD: PaGetto-Test1
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 60
+      sqlserver:
+        image: ${{ matrix.os == 'ubuntu-latest' && 'mcr.microsoft.com/mssql/server:2022-latest' || '' }}
+        env:
+          ACCEPT_EULA: Y
+          MSSQL_SA_PASSWORD: PaGetto-Test1
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S 127.0.0.1 -U sa -P PaGetto-Test1 -b -Q 'SELECT 1'"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 60
     steps:
       - uses: actions/checkout@v7
 
@@ -62,6 +99,9 @@ jobs:
         run: dotnet test --no-build --configuration Release --logger "trx" --results-directory TestResults
         env:
           PAGETTO_TEST_LDAP: ${{ matrix.os == 'ubuntu-latest' && 'localhost:10389' || '' }}
+          PAGETTO_TEST_MYSQL: ${{ matrix.os == 'ubuntu-latest' && 'Server=127.0.0.1;User=root;Password=PaGetto-Test1' || '' }}
+          PAGETTO_TEST_POSTGRESQL: ${{ matrix.os == 'ubuntu-latest' && 'Host=127.0.0.1;Username=postgres;Password=PaGetto-Test1' || '' }}
+          PAGETTO_TEST_SQLSERVER: ${{ matrix.os == 'ubuntu-latest' && 'Server=127.0.0.1;User Id=sa;Password=PaGetto-Test1;TrustServerCertificate=True' || '' }}
 
       - name: Upload test results
         if: failure()
