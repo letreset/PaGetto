@@ -1,4 +1,5 @@
 @page
+@using PaGetto.Web.Helper
 @model PaGetto.Web.Pages.Admin.TransferModel
 
 @{
@@ -63,12 +64,12 @@
     </div>
     <form method="post" asp-page-handler="Export" class="bgt-card-body bgt-stack">
         <fieldset>
-            <legend class="form-label fs-6">Feeds (none selected exports all)</legend>
+            <legend class="form-label">Feeds (none selected exports all)</legend>
             @foreach (var feed in Model.Feeds)
             {
                 <label class="form-check">
                     <input type="checkbox" class="form-check-input" name="ExportFeeds" value="@feed.Slug" checked="@Model.ExportFeeds.Contains(feed.Slug)" />
-                    <span class="form-check-label">@feed.Name <span class="bgt-slug ms-1">@feed.Type</span></span>
+                    <span class="form-check-label">@feed.Name <span class="bgt-slug ms-1">@FeedTypeNames.GetDisplayName(feed.Type)</span></span>
                 </label>
             }
         </fieldset>
