@@ -474,7 +474,7 @@ code { color: inherit; }
 .bgt-tab-count { font-size: 11.5px; background: var(--bgt-subtle); color: var(--bgt-muted); border-radius: 99px; padding: 1px 7px; }
 
 .bgt-admin-tabs { padding: 0; border-bottom-color: var(--bgt-border); margin-bottom: 24px; }
-.bgt-admin-tabs .bgt-tab { padding: 10px 12px; }
+.bgt-admin-tabs .bgt-tab { padding: 10px; }
 
 /* ---------- Cards and rows ---------- */
 
@@ -643,6 +643,8 @@ code { color: inherit; }
   font-size: 14px;
 }
 textarea.form-control { padding: 10px 12px; resize: vertical; }
+/* Bootstrap's file button needs its padding; the line height fills the other inputs' 40px. */
+.form-control[type=file] { padding: .375rem .75rem; line-height: 26px; }
 .form-select {
   padding-right: 34px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238d96a5' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");

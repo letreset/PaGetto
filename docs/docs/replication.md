@@ -54,7 +54,7 @@ Changes a feed pulled are stored in its audit log as one `feed_replicated` event
 
 ## Carry packages to a disconnected server
 
-A **bundle** is a zip archive with package versions and a `manifest.json` that lists them with the SHA-256 of every file. Export one on a server with a connection, carry it over, and import it. To bring in packages from the internet, give the feeds of the connected server [mirrors](feeds.md#mirrors): everything that is downloaded through them is stored, and can be exported.
+A **bundle** is a zip archive with package versions and a `manifest.json` that lists them with the SHA-256 of every file. Export one on a server with a connection, carry it over, and import it. To bring in packages from the internet, give the feeds of the connected server [mirrors](feeds.md#mirror-read-through-cache): everything that is downloaded through them is stored, and can be exported.
 
 Administrators export and import on **Admin > Export & import**. For large bundles use the commands below, since a browser upload is limited by `MaxPackageSizeMiB` and by reverse proxies. Run them with the same configuration as the server, which may keep running:
 
