@@ -106,6 +106,33 @@ public class LdapDirectoryTests
 
             await Assert.ThrowsAnyAsync<Exception>(() => Target.AuthenticateAsync("fry", "fry", Ct));
         }
+
+        [Fact]
+        public async Task TriesAgainWhenTheConnectionIsLostAfterTheBind()
+        {
+            using var server = new FlakyLdapServer(connectionsToDrop: 1);
+            UseServer(server);
+
+            // The server has no entries, so an answered search means an unknown user.
+            Assert.Null(await Target.AuthenticateAsync("fry", "fry", Ct));
+            Assert.Equal(2, server.Connections);
+        }
+
+        [Fact]
+        public async Task ThrowsWhenTheConnectionIsLostAgain()
+        {
+            using var server = new FlakyLdapServer(connectionsToDrop: int.MaxValue);
+            UseServer(server);
+
+            await Assert.ThrowsAnyAsync<Exception>(() => Target.AuthenticateAsync("fry", "fry", Ct));
+            Assert.Equal(2, server.Connections);
+        }
+
+        private void UseServer(FlakyLdapServer server)
+        {
+            Options.Ldap.Server = "127.0.0.1";
+            Options.Ldap.Port = server.Port;
+        }
     }
 
     public class EscapeFilterValue
