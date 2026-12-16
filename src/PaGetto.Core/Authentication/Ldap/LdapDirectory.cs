@@ -20,6 +20,10 @@ public partial class LdapDirectory : ILdapDirectory
 {
     private const string CommonNameAttribute = "cn";
     private const string ActiveDirectoryGuidAttribute = "objectGUID";
+    private const int MaxAttempts = 2;
+
+    // Added to the LDAP library's own timeout, so that one ends an operation the server is slow to answer.
+    private static readonly TimeSpan HungOperationGrace = TimeSpan.FromSeconds(2);
 
     private readonly IOptionsMonitor<NugetAuthenticationOptions> _options;
     private readonly ILogger<LdapDirectory> _logger;
@@ -36,6 +40,24 @@ public partial class LdapDirectory : ILdapDirectory
         if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
             return null;
 
+        // Novell.Directory.Ldap can lose a working connection right after a bind: its reader thread
+        // still uses the bind request when the caller already cleaned it up, and dies. What follows
+        // then fails with a connect error or never returns. A new connection gets past it.
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                return await AuthenticateOnceAsync(username, password, cancellationToken);
+            }
+            catch (LdapConnectionLostException ex) when (attempt < MaxAttempts)
+            {
+                LogConnectionLost(ex);
+            }
+        }
+    }
+
+    private async Task<LdapUser> AuthenticateOnceAsync(string username, string password, CancellationToken cancellationToken)
+    {
         var options = _options.CurrentValue.Ldap;
         var timeout = (int)TimeSpan.FromSeconds(options.TimeoutSeconds).TotalMilliseconds;
 
@@ -43,17 +65,36 @@ public partial class LdapDirectory : ILdapDirectory
         if (options.Security == LdapSecurity.Ssl)
             connectionOptions.UseSsl();
 
-        using var connection = new LdapConnection(connectionOptions) { ConnectionTimeout = timeout };
+        var connection = new LdapConnection(connectionOptions) { ConnectionTimeout = timeout };
+        try
+        {
+            return await AuthenticateAsync(connection, options, timeout, username, password, cancellationToken);
+        }
+        finally
+        {
+            // Not awaited: closing a connection whose reader thread died can block forever.
+            _ = Task.Run(connection.Dispose, CancellationToken.None);
+        }
+    }
+
+    private async Task<LdapUser> AuthenticateAsync(
+        LdapConnection connection,
+        LdapOptions options,
+        int timeout,
+        string username,
+        string password,
+        CancellationToken cancellationToken)
+    {
         var constraints = connection.Constraints;
         constraints.TimeLimit = timeout;
         connection.Constraints = constraints;
 
         await connection.ConnectAsync(options.Server, GetPort(options), cancellationToken);
         if (options.Security == LdapSecurity.StartTls)
-            await connection.StartTlsAsync(cancellationToken);
+            await RunAsync(() => connection.StartTlsAsync(cancellationToken), timeout, cancellationToken);
 
         if (!string.IsNullOrEmpty(options.BindDn))
-            await connection.BindAsync(options.BindDn, options.BindPassword, cancellationToken);
+            await RunAsync(() => connection.BindAsync(options.BindDn, options.BindPassword, cancellationToken), timeout, cancellationToken);
 
         var entries = await SearchAsync(
             connection,
@@ -100,7 +141,7 @@ public partial class LdapDirectory : ILdapDirectory
 
         try
         {
-            await connection.BindAsync(entry.Dn, password, cancellationToken);
+            await RunAsync(() => connection.BindAsync(entry.Dn, password, cancellationToken), timeout, cancellationToken);
         }
         catch (LdapException ex) when (ex.ResultCode == LdapException.InvalidCredentials)
         {
@@ -166,7 +207,42 @@ public partial class LdapDirectory : ILdapDirectory
         return options.Security == LdapSecurity.Ssl ? LdapConnection.DefaultSslPort : LdapConnection.DefaultPort;
     }
 
+    /// <summary>
+    /// Runs an operation on an open connection. The LDAP library blocks the calling thread, so it runs
+    /// on another one that can be given up.
+    /// </summary>
+    private static async Task RunAsync(Func<Task> operation, int timeout, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Task.Run(operation, cancellationToken)
+                .WaitAsync(TimeSpan.FromMilliseconds(timeout) + HungOperationGrace, cancellationToken);
+        }
+        catch (Exception ex) when (ex is TimeoutException or LdapException { ResultCode: LdapException.ConnectError })
+        {
+            throw new LdapConnectionLostException(ex);
+        }
+    }
+
     private static async Task<List<LdapEntry>> SearchAsync(
+        LdapConnection connection,
+        string searchBase,
+        string filter,
+        string[] attributes,
+        int maxResults,
+        int timeout,
+        CancellationToken cancellationToken)
+    {
+        List<LdapEntry> entries = null;
+        await RunAsync(
+            async () => entries = await ReadEntriesAsync(connection, searchBase, filter, attributes, maxResults, timeout, cancellationToken),
+            timeout,
+            cancellationToken);
+
+        return entries;
+    }
+
+    private static async Task<List<LdapEntry>> ReadEntriesAsync(
         LdapConnection connection,
         string searchBase,
         string filter,
@@ -221,6 +297,20 @@ public partial class LdapDirectory : ILdapDirectory
         var value = entry.GetOrDefault(attribute, null);
         return value?.StringValueArray.ToList() ?? [];
     }
+
+    /// <summary>
+    /// The connection stopped working after it was opened.
+    /// </summary>
+    private sealed class LdapConnectionLostException : Exception
+    {
+        public LdapConnectionLostException(Exception innerException)
+            : base("The connection to the LDAP server was lost.", innerException)
+        {
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The connection to the LDAP server was lost, trying again with a new one")]
+    private partial void LogConnectionLost(Exception exception);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "LDAP sign-in refused: more than one directory entry matches the username {Username}")]
     private partial void LogAmbiguousUser(string username);
