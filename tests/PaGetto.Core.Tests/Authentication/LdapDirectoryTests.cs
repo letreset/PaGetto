@@ -174,7 +174,13 @@ public class LdapDirectoryTests
 
         protected FactsBase()
         {
-            var server = Environment.GetEnvironmentVariable(LdapFactAttribute.ServerVariable) ?? "localhost:10389";
+            // CI sets the variable to an empty value where it has no LDAP server.
+            var server = Environment.GetEnvironmentVariable(LdapFactAttribute.ServerVariable);
+            if (string.IsNullOrEmpty(server))
+            {
+                server = "localhost:10389";
+            }
+
             var separator = server.LastIndexOf(':');
 
             Options = new NugetAuthenticationOptions
