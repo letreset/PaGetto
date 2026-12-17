@@ -72,11 +72,88 @@ controllers:
 | `controllers.pagetto.containers.pagetto.probes` | `/livez` liveness, `/health` readiness | Health probes |
 | `service.pagetto-srv.ports.http.port` | `8080` | Service port |
 | `ingress.pagetto-ingress.enabled` | `false` | Create an Ingress |
+| `serviceMonitor.pagetto-metrics.enabled` | `false` | Create a `ServiceMonitor`, see [Prometheus](#prometheus) |
 | `persistence.pagetto-data` | 10Gi, `ReadWriteOnce`, mounted at `/data` | Packages, symbols, the SQLite database and Data Protection keys |
 
 ## Probes
 
 The liveness probe calls `/livez`, which only checks that the process responds. The readiness probe calls `/health`, which also checks the database (but not the package storage), so a pod that can't reach the database is taken out of the Service without being restarted. If you change `HealthCheck__Path`, change the readiness probe path too.
+
+## Prometheus
+
+With the [Prometheus Operator](https://prometheus-operator.dev/) in the cluster, turn on the [scrape endpoint](../configuration.md#prometheus) and the chart's `ServiceMonitor`:
+
+```yaml
+configMaps:
+  pagetto-env:
+    data:
+      Prometheus__Enabled: "true"
+
+serviceMonitor:
+  pagetto-metrics:
+    enabled: true
+    labels:
+      release: kube-prometheus-stack # whatever your Prometheus selects ServiceMonitors by
+```
+
+The Ingress would serve `/metrics` too, so if you use one, keep the endpoint private in one of two ways.
+
+**A separate port.** Give the metrics their own port and scrape that one. The Ingress only routes to `http`:
+
+```yaml
+configMaps:
+  pagetto-env:
+    data:
+      Prometheus__Enabled: "true"
+      Prometheus__Port: "9090"
+
+service:
+  pagetto-srv:
+    ports:
+      http:
+        primary: true
+      metrics:
+        port: 9090
+
+serviceMonitor:
+  pagetto-metrics:
+    enabled: true
+    endpoints:
+      - port: metrics
+        path: /metrics
+        interval: 30s
+```
+
+**A token.** Put it in a Secret, for PaGetto and for Prometheus:
+
+```shell
+kubectl create secret generic pagetto-metrics --from-literal=token=<token>
+```
+
+```yaml
+controllers:
+  pagetto:
+    containers:
+      pagetto:
+        env:
+          Prometheus__Token:
+            valueFrom:
+              secretKeyRef:
+                name: pagetto-metrics
+                key: token
+
+serviceMonitor:
+  pagetto-metrics:
+    enabled: true
+    endpoints:
+      - port: http
+        path: /metrics
+        interval: 30s
+        authorization:
+          credentials:
+            name: pagetto-metrics
+            key: token
+```
 
 ## Ingress
 

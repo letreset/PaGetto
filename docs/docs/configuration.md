@@ -516,7 +516,9 @@ The path and the name of the "Status" property are configurable. `Path` is requi
 
 ## Metrics
 
-PaGetto exports metrics with OpenTelemetry over OTLP when `OTEL_EXPORTER_OTLP_ENDPOINT` is set, as an environment variable or a configuration key. Without it no metrics are collected. The exporter reads the other standard settings too, such as `OTEL_EXPORTER_OTLP_PROTOCOL` (`grpc` by default, or `http/protobuf`), `OTEL_EXPORTER_OTLP_HEADERS` and `OTEL_METRIC_EXPORT_INTERVAL`, and `OTEL_SERVICE_NAME` names the service (`pagetto` by default). To scrape them with Prometheus, send them to an OpenTelemetry Collector with a Prometheus exporter.
+PaGetto has OpenTelemetry metrics, which it can send over OTLP and serve for [Prometheus](#prometheus) to scrape. Both are off by default, and then no metrics are collected.
+
+They are exported over OTLP when `OTEL_EXPORTER_OTLP_ENDPOINT` is set, as an environment variable or a configuration key. The exporter reads the other standard settings too, such as `OTEL_EXPORTER_OTLP_PROTOCOL` (`grpc` by default, or `http/protobuf`), `OTEL_EXPORTER_OTLP_HEADERS` and `OTEL_METRIC_EXPORT_INTERVAL`, and `OTEL_SERVICE_NAME` names the service (`pagetto` by default).
 
 ```bash
 OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
@@ -534,6 +536,54 @@ The metrics of ASP.NET Core and Kestrel (requests, durations, connections), Http
 | `pagetto.index.lookups` | `pagetto.cache.result` | Lookups of indexes built from a whole feed (RubyGems `/versions`, CRAN `PACKAGES`, the VSIX gallery, …) |
 | `pagetto.packages.stored` | `pagetto.feed.type`, `pagetto.package.source` (`published`, `mirrored`) | Package versions stored |
 | `pagetto.packages.removed` | `pagetto.removal.reason` (`retention`, `unused_mirror`) | Package versions removed by the [retention cleanup](#package-auto-deletion) |
+
+### Prometheus
+
+Set `Prometheus:Enabled` to serve the same metrics in the Prometheus format:
+
+```json
+{
+    ...
+
+    "Prometheus": {
+        "Enabled": true,
+        "Path": "/metrics",
+        "Port": 9090,
+        "Token": "..."
+    },
+
+    ...
+}
+```
+
+| Setting | Default | Description |
+|---|---|---|
+| `Enabled` | `false` | Serves the scrape endpoint |
+| `Path` | `/metrics` | Its path, which must start with `/` |
+| `Port` | | A separate HTTP port for the endpoint. PaGetto listens on it next to its other addresses, and the endpoint answers 404 on those |
+| `Token` | | The token a scrape must send as `Authorization: Bearer <token>`; others get a 401 |
+
+:::warning
+
+Without `Port` and `Token`, everyone who can reach PaGetto can read the metrics, which include the host names of your mirrors. The endpoint doesn't use PaGetto's accounts. Set a token, or a port that only Prometheus can reach.
+
+:::
+
+With `Port`, the rest of PaGetto answers on that port as well, so don't publish it. PaGetto can't open the port itself when it runs in IIS or when its addresses are set in the `Kestrel:Endpoints` configuration: add a binding or an endpoint with that port there.
+
+Prometheus replaces the dots in metric names with underscores and adds `_total` to counters: `pagetto.packages.stored` becomes `pagetto_packages_stored_total`. A scrape configuration for the settings above:
+
+```yaml
+scrape_configs:
+  - job_name: pagetto
+    metrics_path: /metrics
+    authorization:
+      credentials: <token>
+    static_configs:
+      - targets: ["pagetto:9090"]
+```
+
+On Kubernetes, the Helm chart can create a [`ServiceMonitor`](Installation/kubernetes.md#prometheus).
 
 ## Maximum package size
 

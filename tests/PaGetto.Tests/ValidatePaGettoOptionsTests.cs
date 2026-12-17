@@ -159,6 +159,45 @@ public class ValidatePaGettoOptionsTests
         }
     }
 
+    public class ValidatePrometheus
+    {
+        private static bool HasFailure(PrometheusOptions prometheus, string key)
+        {
+            var result = new ValidatePaGettoOptions().Validate(null, new PaGettoOptions { Prometheus = prometheus });
+            return result.Failed && result.Failures.Any(f => f.Contains($"{nameof(PaGettoOptions.Prometheus)}:{key}"));
+        }
+
+        [Fact]
+        public void AcceptsDefaultsWhenEnabled()
+        {
+            Assert.False(HasFailure(new PrometheusOptions { Enabled = true }, string.Empty));
+        }
+
+        [Fact]
+        public void IgnoresInvalidValuesWhenDisabled()
+        {
+            Assert.False(HasFailure(new PrometheusOptions { Path = "metrics", Port = 0 }, string.Empty));
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("/")]
+        [InlineData("metrics")]
+        public void RejectsInvalidPath(string path)
+        {
+            Assert.True(HasFailure(new PrometheusOptions { Enabled = true, Path = path }, nameof(PrometheusOptions.Path)));
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(65536)]
+        public void RejectsPortOutOfRange(int port)
+        {
+            Assert.True(HasFailure(new PrometheusOptions { Enabled = true, Port = port }, nameof(PrometheusOptions.Port)));
+        }
+    }
+
     public class ValidateRequestRateLimit
     {
         private static bool HasFailure(RequestRateLimitOptions rateLimit, string key)

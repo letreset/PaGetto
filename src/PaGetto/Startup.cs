@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using PaGetto.Aliyun;
 using PaGetto.Aws;
 using PaGetto.Azure;
@@ -34,6 +35,8 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -161,13 +164,17 @@ public class Startup
     }
 
     /// <summary>
-    /// Exports metrics over OTLP when <c>OTEL_EXPORTER_OTLP_ENDPOINT</c> is set: PaGetto's own, and
-    /// those of ASP.NET Core, Kestrel, HttpClient (the upstream requests), the runtime and EF Core.
-    /// The exporter reads the other standard <c>OTEL_*</c> settings, e.g. the protocol and headers.
+    /// Exports metrics over OTLP when <c>OTEL_EXPORTER_OTLP_ENDPOINT</c> is set, and for Prometheus
+    /// to scrape when <c>Prometheus:Enabled</c> is true: PaGetto's own, and those of ASP.NET Core,
+    /// Kestrel, HttpClient (the upstream requests), the runtime and EF Core. The OTLP exporter reads
+    /// the other standard <c>OTEL_*</c> settings, e.g. the protocol and headers.
     /// </summary>
     private void AddMetrics(IServiceCollection services)
     {
-        if (string.IsNullOrEmpty(Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
+        var exportToOtlp = !string.IsNullOrEmpty(Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]);
+        var prometheus = Configuration.GetSection(nameof(PaGettoOptions.Prometheus)).Get<PrometheusOptions>();
+        var exportToPrometheus = prometheus?.Enabled == true;
+        if (!exportToOtlp && !exportToPrometheus)
         {
             return;
         }
@@ -177,8 +184,9 @@ public class Startup
             .ConfigureResource(resource => resource.AddService(
                 string.IsNullOrEmpty(serviceName) ? "pagetto" : serviceName,
                 serviceVersion: typeof(Startup).Assembly.GetName().Version?.ToString()))
-            .WithMetrics(metrics => metrics
-                .AddMeter(
+            .WithMetrics(metrics =>
+            {
+                metrics.AddMeter(
                     PaGettoMetrics.MeterName,
                     "Microsoft.AspNetCore.Hosting",
                     "Microsoft.AspNetCore.Server.Kestrel",
@@ -187,8 +195,64 @@ public class Startup
                     "Microsoft.AspNetCore.RateLimiting",
                     "System.Net.Http",
                     "System.Runtime",
-                    "Microsoft.EntityFrameworkCore")
-                .AddOtlpExporter());
+                    "Microsoft.EntityFrameworkCore");
+
+                if (exportToOtlp)
+                {
+                    metrics.AddOtlpExporter();
+                }
+
+                if (exportToPrometheus)
+                {
+                    metrics.AddPrometheusExporter();
+                }
+            });
+    }
+
+    /// <summary>
+    /// Serves the metrics to Prometheus, on the separate port only when one is set.
+    /// </summary>
+    private static void UsePrometheus(IApplicationBuilder app, PrometheusOptions prometheus)
+    {
+        if (prometheus.Port is { } port)
+        {
+            ListenOn(app, port);
+        }
+
+        app.UseOpenTelemetryPrometheusScrapingEndpoint(
+            meterProvider: null,
+            predicate: context => context.Request.Path.Equals(prometheus.Path, StringComparison.OrdinalIgnoreCase)
+                && (prometheus.Port == null || context.Connection.LocalPort == prometheus.Port),
+            path: null,
+            configureBranchedPipeline: branch =>
+            {
+                if (!string.IsNullOrEmpty(prometheus.Token))
+                {
+                    branch.UseMiddleware<PrometheusTokenMiddleware>(prometheus.Token);
+                }
+            },
+            optionsName: null);
+    }
+
+    /// <summary>
+    /// Adds a port to the addresses the server binds to when it starts, which is after the pipeline
+    /// is built.
+    /// </summary>
+    private static void ListenOn(IApplicationBuilder app, int port)
+    {
+        var addresses = app.ServerFeatures.Get<IServerAddressesFeature>()?.Addresses;
+        if (addresses is not { IsReadOnly: false } || addresses.Any(address => BindingAddress.Parse(address).Port == port))
+        {
+            return;
+        }
+
+        if (addresses.Count == 0)
+        {
+            // Kestrel only falls back to its default address when there is no other.
+            addresses.Add("http://localhost:5000");
+        }
+
+        addresses.Add($"http://+:{port}");
     }
 
     private void ConfigurePaGettoApplication(PaGettoApplication app)
@@ -247,6 +311,12 @@ public class Startup
         // Liveness probe
         // registered before FeedResolutionMiddleware so it never resolves the DbContext or other services.
         app.UseHealthChecks("/livez", new HealthCheckOptions { Predicate = _ => false });
+
+        // Like the probe, before authentication and the rate limiter: a scrape only needs the token.
+        if (options.Prometheus?.Enabled == true)
+        {
+            UsePrometheus(app, options.Prometheus);
+        }
 
         app.UseMiddleware<FeedStaticFilePathMiddleware>();
         app.UseStaticFiles();

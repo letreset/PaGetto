@@ -129,6 +129,8 @@ public class PaGettoOptions
 
     public HealthCheckOptions HealthCheck { get; set; } = new();
 
+    public PrometheusOptions Prometheus { get; set; } = new();
+
     public StatisticsOptions Statistics { get; set; } = new();
 
     public CorsPolicyOptions Cors { get; set; } = new();
