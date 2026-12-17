@@ -29,6 +29,8 @@ configMaps:
       #Database__JournalMode: "WAL"
       # -- Additional settings. See [PaGetto configuration](https://letreset.github.io/PaGetto/docs/configuration)
       #PackageDeletionBehavior: "HardDelete"
+      # -- Serve Prometheus metrics on /metrics; needed for the serviceMonitor below
+      #Prometheus__Enabled: "true"
 
 # -- Configures containers for the chart.
 # @default -- See values.yaml
@@ -101,6 +103,26 @@ ingress:
       #       service:
       #         identifier: pagetto-srv
       #         port: 8080
+
+# -- Configure a Prometheus Operator ServiceMonitor. It needs the operator's CRDs in the cluster and
+# Prometheus__Enabled: "true" in configMaps.pagetto-env.data.
+# @default -- See values.yaml
+serviceMonitor:
+  pagetto-metrics:
+    enabled: false
+    # -- Labels your Prometheus selects ServiceMonitors by
+    #labels:
+    #  release: kube-prometheus-stack
+    serviceName: '{{ include "bjw-s.common.lib.chart.names.fullname" $ }}'
+    endpoints:
+      - port: http
+        path: /metrics
+        interval: 30s
+        # -- When Prometheus__Token is set: the Secret that holds the same token
+        #authorization:
+        #  credentials:
+        #    name: pagetto-metrics
+        #    key: token
 
 # -- Configure persistence settings for the chart under this key.
 # @default -- See values.yaml

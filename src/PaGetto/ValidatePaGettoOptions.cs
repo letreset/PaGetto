@@ -86,6 +86,7 @@ public class ValidatePaGettoOptions
             failures.Add($"The '{nameof(PaGettoOptions.Audit)}:{nameof(AuditOptions.RetentionDays)}' config must be 0 or more");
         }
 
+        ValidatePrometheus(options, failures);
         ValidateRequestRateLimit(options, failures);
         ValidateForwardedHeaders(options, failures);
         ValidateDataProtection(options, failures);
@@ -192,6 +193,21 @@ public class ValidatePaGettoOptions
             if (!System.Net.IPNetwork.TryParse(network, out _))
                 failures.Add($"The '{section}:{nameof(ProxyTrustOptions.KnownNetworks)}' value '{network}' is not a network in CIDR notation, e.g. 10.0.0.0/8");
         }
+    }
+
+    private static void ValidatePrometheus(PaGettoOptions options, List<string> failures)
+    {
+        var prometheus = options.Prometheus;
+        if (prometheus is not { Enabled: true })
+            return;
+
+        const string section = nameof(PaGettoOptions.Prometheus);
+
+        if (prometheus.Path is not { Length: > 1 } || !prometheus.Path.StartsWith('/'))
+            failures.Add($"The '{section}:{nameof(PrometheusOptions.Path)}' config must be a path that starts with '/', e.g. /metrics");
+
+        if (prometheus.Port is < 1 or > 65535)
+            failures.Add($"The '{section}:{nameof(PrometheusOptions.Port)}' config must be between 1 and 65535");
     }
 
     private static void ValidateRequestRateLimit(PaGettoOptions options, List<string> failures)

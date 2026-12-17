@@ -25,4 +25,5 @@ See [`values.yaml`](values.yaml) for all options. Common ones:
 | `controllers.pagetto.containers.pagetto.probes` | `/livez` liveness, `/health` readiness | Health probes |
 | `service.pagetto-srv.ports.http.port` | `8080` | Service port |
 | `ingress.pagetto-ingress.enabled` | `false` | Enable ingress |
+| `serviceMonitor.pagetto-metrics.enabled` | `false` | Create a Prometheus Operator `ServiceMonitor`. Also set `Prometheus__Enabled: "true"` in `configMaps.pagetto-env.data`. |
 | `persistence.pagetto-data` | 10Gi RWO at `/data` | Packages, symbols, SQLite DB and Data Protection keys |
