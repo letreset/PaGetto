@@ -18,11 +18,13 @@ using PaGetto.Web.Audit;
 using PaGetto.Web.Authentication;
 using PaGetto.Web.Extensions;
 using PaGetto.Web.Helper;
+using PaGetto.Web.Localization;
 using Markdig;
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using NuGet.Versioning;
@@ -46,6 +48,7 @@ public class PackageModel : PageModel
     private readonly IOptionsSnapshot<NugetAuthenticationOptions> _authOptions;
     private readonly SystemTime _time;
     private readonly IVulnerabilityService _vulnerabilities;
+    private readonly IStringLocalizer<UiText> _text;
 
     static PackageModel()
     {
@@ -66,7 +69,8 @@ public class PackageModel : PageModel
         WebAuditLog audit,
         IOptionsSnapshot<NugetAuthenticationOptions> authOptions,
         SystemTime time,
-        IVulnerabilityService vulnerabilities)
+        IVulnerabilityService vulnerabilities,
+        IStringLocalizer<UiText> text)
     {
         _packages = packages ?? throw new ArgumentNullException(nameof(packages));
         _content = content ?? throw new ArgumentNullException(nameof(content));
@@ -80,6 +84,7 @@ public class PackageModel : PageModel
         _authOptions = authOptions ?? throw new ArgumentNullException(nameof(authOptions));
         _time = time ?? throw new ArgumentNullException(nameof(time));
         _vulnerabilities = vulnerabilities ?? throw new ArgumentNullException(nameof(vulnerabilities));
+        _text = text ?? throw new ArgumentNullException(nameof(text));
     }
 
     public bool Found { get; private set; }
@@ -264,12 +269,12 @@ public class PackageModel : PageModel
         if (string.IsNullOrEmpty(Package.LicenseExpression))
         {
             LicenseUrl = Package.LicenseUrlString;
-            LicenseText = "License";
+            LicenseText = _text["License"];
         }
         else
         {
             LicenseUrl = "https://licenses.nuget.org/" + Uri.EscapeDataString(Package.LicenseExpression);
-            LicenseText = Package.LicenseExpression + " license";
+            LicenseText = _text["{0} license", Package.LicenseExpression];
         }
 
         PackageSize = Package.Size?.ToFileSize();

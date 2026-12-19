@@ -16,7 +16,7 @@
 @inject IPermissionService PermissionService
 
 @{
-    ViewData["Title"] = "Packages · " + FeedContext.CurrentFeed.Name;
+    ViewData["Title"] = T.GetString("Packages · {0}", FeedContext.CurrentFeed.Name).Value;
     var requiresAuth = AuthOptions.Value.Mode != AuthenticationMode.Legacy;
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
 }
@@ -24,11 +24,11 @@
 @if (requiresAuth && !isAuthenticated)
 {
     // Generic on purpose: anonymous visitors must not learn feed or package names.
-    ViewData["Title"] = "Sign in required";
+    ViewData["Title"] = T.GetString("Sign in required").Value;
     <div class="bgt-message">
-        <h2>Sign in required</h2>
-        <p>You need to sign in to browse packages.</p>
-        <a asp-page="/Login" class="btn btn-primary">Sign in</a>
+        <h2>@T["Sign in required"]</h2>
+        <p>@T["You need to sign in to browse packages."]</p>
+        <a asp-page="/Login" class="btn btn-primary">@T["Sign in"]</a>
     </div>
     return;
 }
@@ -36,8 +36,8 @@
 @if (Model.HasNoAccessibleFeeds)
 {
     <div class="bgt-message">
-        <h2>No feeds available</h2>
-        <p>You don't currently have access to any feeds. Please contact an administrator to be granted permissions.</p>
+        <h2>@T["No feeds available"]</h2>
+        <p>@T["You don't currently have access to any feeds. Please contact an administrator to be granted permissions."]</p>
     </div>
     return;
 }
@@ -52,26 +52,26 @@
 
 <div class="bgt-page-head" style="margin-bottom: 20px">
     <div>
-        <div class="bgt-eyebrow">@FeedTypeNames.GetDisplayName(FeedContext.CurrentFeed.Type) feed</div>
-        <h1>@feedName <span class="bgt-count">@Model.TotalHits.ToString("N0", CultureInfo.InvariantCulture) @(Model.TotalHits == 1 ? "package" : "packages")</span></h1>
+        <div class="bgt-eyebrow">@T["{0} feed", FeedTypeNames.GetDisplayName(FeedContext.CurrentFeed.Type)]</div>
+        <h1>@feedName <span class="bgt-count">@(Model.TotalHits == 1 ? T["1 package"] : T["{0} packages", Model.TotalHits.ToString("N0", CultureInfo.InvariantCulture)])</span></h1>
     </div>
     @if (canPush && Model.Artifacts == null)
     {
-        <a asp-page="/Upload" class="btn btn-primary"><icon name="arrow-up" size="15" />Upload package</a>
+        <a asp-page="/Upload" class="btn btn-primary"><icon name="arrow-up" size="15" />@T["Upload package"]</a>
     }
     else if (canPush)
     {
         @* Packages of other feed types are published with their own client, which the Connect page explains. *@
-        <a asp-page="/Connect" class="btn btn-primary"><icon name="arrow-up" size="15" />Publish a package</a>
+        <a asp-page="/Connect" class="btn btn-primary"><icon name="arrow-up" size="15" />@T["Publish a package"]</a>
     }
 </div>
 
 <form action="@Url.Page("/Index")" method="get" role="search">
     <label class="bgt-search">
         <icon name="search" size="18" />
-        <span class="visually-hidden">Search packages</span>
+        <span class="visually-hidden">@T["Search packages"]</span>
         @* Feeds of other types than NuGet are only searched by name and description. *@
-        <input type="search" name="q" value="@Model.Query" autocomplete="off" placeholder="@(Model.Artifacts == null ? "Search packages, tags, authors…" : "Search packages…")" data-search-input />
+        <input type="search" name="q" value="@Model.Query" autocomplete="off" placeholder="@(Model.Artifacts == null ? T["Search packages, tags, authors…"] : T["Search packages…"])" data-search-input />
         <kbd class="bgt-kbd">/</kbd>
     </label>
 
@@ -104,11 +104,11 @@
 <div class="bgt-filters">
     <div class="dropdown">
         <button class="btn btn-filter" type="button" id="package-type" data-bs-toggle="dropdown" aria-expanded="false">
-            <span class="bgt-filter-label">Type</span> <span class="bgt-filter-value">@PackageTypeLabel(Model.PackageType)</span>
+            <span class="bgt-filter-label">@T["Type"]</span> <span class="bgt-filter-value">@PackageTypeLabel(Model.PackageType)</span>
             <icon name="chevron-down" size="12" />
         </button>
         <ul class="dropdown-menu bgt-filter-menu" aria-labelledby="package-type">
-            <li><a class="dropdown-item @(Model.PackageType == "any" ? "active" : null)" href="@SearchLink(packageType: "any", page: 1)">Any</a></li>
+            <li><a class="dropdown-item @(Model.PackageType == "any" ? "active" : null)" href="@SearchLink(packageType: "any", page: 1)">@T["Any"]</a></li>
             @foreach (var packageType in Model.PackageTypeFacets)
             {
                 <li><a class="dropdown-item @(Model.PackageType == packageType ? "active" : null)" href="@SearchLink(packageType: packageType, page: 1)">@PackageTypeLabel(packageType)</a></li>
@@ -118,11 +118,11 @@
 
     <div class="dropdown">
         <button class="btn btn-filter" type="button" id="framework" data-bs-toggle="dropdown" aria-expanded="false">
-            <span class="bgt-filter-label">Framework</span> <span class="bgt-filter-value">@FrameworkLabel(Model.Framework)</span>
+            <span class="bgt-filter-label">@T["Framework"]</span> <span class="bgt-filter-value">@FrameworkLabel(Model.Framework)</span>
             <icon name="chevron-down" size="12" />
         </button>
         <ul class="dropdown-menu bgt-filter-menu" aria-labelledby="framework">
-            <li><a class="dropdown-item @(Model.Framework == "any" ? "active" : null)" href="@SearchLink(framework: "any", page: 1)">Any</a></li>
+            <li><a class="dropdown-item @(Model.Framework == "any" ? "active" : null)" href="@SearchLink(framework: "any", page: 1)">@T["Any"]</a></li>
             @foreach (var framework in Model.FrameworkFacets)
             {
                 <li><a class="dropdown-item @(Model.Framework == framework ? "active" : null)" href="@SearchLink(framework: framework, page: 1)">@FrameworkLabel(framework)</a></li>
@@ -132,15 +132,15 @@
 
     <div class="dropdown">
         <button class="btn btn-filter" type="button" id="tag" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
-            <span class="bgt-filter-label">Tag</span> <span class="bgt-filter-value">@(Model.Tag == "any" ? "Any" : Model.Tag)</span>
+            <span class="bgt-filter-label">@T["Tag"]</span> <span class="bgt-filter-value">@(Model.Tag == "any" ? T.GetString("Any").Value : Model.Tag)</span>
             <icon name="chevron-down" size="12" />
         </button>
         <ul class="dropdown-menu bgt-filter-menu" aria-labelledby="tag">
             <li class="bgt-filter-search">
-                <input type="text" class="form-control" placeholder="Filter tags…" aria-label="Filter tags"
+                <input type="text" class="form-control" placeholder="@T["Filter tags…"]" aria-label="@T["Filter tags"]"
                        autocomplete="off" oninput="window.pagetto.filterTags(this)" />
             </li>
-            <li><a class="dropdown-item @(Model.Tag == "any" ? "active" : null)" href="@SearchLink(tag: "any", page: 1)">Any</a></li>
+            <li><a class="dropdown-item @(Model.Tag == "any" ? "active" : null)" href="@SearchLink(tag: "any", page: 1)">@T["Any"]</a></li>
             @foreach (var tag in Model.TagFacets)
             {
                 <li data-tag="@tag"><a class="dropdown-item @(Model.Tag == tag ? "active" : null)" href="@SearchLink(tag: tag, page: 1)">@tag</a></li>
@@ -151,16 +151,16 @@
     <a class="btn btn-filter bgt-prerelease-toggle @(Model.Prerelease ? "on" : null)"
        href="@SearchLink(prerelease: !Model.Prerelease, page: 1)"
        role="switch" aria-checked="@(Model.Prerelease ? "true" : "false")" id="prerelease">
-        <span class="bgt-switch-vis" aria-hidden="true"></span>Prerelease
+        <span class="bgt-switch-vis" aria-hidden="true"></span>@T["Prerelease"]
     </a>
 
     <div class="bgt-grow"></div>
 
     @if (Model.Packages.Count > 0)
     {
-        <div class="bgt-segmented" role="group" aria-label="View">
-            <button type="button" class="bgt-view-list-btn" data-view="list" title="List view" aria-label="List view"><icon name="list" size="15" /></button>
-            <button type="button" class="bgt-view-grid-btn" data-view="grid" title="Grid view" aria-label="Grid view"><icon name="grid" size="15" /></button>
+        <div class="bgt-segmented" role="group" aria-label="@T["View"]">
+            <button type="button" class="bgt-view-list-btn" data-view="list" title="@T["List view"]" aria-label="@T["List view"]"><icon name="list" size="15" /></button>
+            <button type="button" class="bgt-view-grid-btn" data-view="grid" title="@T["Grid view"]" aria-label="@T["Grid view"]"><icon name="grid" size="15" /></button>
         </div>
     }
 </div>
@@ -168,10 +168,10 @@
 @if (Model.Packages.Count == 0 && Model.PageIndex > 1)
 {
     <div class="bgt-empty">
-        <h2>No packages found</h2>
-        <p>Page @Model.PageIndex is past the last page of this list.</p>
+        <h2>@T["No packages found"]</h2>
+        <p>@T["Page {0} is past the last page of this list.", Model.PageIndex]</p>
         <div class="bgt-empty-actions">
-            <a href="@SearchLink(page: 1)" class="btn btn-secondary">Go to the first page</a>
+            <a href="@SearchLink(page: 1)" class="btn btn-secondary">@T["Go to the first page"]</a>
         </div>
     </div>
 }
@@ -180,11 +180,11 @@ else if (Model.Packages.Count == 0 && isFiltered)
     <div class="bgt-empty">
         @if (string.IsNullOrEmpty(Model.Query))
         {
-            <p>No packages match these filters.</p>
+            <p>@T["No packages match these filters."]</p>
         }
         else
         {
-            <p>No packages match “@Model.Query”.</p>
+            <p>@T["No packages match “{0}”.", Model.Query]</p>
         }
     </div>
 }
@@ -198,18 +198,18 @@ else if (Model.Packages.Count == 0)
                 <path d="M9 21l4-6M16.5 21l4-6M24 21l4-6" stroke="#FDE6BA" stroke-width="1.9" stroke-linecap="round" />
             </g>
         </svg>
-        <h2>Nothing in @feedName yet</h2>
-        <p>This feed has no packages. Push one, or connect a client and restore through the mirror.</p>
+        <h2>@T["Nothing in {0} yet", feedName]</h2>
+        <p>@T["This feed has no packages. Push one, or connect a client and restore through the mirror."]</p>
         <div class="bgt-empty-actions">
             @if (canPush)
             {
-                <a asp-page="/Upload" class="btn btn-primary">Upload a package</a>
+                <a asp-page="/Upload" class="btn btn-primary">@T["Upload a package"]</a>
             }
-            <a asp-page="/Connect" class="btn btn-secondary">Connect a client</a>
+            <a asp-page="/Connect" class="btn btn-secondary">@T["Connect a client"]</a>
         </div>
         <div class="bgt-empty-links">
-            <a href="https://letreset.github.io/PaGetto/docs" target="_blank" rel="noopener noreferrer">Documentation</a>
-            <a href="https://github.com/letreset/PaGetto/issues" target="_blank" rel="noopener noreferrer">Report an issue</a>
+            <a href="https://letreset.github.io/PaGetto/docs" target="_blank" rel="noopener noreferrer">@T["Documentation"]</a>
+            <a href="https://github.com/letreset/PaGetto/issues" target="_blank" rel="noopener noreferrer">@T["Report an issue"]</a>
         </div>
     </div>
 }
@@ -228,11 +228,11 @@ else
                         <span class="bgt-version">v@(package.Version)</span>
                         @if (unlisted)
                         {
-                            <span class="bgt-badge" title="This package is unlisted">unlisted</span>
+                            <span class="bgt-badge" title="@T["This package is unlisted"]">@T["unlisted"]</span>
                         }
                         @if (package.Authors.Any())
                         {
-                            <span class="bgt-pkg-by">by @string.Join(", ", package.Authors)</span>
+                            <span class="bgt-pkg-by">@T["by {0}", string.Join(", ", package.Authors)]</span>
                         }
                     </div>
                     @if (!string.IsNullOrWhiteSpace(package.Description))
@@ -252,8 +252,8 @@ else
                         }
                     </div>
                 </div>
-                <button type="button" class="bgt-install-btn bgt-above bgt-desktop-only" title="Copy install command" data-copy="@InstallCommand(package)">
-                    <icon name="copy" size="13" /><span class="bgt-copy-label">Install</span>
+                <button type="button" class="bgt-install-btn bgt-above bgt-desktop-only" title="@T["Copy install command"]" data-copy="@InstallCommand(package)">
+                    <icon name="copy" size="13" /><span class="bgt-copy-label">@T["Install"]</span>
                 </button>
             </div>
         }
@@ -279,8 +279,8 @@ else
                         <span class="bgt-chip">@tag</span>
                     }
                     <span class="flex-grow-1"></span>
-                    <button type="button" class="bgt-install-btn bgt-above" title="Copy install command" data-copy="@InstallCommand(package)">
-                        <icon name="copy" size="12" /><span class="bgt-copy-label">Install</span>
+                    <button type="button" class="bgt-install-btn bgt-above" title="@T["Copy install command"]" data-copy="@InstallCommand(package)">
+                        <icon name="copy" size="12" /><span class="bgt-copy-label">@T["Install"]</span>
                     </button>
                 </div>
             </div>
@@ -295,28 +295,29 @@ else
     // Display-name lookups only. The set of options shown comes from the feed's facets
     // (Model.PackageTypeFacets / Model.FrameworkFacets); unknown values fall back to their raw value.
     // Framework names come from TargetFrameworkNames.
-    private static readonly IReadOnlyDictionary<string, string> _packageTypeNames = new Dictionary<string, string>()
-    {
-        { "dependency", "Dependency" },
-        { "dotnettool", ".NET tool" },
-        { "dotnettemplate", ".NET template" },
-    };
-
     private string PackageTypeLabel(string packageType)
     {
-        if (string.IsNullOrEmpty(packageType) || packageType == "any") return "Any";
-        return _packageTypeNames.GetValueOrDefault(packageType, packageType);
+        if (string.IsNullOrEmpty(packageType) || packageType == "any") return T.GetString("Any").Value;
+        return packageType switch
+        {
+            "dependency" => T.GetString("Dependency").Value,
+            "dotnettool" => T.GetString(".NET tool").Value,
+            "dotnettemplate" => T.GetString(".NET template").Value,
+            _ => packageType,
+        };
     }
 
     private string FrameworkLabel(string framework)
     {
-        if (string.IsNullOrEmpty(framework) || framework == "any") return "Any";
+        if (string.IsNullOrEmpty(framework) || framework == "any") return T.GetString("Any").Value;
         return PaGetto.Web.Helper.TargetFrameworkNames.GetDisplayName(framework);
     }
 
-    private static string DownloadsLabel(long downloads)
+    private string DownloadsLabel(long downloads)
     {
-        return downloads.ToString("N0", CultureInfo.InvariantCulture) + (downloads == 1 ? " download" : " downloads");
+        return downloads == 1
+            ? T.GetString("1 download").Value
+            : T.GetString("{0} downloads", downloads.ToString("N0", CultureInfo.InvariantCulture)).Value;
     }
 
     // The command copied by the Install button, matching the first tab of the package page.
@@ -352,9 +353,9 @@ else
             <div class="bgt-grow"></div>
             @if (Model.Artifacts.Count > 0)
             {
-                <div class="bgt-segmented" role="group" aria-label="View">
-                    <button type="button" class="bgt-view-list-btn" data-view="list" title="List view" aria-label="List view"><icon name="list" size="15" /></button>
-                    <button type="button" class="bgt-view-grid-btn" data-view="grid" title="Grid view" aria-label="Grid view"><icon name="grid" size="15" /></button>
+                <div class="bgt-segmented" role="group" aria-label="@T["View"]">
+                    <button type="button" class="bgt-view-list-btn" data-view="list" title="@T["List view"]" aria-label="@T["List view"]"><icon name="list" size="15" /></button>
+                    <button type="button" class="bgt-view-grid-btn" data-view="grid" title="@T["Grid view"]" aria-label="@T["Grid view"]"><icon name="grid" size="15" /></button>
                 </div>
             }
         </div>
@@ -362,26 +363,26 @@ else
         if (Model.Artifacts.Count == 0 && Model.PageIndex > 1)
         {
             <div class="bgt-empty">
-                <h2>No packages found</h2>
-                <p>Page @Model.PageIndex is past the last page of this list.</p>
+                <h2>@T["No packages found"]</h2>
+                <p>@T["Page {0} is past the last page of this list.", Model.PageIndex]</p>
                 <div class="bgt-empty-actions">
-                    <a href="@SearchLink(page: 1)" class="btn btn-secondary">Go to the first page</a>
+                    <a href="@SearchLink(page: 1)" class="btn btn-secondary">@T["Go to the first page"]</a>
                 </div>
             </div>
         }
         else if (Model.Artifacts.Count == 0 && !string.IsNullOrEmpty(Model.Query))
         {
             <div class="bgt-empty">
-                <p>No packages match “@Model.Query”.</p>
+                <p>@T["No packages match “{0}”.", Model.Query]</p>
             </div>
         }
         else if (Model.Artifacts.Count == 0)
         {
             <div class="bgt-empty">
-                <h2>Nothing in @feed.Name yet</h2>
-                <p>This @FeedTypeNames.GetDisplayName(feed.Type) feed has no packages. Publish one, or connect a client and fetch packages through the mirror.</p>
+                <h2>@T["Nothing in {0} yet", feed.Name]</h2>
+                <p>@T["This {0} feed has no packages. Publish one, or connect a client and fetch packages through the mirror.", FeedTypeNames.GetDisplayName(feed.Type)]</p>
                 <div class="bgt-empty-actions">
-                    <a asp-page="/Connect" class="btn @(canPush ? "btn-primary" : "btn-secondary")">Connect a client</a>
+                    <a asp-page="/Connect" class="btn @(canPush ? "btn-primary" : "btn-secondary")">@T["Connect a client"]</a>
                 </div>
             </div>
         }
@@ -399,7 +400,7 @@ else
                                 <span class="bgt-version">@VersionLabel(feed.Type, artifact.Version)</span>
                                 @if (!artifact.Listed)
                                 {
-                                    <span class="bgt-badge" title="This version is retracted">retracted</span>
+                                    <span class="bgt-badge" title="@T["This version is retracted"]">@T["retracted"]</span>
                                 }
                             </div>
                             @if (!string.IsNullOrWhiteSpace(artifact.Description))
@@ -410,8 +411,8 @@ else
                                 <span><icon name="arrow-down" size="13" />@DownloadsLabel(artifact.TotalDownloads)</span>
                             </div>
                         </div>
-                        <button type="button" class="bgt-install-btn bgt-above bgt-desktop-only" title="Copy install command" data-copy="@ArtifactInstallCommand(feed.Type, feedUrl, feed.Slug, artifact, AuthOptions.Value.Mode != AuthenticationMode.Legacy)">
-                            <icon name="copy" size="13" /><span class="bgt-copy-label">Install</span>
+                        <button type="button" class="bgt-install-btn bgt-above bgt-desktop-only" title="@T["Copy install command"]" data-copy="@ArtifactInstallCommand(feed.Type, feedUrl, feed.Slug, artifact, AuthOptions.Value.Mode != AuthenticationMode.Legacy)">
+                            <icon name="copy" size="13" /><span class="bgt-copy-label">@T["Install"]</span>
                         </button>
                     </div>
                 }
@@ -432,8 +433,8 @@ else
                         <p class="bgt-pkg-desc">@artifact.Description</p>
                         <div class="d-flex align-items-center gap-2 flex-wrap">
                             <span class="flex-grow-1"></span>
-                            <button type="button" class="bgt-install-btn bgt-above" title="Copy install command" data-copy="@ArtifactInstallCommand(feed.Type, feedUrl, feed.Slug, artifact, AuthOptions.Value.Mode != AuthenticationMode.Legacy)">
-                                <icon name="copy" size="12" /><span class="bgt-copy-label">Install</span>
+                            <button type="button" class="bgt-install-btn bgt-above" title="@T["Copy install command"]" data-copy="@ArtifactInstallCommand(feed.Type, feedUrl, feed.Slug, artifact, AuthOptions.Value.Mode != AuthenticationMode.Legacy)">
+                                <icon name="copy" size="12" /><span class="bgt-copy-label">@T["Install"]</span>
                             </button>
                         </div>
                     </div>
@@ -520,14 +521,14 @@ else
         var onFirstPage = Model.PageIndex <= 1;
         var onLastPage = Model.PageIndex >= Model.TotalPages;
 
-        <nav class="bgt-pager" aria-label="Search page navigation">
+        <nav class="bgt-pager" aria-label="@T["Search page navigation"]">
             @if (onFirstPage)
             {
-                <span class="disabled" aria-disabled="true">&larr; Prev</span>
+                <span class="disabled" aria-disabled="true">@T["&larr; Prev"]</span>
             }
             else
             {
-                <a href="@SearchLink(page: Model.PageIndex - 1)" rel="prev">&larr; Prev</a>
+                <a href="@SearchLink(page: Model.PageIndex - 1)" rel="prev">@T["&larr; Prev"]</a>
             }
 
             @foreach (var pageNumber in PageWindow(Model.PageIndex, Model.TotalPages))
@@ -548,11 +549,11 @@ else
 
             @if (onLastPage)
             {
-                <span class="disabled" aria-disabled="true">Next &rarr;</span>
+                <span class="disabled" aria-disabled="true">@T["Next &rarr;"]</span>
             }
             else
             {
-                <a href="@SearchLink(page: Model.PageIndex + 1)" rel="next">Next &rarr;</a>
+                <a href="@SearchLink(page: Model.PageIndex + 1)" rel="next">@T["Next &rarr;"]</a>
             }
         </nav>
     }

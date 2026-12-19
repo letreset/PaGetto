@@ -102,6 +102,8 @@ Do `docker rm -f kc-saml ldap-test pagetto-sso` and `docker network rm pagetto-s
 | N5 | `admin` | Open **Statistics** on Internal | Cards with 22 packages ("1 unlisted version"), 28 versions ("28 stable · 0 prerelease"), 171 total downloads and the stored package size; the server version and the services in use below them. **Most downloaded** starts with Contoso.Core (50), Contoso.Logging (47), Contoso.Testing (22); **Recently published** lists 10 versions, newest first, without Contoso.Logging 1.4.0 |
 | N6 | `admin` | Open `/feeds/nope/` | 404 |
 | N7 | `admin` | Press the moon icon in the header, reload, then press the sun icon | The whole UI switches to dark mode and stays dark after the reload; the header keeps its orange bottom line. Without a saved choice the system setting decides |
+| N8 | `admin` | Press the globe icon in the header and pick **Türkçe**, open Internal, a package, **Connect** and Admin > Feeds, then pick **English** | Every page is in Turkish (header, buttons, messages, `<html lang="tr">`) with dates and numbers unchanged, and stays Turkish on every feed and after a reload; **English** brings back the English UI |
+| N9 | none | With the browser language set to Turkish and no language picked, open `/Login` | The sign-in page is in Turkish, and its globe menu marks **Türkçe** |
 
 ## Package list, search and filters
 

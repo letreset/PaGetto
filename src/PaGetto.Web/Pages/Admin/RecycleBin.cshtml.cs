@@ -6,11 +6,13 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using PaGetto.Core.Authentication;
 using PaGetto.Core.Feeds;
 using PaGetto.Core.RecycleBin;
 using PaGetto.Web.Audit;
+using PaGetto.Web.Localization;
 
 namespace PaGetto.Web.Pages.Admin;
 
@@ -34,13 +36,15 @@ public class RecycleBinModel : PageModel
     private readonly IFeedSettingsResolver _feedSettings;
     private readonly IUserService _userService;
     private readonly WebAuditLog _audit;
+    private readonly IStringLocalizer<UiText> _text;
 
-    public RecycleBinModel(RecycleBinService recycleBin, IFeedSettingsResolver feedSettings, IUserService userService, WebAuditLog audit)
+    public RecycleBinModel(RecycleBinService recycleBin, IFeedSettingsResolver feedSettings, IUserService userService, WebAuditLog audit, IStringLocalizer<UiText> text)
     {
         _recycleBin = recycleBin ?? throw new ArgumentNullException(nameof(recycleBin));
         _feedSettings = feedSettings ?? throw new ArgumentNullException(nameof(feedSettings));
         _userService = userService ?? throw new ArgumentNullException(nameof(userService));
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
+        _text = text ?? throw new ArgumentNullException(nameof(text));
     }
 
     public IReadOnlyList<DeletedVersion> Versions { get; private set; } = [];
@@ -70,7 +74,7 @@ public class RecycleBinModel : PageModel
         if (restored != null)
         {
             await _audit.PackageAsync(HttpContext, LogLevel.Information, RestoredEvent, restored.Feed.Slug, restored.Name, restored.Version);
-            SuccessMessage = $"{restored.Name} {restored.Version} is restored to feed {restored.Feed.Name}.";
+            SuccessMessage = _text["{0} {1} is restored to feed {2}.", restored.Name, restored.Version, restored.Feed.Name];
         }
 
         await LoadAsync(cancellationToken);
@@ -86,7 +90,7 @@ public class RecycleBinModel : PageModel
         if (purged != null)
         {
             await _audit.PackageAsync(HttpContext, LogLevel.Information, PurgedEvent, purged.Feed.Slug, purged.Name, purged.Version);
-            SuccessMessage = $"{purged.Name} {purged.Version} is purged from feed {purged.Feed.Name}.";
+            SuccessMessage = _text["{0} {1} is purged from feed {2}.", purged.Name, purged.Version, purged.Feed.Name];
         }
 
         await LoadAsync(cancellationToken);

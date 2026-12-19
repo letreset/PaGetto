@@ -54,7 +54,7 @@
         },
         new
         {
-            name = "Maven mirror",
+            name = T.GetString("Maven mirror").Value,
             content = new[]
             {
                 "<!-- ~/.m2/settings.xml: every download goes through this feed -->",
@@ -112,7 +112,7 @@
         },
         new
         {
-            name = "Publish",
+            name = T.GetString("Publish").Value,
             content = new[]
             {
                 "<!-- pom.xml; mvn deploy uses the server of settings.xml with this id -->",
@@ -146,16 +146,16 @@
 
 <div class="bgt-narrow bgt-stack">
     <div>
-        <h1>Connect</h1>
-        <p class="bgt-lead">Use this feed as a Maven repository with Maven, Gradle and sbt.</p>
+        <h1>@T["Connect"]</h1>
+        <p class="bgt-lead">@T["Use this feed as a Maven repository with Maven, Gradle and sbt."]</p>
     </div>
 
     <div class="bgt-card bgt-card-body" style="padding: 16px">
-        <div class="form-label" style="margin-bottom: 8px">Repository URL · @FeedContext.CurrentFeed.Name</div>
+        <div class="form-label" style="margin-bottom: 8px">@T["Repository URL · {0}", FeedContext.CurrentFeed.Name]</div>
         <div class="bgt-cmd bgt-cmd-value">
             <code id="feed-repository-url">@repositoryUrl</code>
-            <button type="button" class="bgt-cmd-btn" title="Copy feed URL" data-copy-target="#feed-repository-url">
-                <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+            <button type="button" class="bgt-cmd-btn" title="@T["Copy feed URL"]" data-copy-target="#feed-repository-url">
+                <icon name="copy" size="13" /><span class="bgt-copy-label">@T["Copy"]</span>
             </button>
         </div>
     </div>
@@ -165,12 +165,12 @@
         <div class="bgt-callout">
             <icon name="lock" size="18" />
             <div>
-                <div class="bgt-callout-title">Authentication required</div>
+                <div class="bgt-callout-title">@T["Authentication required"]</div>
                 <div class="bgt-callout-body">
-                    <p>Use your username with a personal access token (PAT) in place of YOUR_TOKEN below. Accounts without web sign-in get their token from an administrator.</p>
-                    <p>Keep the token out of version control: in the settings.xml of your home folder, in ~/.gradle/gradle.properties, or in an environment variable.</p>
+                    <p>@T["Use your username with a personal access token (PAT) in place of YOUR_TOKEN below. Accounts without web sign-in get their token from an administrator."]</p>
+                    <p>@T["Keep the token out of version control: in the settings.xml of your home folder, in ~/.gradle/gradle.properties, or in an environment variable."]</p>
                 </div>
-                <a asp-page="/Account/Tokens" class="d-inline-block mt-2 fw-medium">Create a personal access token &rarr;</a>
+                <a asp-page="/Account/Tokens" class="d-inline-block mt-2 fw-medium">@T["Create a personal access token &rarr;"]</a>
             </div>
         </div>
     }
@@ -180,14 +180,14 @@
         <div class="bgt-callout">
             <icon name="info" size="18" />
             <div>
-                <div class="bgt-callout-title">This feed has no mirror</div>
-                <div class="bgt-callout-body"><p>It only serves packages published to it. To get public packages through it as well, an administrator can add a mirror such as https://repo.maven.apache.org/maven2; until then, don't use "Maven mirror", and keep Maven Central next to this repository.</p></div>
+                <div class="bgt-callout-title">@T["This feed has no mirror"]</div>
+                <div class="bgt-callout-body"><p>@T["It only serves packages published to it. To get public packages through it as well, an administrator can add a mirror such as https://repo.maven.apache.org/maven2; until then, don't use \"Maven mirror\", and keep Maven Central next to this repository."]</p></div>
             </div>
         </div>
     }
 
     <div class="bgt-card bgt-card-clip bgt-cmd-card" x-data="{ tabs: tabs, active: tabs[0] }">
-        <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="Task">
+        <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="@T["Task"]">
             <template x-for="tab in tabs" :key="tab.name">
                 <button type="button" class="bgt-tab" role="tab" x-bind:class="{ active: active.name === tab.name }"
                         x-bind:aria-selected="active.name === tab.name" x-text="tab.name" @@click="active = tab"></button>
@@ -196,12 +196,11 @@
         <div class="bgt-cmd">
             <code x-text="active.content.join('\n')"></code>
             <button type="button" class="bgt-cmd-btn" @@click="window.pagetto.copy(active.content.join('\n'), $el)">
-                <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+                <icon name="copy" size="13" /><span class="bgt-copy-label">@T["Copy"]</span>
             </button>
         </div>
         <div class="bgt-card-foot">
-            For more information, see the
-            <a target="_blank" rel="noopener noreferrer" x-bind:href="active.documentation">documentation &#x2197;</a>
+            @T["For more information, see the <a target=\"_blank\" rel=\"noopener noreferrer\" x-bind:href=\"active.documentation\">documentation &#x2197;</a>"]
         </div>
     </div>
 </div>

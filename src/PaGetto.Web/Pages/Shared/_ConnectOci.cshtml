@@ -66,19 +66,19 @@
 
 <div class="bgt-narrow bgt-stack">
     <div>
-        <h1>Connect</h1>
-        <p class="bgt-lead">Use this feed as a container registry, with Docker, Podman, Helm or ORAS.</p>
+        <h1>@T["Connect"]</h1>
+        <p class="bgt-lead">@T["Use this feed as a container registry, with Docker, Podman, Helm or ORAS."]</p>
     </div>
 
     <div class="bgt-card bgt-card-body" style="padding: 16px">
-        <div class="form-label" style="margin-bottom: 8px">Registry · @feed.Name</div>
+        <div class="form-label" style="margin-bottom: 8px">@T["Registry · {0}", feed.Name]</div>
         <div class="bgt-cmd bgt-cmd-value">
             <code id="feed-registry">@registry</code>
-            <button type="button" class="bgt-cmd-btn" title="Copy registry" data-copy-target="#feed-registry">
-                <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+            <button type="button" class="bgt-cmd-btn" title="@T["Copy registry"]" data-copy-target="#feed-registry">
+                <icon name="copy" size="13" /><span class="bgt-copy-label">@T["Copy"]</span>
             </button>
         </div>
-        <div class="form-text">The feed's slug is the first part of every repository name, so an image of this feed is @registry/<em>name</em>:<em>tag</em>.</div>
+        <div class="form-text">@T["The feed's slug is the first part of every repository name, so an image of this feed is {0}/<em>name</em>:<em>tag</em>.", registry]</div>
     </div>
 
     @if (requiresAuth)
@@ -86,11 +86,11 @@
         <div class="bgt-callout">
             <icon name="lock" size="18" />
             <div>
-                <div class="bgt-callout-title">Authentication required</div>
+                <div class="bgt-callout-title">@T["Authentication required"]</div>
                 <div class="bgt-callout-body">
-                    <p>Sign in once with your username and a personal access token (PAT), or your password. The clients keep the credentials and get a short-lived token from this server for each session. Use your token in place of YOUR_TOKEN below. Accounts without web sign-in get their token from an administrator.</p>
+                    <p>@T["Sign in once with your username and a personal access token (PAT), or your password. The clients keep the credentials and get a short-lived token from this server for each session. Use your token in place of YOUR_TOKEN below. Accounts without web sign-in get their token from an administrator."]</p>
                 </div>
-                <a asp-page="/Account/Tokens" class="d-inline-block mt-2 fw-medium">Create a personal access token &rarr;</a>
+                <a asp-page="/Account/Tokens" class="d-inline-block mt-2 fw-medium">@T["Create a personal access token &rarr;"]</a>
             </div>
         </div>
     }
@@ -100,8 +100,8 @@
         <div class="bgt-callout">
             <icon name="info" size="18" />
             <div>
-                <div class="bgt-callout-title">This server is not served over HTTPS</div>
-                <div class="bgt-callout-body"><p>Docker and Podman only use a registry over plain HTTP when it is on localhost or listed as insecure (insecure-registries in Docker's daemon.json, or registries.conf for Podman); Helm and ORAS need --plain-http. Serve the server over HTTPS for anything but local tests.</p></div>
+                <div class="bgt-callout-title">@T["This server is not served over HTTPS"]</div>
+                <div class="bgt-callout-body"><p>@T["Docker and Podman only use a registry over plain HTTP when it is on localhost or listed as insecure (insecure-registries in Docker's daemon.json, or registries.conf for Podman); Helm and ORAS need --plain-http. Serve the server over HTTPS for anything but local tests."]</p></div>
             </div>
         </div>
     }
@@ -111,14 +111,14 @@
         <div class="bgt-callout">
             <icon name="info" size="18" />
             <div>
-                <div class="bgt-callout-title">The server is below a path</div>
-                <div class="bgt-callout-body"><p>Container clients only find a registry at /v2/ on its host. Route /v2/ of this host to the server for the commands below to work.</p></div>
+                <div class="bgt-callout-title">@T["The server is below a path"]</div>
+                <div class="bgt-callout-body"><p>@T["Container clients only find a registry at /v2/ on its host. Route /v2/ of this host to the server for the commands below to work."]</p></div>
             </div>
         </div>
     }
 
     <div class="bgt-card bgt-card-clip bgt-cmd-card" x-data="{ tabs: tabs, active: tabs[0] }">
-        <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="Client">
+        <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="@T["Client"]">
             <template x-for="tab in tabs" :key="tab.name">
                 <button type="button" class="bgt-tab" role="tab" x-bind:class="{ active: active.name === tab.name }"
                         x-bind:aria-selected="active.name === tab.name" x-text="tab.name" @@click="active = tab"></button>
@@ -127,12 +127,11 @@
         <div class="bgt-cmd">
             <code x-text="active.content.join('\n')"></code>
             <button type="button" class="bgt-cmd-btn" @@click="window.pagetto.copy(active.content.join('\n'), $el)">
-                <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+                <icon name="copy" size="13" /><span class="bgt-copy-label">@T["Copy"]</span>
             </button>
         </div>
         <div class="bgt-card-foot">
-            For more information, see the
-            <a target="_blank" rel="noopener noreferrer" x-bind:href="active.documentation">documentation &#x2197;</a>
+            @T["For more information, see the <a target=\"_blank\" rel=\"noopener noreferrer\" x-bind:href=\"active.documentation\">documentation &#x2197;</a>"]
         </div>
     </div>
 </div>

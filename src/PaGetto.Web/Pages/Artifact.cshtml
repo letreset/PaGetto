@@ -1,4 +1,5 @@
 @page "/artifacts/{id}/{version?}"
+@using System.Text.Encodings.Web
 @using System.Globalization
 @using Humanizer
 @using Microsoft.Extensions.Options
@@ -36,11 +37,11 @@
 @if (requiresAuth && !isAuthenticated)
 {
     // Generic on purpose: anonymous visitors must not learn feed or package names.
-    ViewData["Title"] = "Sign in required";
+    ViewData["Title"] = T.GetString("Sign in required").Value;
     <div class="bgt-message">
-        <h2>Sign in required</h2>
-        <p>You need to sign in to view package details.</p>
-        <a asp-page="/Login" class="btn btn-primary">Sign in</a>
+        <h2>@T["Sign in required"]</h2>
+        <p>@T["You need to sign in to view package details."]</p>
+        <a asp-page="/Login" class="btn btn-primary">@T["Sign in"]</a>
     </div>
     return;
 }
@@ -48,9 +49,9 @@
 @if (Model.VersionNotFound != null)
 {
     <div class="bgt-message">
-        <h2>Version not found</h2>
-        <p>Package '@Model.Name' has no version '@Model.VersionNotFound' in this feed.</p>
-        <a asp-page="Artifact" asp-route-id="@Model.Id" asp-route-version="" class="btn btn-secondary">Show the latest version</a>
+        <h2>@T["Version not found"]</h2>
+        <p>@T["Package '{0}' has no version '{1}' in this feed.", Model.Name, Model.VersionNotFound]</p>
+        <a asp-page="Artifact" asp-route-id="@Model.Id" asp-route-version="" class="btn btn-secondary">@T["Show the latest version"]</a>
     </div>
     return;
 }
@@ -58,9 +59,9 @@
 @if (!Model.Found)
 {
     <div class="bgt-message">
-        <h2>Oops, package not found...</h2>
-        <p>Could not find package '@Model.Name' in this feed.</p>
-        <p>Packages that are only available from a mirror are listed here after their first download.</p>
+        <h2>@T["Oops, package not found..."]</h2>
+        <p>@T["Could not find package '{0}' in this feed.", Model.Name]</p>
+        <p>@T["Packages that are only available from a mirror are listed here after their first download."]</p>
     </div>
     return;
 }
@@ -99,10 +100,10 @@
     // A Maven package is named groupId:artifactId.
     var groupId = isMaven ? name[..name.IndexOf(':')] : null;
     var artifactId = isMaven ? name[(name.IndexOf(':') + 1)..] : null;
-    var unlistedLabel = isPub ? "retracted" : isNpm ? "deprecated" : isYanked ? "yanked" : isHex ? "retired" : "unlisted";
-    var unlistVerb = isPub ? "Retract" : isNpm ? "Deprecate" : isYanked ? "Yank" : isHex ? "Retire" : "Unlist";
-    var unlistGerund = isPub ? "Retracting" : isNpm ? "Deprecating" : isYanked ? "Yanking" : isHex ? "Retiring" : "Unlisting";
-    var relistVerb = isPub ? "Restore" : isNpm ? "Undeprecate" : isYanked ? "Unyank" : isHex ? "Unretire" : "Relist";
+    var unlistedLabel = isPub ? T.GetString("retracted").Value : isNpm ? T.GetString("deprecated").Value : isYanked ? T.GetString("yanked").Value : isHex ? T.GetString("retired").Value : T.GetString("unlisted").Value;
+    var unlistVerb = isPub ? T.GetString("Retract").Value : isNpm ? T.GetString("Deprecate").Value : isYanked ? T.GetString("Yank").Value : isHex ? T.GetString("Retire").Value : T.GetString("Unlist").Value;
+    var unlistGerund = isPub ? T.GetString("Retracting").Value : isNpm ? T.GetString("Deprecating").Value : isYanked ? T.GetString("Yanking").Value : isHex ? T.GetString("Retiring").Value : T.GetString("Unlisting").Value;
+    var relistVerb = isPub ? T.GetString("Restore").Value : isNpm ? T.GetString("Undeprecate").Value : isYanked ? T.GetString("Unyank").Value : isHex ? T.GetString("Unretire").Value : T.GetString("Relist").Value;
 
     // A Python project's files are at its normalized name.
     var pypiName = isPyPI ? PyPIPackageName.Normalize(name) : null;
@@ -118,7 +119,7 @@
     // host and the feed's slug before its name, by a tag of the manifest or by its digest.
     var oci = Model.OciManifest;
     var versionLabel = isOci ? FeedTypeNames.ShortDigest(version) : version;
-    var versionsLabel = isOci ? "Manifests" : "Versions";
+    var versionsLabel = isOci ? T.GetString("Manifests").Value : T.GetString("Versions").Value;
     var ociImage = isOci ? $"{FeedTypeNames.GetOciRegistry(feedUrl)}/{name}" : null;
     var currentTags = Model.Tags.Where(t => string.Equals(t.Version, version, StringComparison.OrdinalIgnoreCase)).Select(t => t.Name).ToList();
 
@@ -347,7 +348,7 @@
     }
 }
 
-<nav class="bgt-breadcrumb" aria-label="Breadcrumb">
+<nav class="bgt-breadcrumb" aria-label="@T["Breadcrumb"]">
     <a asp-page="/Index">@feed.Name</a><span aria-hidden="true">/</span><span class="current">@name</span>
 </nav>
 
@@ -362,7 +363,7 @@
                         @versionLabel
                         @if (Model.IsLatest)
                         {
-                            <span class="bgt-badge bgt-badge-ok">latest</span>
+                            <span class="bgt-badge bgt-badge-ok">@T["latest"]</span>
                         }
                         @if (!current.Listed)
                         {
@@ -381,7 +382,7 @@
                     <div class="bgt-chips">
                         @foreach (var tag in currentTags)
                         {
-                            <span class="bgt-chip" title="A tag of this manifest">@tag</span>
+                            <span class="bgt-chip" title="@T["A tag of this manifest"]">@tag</span>
                         }
                     </div>
                 }
@@ -391,7 +392,7 @@
                     <div class="bgt-chips">
                         @foreach (var constraint in environment)
                         {
-                            <span class="bgt-fw" title="The @constraint.Key versions this package supports.">@constraint.Key @constraint.Value</span>
+                            <span class="bgt-fw" title="@T["The {0} versions this package supports.", constraint.Key]">@constraint.Key @constraint.Value</span>
                         }
                     </div>
                 }
@@ -403,15 +404,15 @@
             <ul class="bgt-notes">
                 @if (current.IsPrerelease)
                 {
-                    <li><icon name="info" size="15" />This is a prerelease version of @name.</li>
+                    <li><icon name="info" size="15" />@T["This is a prerelease version of {0}.", name]</li>
                 }
                 @if (!current.Listed && isNpm)
                 {
-                    <li><icon name="info" size="15" />This version is deprecated: @(string.IsNullOrEmpty(Model.NpmManifest.Deprecated) ? "no reason given" : Model.NpmManifest.Deprecated). Clients warn when they install it.</li>
+                    <li><icon name="info" size="15" />@T["This version is deprecated: {0}. Clients warn when they install it.", string.IsNullOrEmpty(Model.NpmManifest.Deprecated) ? T.GetString("no reason given").Value : Model.NpmManifest.Deprecated]</li>
                 }
                 else if (!current.Listed)
                 {
-                    <li><icon name="info" size="15" />This version is @unlistedLabel. Clients don't select it for new installs.</li>
+                    <li><icon name="info" size="15" />@T["This version is {0}. Clients don't select it for new installs.", unlistedLabel]</li>
                 }
             </ul>
         }
@@ -419,7 +420,7 @@
         <partial name="_Vulnerabilities" model="Model.Vulnerabilities" />
 
         <div class="bgt-card bgt-card-clip bgt-cmd-card" x-data="{ tabs: installTabs, active: installTabs[0] }">
-            <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="Install command">
+            <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="@T["Install command"]">
                 <template x-for="tab in tabs" :key="tab.name">
                     <button type="button" class="bgt-tab" role="tab" x-bind:class="{ active: tab.name === active.name }"
                             x-bind:aria-selected="tab.name === active.name" x-text="tab.name" @@click="active = tab"></button>
@@ -428,35 +429,35 @@
             <div class="bgt-cmd">
                 <code x-text="active.content.join('\n')"></code>
                 <button type="button" class="bgt-cmd-btn" @@click="window.pagetto.copy(active.content.join('\n'), $el)">
-                    <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+                    <icon name="copy" size="13" /><span class="bgt-copy-label">@T["Copy"]</span>
                 </button>
             </div>
         </div>
 
         <div class="bgt-card bgt-card-clip" x-data="{ tab: 'readme' }">
-            <div class="bgt-tabs" role="tablist" aria-label="Package details">
-                @{ await TabButton("readme", "Readme", null); }
+            <div class="bgt-tabs" role="tablist" aria-label="@T["Package details"]">
+                @{ await TabButton("readme", T.GetString("Readme").Value, null); }
                 @if (dependencies != null)
                 {
-                    await TabButton("dependencies", "Dependencies", dependencies.Count);
+                    await TabButton("dependencies", T.GetString("Dependencies").Value, dependencies.Count);
                 }
                 @if (isMaven || isIvy || isPyPI || isRubyGems)
                 {
-                    await TabButton("files", "Files", Model.Files.Count);
+                    await TabButton("files", T.GetString("Files").Value, Model.Files.Count);
                 }
                 @if (isConda)
                 {
-                    await TabButton("files", "Files", Model.CondaManifest.Files.Count);
+                    await TabButton("files", T.GetString("Files").Value, Model.CondaManifest.Files.Count);
                 }
                 @if (isConan)
                 {
-                    await TabButton("revisions", "Revisions", Model.ConanRevisions.Count);
-                    await TabButton("binaries", "Binaries", conanBinaries.Count);
+                    await TabButton("revisions", T.GetString("Revisions").Value, Model.ConanRevisions.Count);
+                    await TabButton("binaries", T.GetString("Binaries").Value, conanBinaries.Count);
                 }
                 @if (oci != null)
                 {
-                    await TabButton("manifest", oci.IsIndex ? "Platforms" : "Layers", oci.IsIndex ? oci.Manifests.Count : oci.Layers.Count);
-                    await TabButton("tags", "Tags", Model.Tags.Count);
+                    await TabButton("manifest", oci.IsIndex ? T.GetString("Platforms").Value : T.GetString("Layers").Value, oci.IsIndex ? oci.Manifests.Count : oci.Layers.Count);
+                    await TabButton("tags", T.GetString("Tags").Value, Model.Tags.Count);
                 }
                 @{ await TabButton("versions", versionsLabel, Model.Versions.Count); }
             </div>
@@ -477,7 +478,7 @@
                 <div class="bgt-tab-body" x-show="tab === 'dependencies'" x-cloak role="tabpanel">
                     @if (dependencies.Count == 0)
                     {
-                        <p class="text-muted mb-0">This package has no dependencies.</p>
+                        <p class="text-muted mb-0">@T["This package has no dependencies."]</p>
                     }
                     else
                     {
@@ -501,8 +502,8 @@
                         <table class="bgt-table">
                             <thead>
                                 <tr>
-                                    <th>File</th>
-                                    <th>Size</th>
+                                    <th>@T["File"]</th>
+                                    <th>@T["Size"]</th>
                                     <th>@(isMaven || isIvy ? "SHA-1" : "SHA-256")</th>
                                 </tr>
                             </thead>
@@ -534,10 +535,10 @@
                         <table class="bgt-table">
                             <thead>
                                 <tr>
-                                    <th>File</th>
-                                    <th>Subdir</th>
-                                    <th>Build</th>
-                                    <th>Size</th>
+                                    <th>@T["File"]</th>
+                                    <th>@T["Subdir"]</th>
+                                    <th>@T["Build"]</th>
+                                    <th>@T["Size"]</th>
                                     <th>SHA-256</th>
                                 </tr>
                             </thead>
@@ -564,7 +565,7 @@
                 <div class="bgt-tab-body" x-show="tab === 'revisions'" x-cloak role="tabpanel">
                     @if (Model.ConanRevisions.Count == 0)
                     {
-                        <p class="text-muted mb-0">This version has no complete recipe revision.</p>
+                        <p class="text-muted mb-0">@T["This version has no complete recipe revision."]</p>
                     }
                     else
                     {
@@ -572,16 +573,16 @@
                             <table class="bgt-table">
                                 <thead>
                                     <tr>
-                                        <th>Recipe revision</th>
-                                        <th>Binaries</th>
-                                        <th>Created</th>
+                                        <th>@T["Recipe revision"]</th>
+                                        <th>@T["Binaries"]</th>
+                                        <th>@T["Created"]</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @foreach (var revision in Model.ConanRevisions)
                                     {
                                         <tr>
-                                            <td class="mono" title="@revision.Revision">@revision.Revision@(revision == Model.ConanRevisions[0] ? " (latest)" : null)</td>
+                                            <td class="mono" title="@revision.Revision">@revision.Revision@(revision == Model.ConanRevisions[0] ? T[" (latest)"] : null)</td>
                                             <td>@revision.Binaries.Count</td>
                                             <td class="bgt-date">@Html.DisplayDate(revision.TimeUtc)</td>
                                         </tr>
@@ -595,20 +596,20 @@
                 <div class="bgt-tab-body" x-show="tab === 'binaries'" x-cloak role="tabpanel">
                     @if (conanBinaries.Count == 0)
                     {
-                        <p class="text-muted mb-0">The latest recipe revision has no binaries in this feed. Binaries a mirror has appear once they were downloaded.</p>
+                        <p class="text-muted mb-0">@T["The latest recipe revision has no binaries in this feed. Binaries a mirror has appear once they were downloaded."]</p>
                     }
                     else
                     {
-                        <p class="text-muted" style="font-size: 13px">The binaries of the latest recipe revision, each with its latest package revision.</p>
+                        <p class="text-muted" style="font-size: 13px">@T["The binaries of the latest recipe revision, each with its latest package revision."]</p>
                         <div class="bgt-table-wrap">
                             <table class="bgt-table">
                                 <thead>
                                     <tr>
-                                        <th>Package ID</th>
-                                        <th>Settings</th>
-                                        <th>Options</th>
-                                        <th>Size</th>
-                                        <th>Created</th>
+                                        <th>@T["Package ID"]</th>
+                                        <th>@T["Settings"]</th>
+                                        <th>@T["Options"]</th>
+                                        <th>@T["Size"]</th>
+                                        <th>@T["Created"]</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -636,9 +637,9 @@
                         <table class="bgt-table">
                             <thead>
                                 <tr>
-                                    <th>@(oci.IsIndex ? "Platform" : "Media type")</th>
-                                    <th>Size</th>
-                                    <th>Digest</th>
+                                    <th>@(oci.IsIndex ? T["Platform"] : T["Media type"])</th>
+                                    <th>@T["Size"]</th>
+                                    <th>@T["Digest"]</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -672,7 +673,7 @@
                 <div class="bgt-tab-body" x-show="tab === 'tags'" x-cloak role="tabpanel">
                     @if (Model.Tags.Count == 0)
                     {
-                        <p class="text-muted mb-0">This repository has no tags.</p>
+                        <p class="text-muted mb-0">@T["This repository has no tags."]</p>
                     }
                     else
                     {
@@ -680,8 +681,8 @@
                             <table class="bgt-table">
                                 <thead>
                                     <tr>
-                                        <th>Tag</th>
-                                        <th>Manifest</th>
+                                        <th>@T["Tag"]</th>
+                                        <th>@T["Manifest"]</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -706,10 +707,10 @@
                     <table class="bgt-table">
                         <thead>
                             <tr>
-                                <th>@(isOci ? "Manifest" : "Version")</th>
-                                <th>Downloads</th>
-                                <th>Published</th>
-                                <th><span class="visually-hidden">Actions</span></th>
+                                <th>@(isOci ? T["Manifest"] : T["Version"])</th>
+                                <th>@T["Downloads"]</th>
+                                <th>@T["Published"]</th>
+                                <th><span class="visually-hidden">@T["Actions"]</span></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -730,7 +731,7 @@
                                         }
                                         @if (selected)
                                         {
-                                            <span class="bgt-badge bgt-badge-ok ms-2">current</span>
+                                            <span class="bgt-badge bgt-badge-ok ms-2">@T["current"]</span>
                                         }
                                         @if (!row.Listed)
                                         {
@@ -742,13 +743,13 @@
                                                       asp-route-version="@row.Version"
                                                       class="d-inline ms-2">
                                                     @Html.AntiForgeryToken()
-                                                    <button type="submit" class="btn-link-plain" style="font-size: 13px" title="@relistVerb this version">@relistVerb</button>
+                                                    <button type="submit" class="btn-link-plain" style="font-size: 13px" title="@T["{0} this version", relistVerb]">@relistVerb</button>
                                                 </form>
                                             }
                                         }
                                         @if (!string.IsNullOrEmpty(row.CachedFrom))
                                         {
-                                            <span class="bgt-badge ms-2" title="Downloaded from the mirror @row.CachedFrom">mirror</span>
+                                            <span class="bgt-badge ms-2" title="@T["Downloaded from the mirror {0}", row.CachedFrom]">@T["mirror"]</span>
                                         }
                                     </td>
                                     <td>
@@ -761,7 +762,7 @@
                                     <td class="text-end">
                                         @if (isPub || isNpm || isCargo || isGo || isHex || isComposer || isSwift || isCran || isVsix || isVsCode || (isCocoaPods && PodSourceUrl(row) != null))
                                         {
-                                            <a href="@DownloadUrl(row.Version)" class="text-muted" style="font-size: 13px">Download</a>
+                                            <a href="@DownloadUrl(row.Version)" class="text-muted" style="font-size: 13px">@T["Download"]</a>
                                         }
                                     </td>
                                 </tr>
@@ -777,7 +778,7 @@
                         {
                             <label class="form-check form-switch">
                                 <input type="checkbox" class="form-check-input" role="switch" x-model="includePrerelease" />
-                                <span class="form-check-label" style="font-size: 13px">Include prerelease</span>
+                                <span class="form-check-label" style="font-size: 13px">@T["Include prerelease"]</span>
                             </label>
                         }
                         else
@@ -788,7 +789,7 @@
                         {
                             @* Hiding prereleases lifts the row cap, so the toggle is only needed with them shown. *@
                             <button type="button" class="btn-link-plain" style="font-size: 13px" x-show="includePrerelease" @@click="showAll = !showAll"
-                                    x-text="showAll ? 'Show fewer versions' : 'Show all @Model.Versions.Count versions'">Show all versions</button>
+                                    x-text="showAll ? '@JavaScriptEncoder.Default.Encode(T.GetString("Show fewer versions").Value)' : '@JavaScriptEncoder.Default.Encode(T.GetString("Show all {0} versions", Model.Versions.Count).Value)'">@T["Show all versions"]</button>
                         }
                     </div>
                 }
@@ -801,11 +802,11 @@
         <div class="bgt-card bgt-stats3">
             <div>
                 <div class="value">@Model.TotalDownloads.ToString("N0", CultureInfo.InvariantCulture)</div>
-                <div class="label">Total</div>
+                <div class="label">@T["Total"]</div>
             </div>
             <div>
                 <div class="value">@current.Downloads.ToString("N0", CultureInfo.InvariantCulture)</div>
-                <div class="label">This version</div>
+                <div class="label">@T["This version"]</div>
             </div>
             <div>
                 <div class="value">@Model.Versions.Count.ToString("N0", CultureInfo.InvariantCulture)</div>
@@ -814,83 +815,83 @@
         </div>
 
         <div class="bgt-card bgt-side-card">
-            <div class="bgt-card-label">About</div>
+            <div class="bgt-card-label">@T["About"]</div>
             <div class="bgt-kv">
-                <div><span>Type</span><span>@FeedTypeNames.GetDisplayName(feed.Type)</span></div>
-                <div><span>Updated</span><span>@Html.DisplayDate(Model.LastUpdated, Model.LastUpdated.Humanize(culture: CultureInfo.InvariantCulture))</span></div>
-                <div><span>Size</span><span>@current.Size.ToFileSize()</span></div>
+                <div><span>@T["Type"]</span><span>@FeedTypeNames.GetDisplayName(feed.Type)</span></div>
+                <div><span>@T["Updated"]</span><span>@Html.DisplayDate(Model.LastUpdated, Model.LastUpdated.Humanize(culture: CultureInfo.CurrentUICulture))</span></div>
+                <div><span>@T["Size"]</span><span>@current.Size.ToFileSize()</span></div>
                 @if (isMaven && !string.IsNullOrEmpty(Model.MavenPom.Packaging))
                 {
-                    <div><span>Packaging</span><span>@Model.MavenPom.Packaging</span></div>
+                    <div><span>@T["Packaging"]</span><span>@Model.MavenPom.Packaging</span></div>
                 }
                 @if (isIvy && !string.IsNullOrEmpty(Model.IvyManifest.Status))
                 {
-                    <div><span>Status</span><span>@Model.IvyManifest.Status</span></div>
+                    <div><span>@T["Status"]</span><span>@Model.IvyManifest.Status</span></div>
                 }
                 @if (isComposer && !string.IsNullOrEmpty(Model.ComposerManifest.Type))
                 {
-                    <div><span>Package type</span><span>@Model.ComposerManifest.Type</span></div>
+                    <div><span>@T["Package type"]</span><span>@Model.ComposerManifest.Type</span></div>
                 }
                 @if (isSwift && !string.IsNullOrEmpty(Model.SwiftManifest.Author))
                 {
-                    <div><span>Author</span><span>@Model.SwiftManifest.Author</span></div>
+                    <div><span>@T["Author"]</span><span>@Model.SwiftManifest.Author</span></div>
                 }
                 @if (isSwift && Model.SwiftManifest.IsSigned)
                 {
-                    <div><span>Signed</span><span>Yes</span></div>
+                    <div><span>@T["Signed"]</span><span>@T["Yes"]</span></div>
                 }
                 @if (isCran && !string.IsNullOrEmpty(Model.CranManifest.Maintainer))
                 {
-                    <div><span>Maintainer</span><span>@Model.CranManifest.Maintainer</span></div>
+                    <div><span>@T["Maintainer"]</span><span>@Model.CranManifest.Maintainer</span></div>
                 }
                 @if (isCran && Model.CranManifest.NeedsCompilation)
                 {
-                    <div><span>Compiled code</span><span>Yes</span></div>
+                    <div><span>@T["Compiled code"]</span><span>@T["Yes"]</span></div>
                 }
                 @if (isVsix)
                 {
-                    <div><span>Extension ID</span><span class="mono">@vsixId</span></div>
+                    <div><span>@T["Extension ID"]</span><span class="mono">@vsixId</span></div>
                 }
                 @if (isVsix && !string.IsNullOrEmpty(Model.VsixManifest.Publisher))
                 {
-                    <div><span>Publisher</span><span>@Model.VsixManifest.Publisher</span></div>
+                    <div><span>@T["Publisher"]</span><span>@Model.VsixManifest.Publisher</span></div>
                 }
                 @if (isVsix && Model.VsixManifest.Preview)
                 {
-                    <div><span>Preview</span><span>Yes</span></div>
+                    <div><span>@T["Preview"]</span><span>@T["Yes"]</span></div>
                 }
                 @if (isVsCode)
                 {
-                    <div><span>Extension ID</span><span class="mono">@vsCodeId</span></div>
-                    <div><span>Platforms</span><span>@string.Join(", ", Model.VsCodeManifest.Files.Select(f => f.TargetPlatform))</span></div>
+                    <div><span>@T["Extension ID"]</span><span class="mono">@vsCodeId</span></div>
+                    <div><span>@T["Platforms"]</span><span>@string.Join(", ", Model.VsCodeManifest.Files.Select(f => f.TargetPlatform))</span></div>
                 }
                 @if (oci != null)
                 {
-                    <div><span>Media type</span><span class="mono" style="overflow-wrap: anywhere">@oci.MediaType</span></div>
+                    <div><span>@T["Media type"]</span><span class="mono" style="overflow-wrap: anywhere">@oci.MediaType</span></div>
                     @if (oci.IsHelmChart)
                     {
-                        <div><span>Artifact</span><span>Helm chart</span></div>
+                        <div><span>@T["Artifact"]</span><span>@T["Helm chart"]</span></div>
                     }
                     else if (oci.ArtifactType != null)
                     {
-                        <div><span>Artifact type</span><span class="mono" style="overflow-wrap: anywhere">@oci.ArtifactType</span></div>
+                        <div><span>@T["Artifact type"]</span><span class="mono" style="overflow-wrap: anywhere">@oci.ArtifactType</span></div>
                     }
                     @if (oci.Subject != null)
                     {
-                        <div><span>Refers to</span><span class="mono"><a asp-page="Artifact" asp-route-id="@Model.Id" asp-route-version="@oci.Subject.Digest" title="@oci.Subject.Digest">@FeedTypeNames.ShortDigest(oci.Subject.Digest)&hellip;</a></span></div>
+                        <div><span>@T["Refers to"]</span><span class="mono"><a asp-page="Artifact" asp-route-id="@Model.Id" asp-route-version="@oci.Subject.Digest" title="@oci.Subject.Digest">@FeedTypeNames.ShortDigest(oci.Subject.Digest)&hellip;</a></span></div>
                     }
                     @if (oci.Annotations.GetValueOrDefault(OciAnnotations.Version) is { } imageVersion)
                     {
-                        <div><span>Image version</span><span>@imageVersion</span></div>
+                        <div><span>@T["Image version"]</span><span>@imageVersion</span></div>
                     }
                 }
                 @if (isVsCode && vsCode?.IsPreRelease == true)
                 {
-                    <div><span>Pre-release</span><span>Yes</span></div>
+                    <div><span>@T["Pre-release"]</span><span>@T["Yes"]</span></div>
                 }
                 @if (!string.IsNullOrEmpty(license))
                 {
-                    <div><span>License</span><span>@license</span></div>
+                    <div><span>@T["License"]</span><span>@license</span></div>
                 }
                 @if (!string.IsNullOrEmpty(current.ContentHash))
                 {
@@ -908,15 +909,15 @@
             }
             @if (downloadUrl != null)
             {
-                <a href="@downloadUrl" class="btn btn-secondary btn-block"><icon name="arrow-down" size="15" />Download @(isNpm || isHex || isCran ? "tarball" : isCargo ? "crate" : isGo || isComposer || isSwift ? "zip" : isCocoaPods ? "source" : isVsix || isVsCode ? "VSIX" : "archive")</a>
+                <a href="@downloadUrl" class="btn btn-secondary btn-block"><icon name="arrow-down" size="15" />@(isNpm || isHex || isCran ? T["Download tarball"] : isCargo ? T["Download crate"] : isGo || isComposer || isSwift ? T["Download zip"] : isCocoaPods ? T["Download source"] : isVsix || isVsCode ? T["Download VSIX"] : T["Download archive"])</a>
             }
-            <a href="@Url.RouteUrl(Routes.SbomRouteName, new { id = Model.Id, version })" class="btn btn-secondary btn-block" title="A software bill of materials of this version in CycloneDX JSON"><icon name="arrow-down" size="15" />Download SBOM</a>
+            <a href="@Url.RouteUrl(Routes.SbomRouteName, new { id = Model.Id, version })" class="btn btn-secondary btn-block" title="@T["A software bill of materials of this version in CycloneDX JSON"]"><icon name="arrow-down" size="15" />@T["Download SBOM"]</a>
         </div>
 
         @if (topics?.Count > 0)
         {
             <div class="bgt-card bgt-side-card">
-                <div class="bgt-card-label">@(isNpm || isPyPI || isCargo || isComposer ? "Keywords" : "Topics")</div>
+                <div class="bgt-card-label">@(isNpm || isPyPI || isCargo || isComposer ? T["Keywords"] : T["Topics"])</div>
                 <div class="bgt-chips">
                     @foreach (var topic in topics)
                     {
@@ -935,18 +936,18 @@
         {
             var recycleBinDays = FeedSettings.GetRecycleBinRetentionDays();
             var deleteSentence = recycleBinDays > 0
-                ? $"Deleting moves this version and its files to the recycle bin, where an administrator can restore it for {recycleBinDays} days."
-                : "Deleting permanently removes this version and its files.";
+                ? T.GetString("Deleting moves this version and its files to the recycle bin, where an administrator can restore it for {0} days.", recycleBinDays).Value
+                : T.GetString("Deleting permanently removes this version and its files.").Value;
             <div class="bgt-danger-zone">
-                <div class="bgt-card-label mb-1">Manage</div>
-                <p>@(isOci ? $"Deleting a manifest removes its tags too; its layers go once no other manifest needs them. {deleteSentence}" : $"{unlistGerund} keeps the file, but clients no longer select this version for new installs. {deleteSentence}")</p>
+                <div class="bgt-card-label mb-1">@T["Manage"]</div>
+                <p>@(isOci ? T["Deleting a manifest removes its tags too; its layers go once no other manifest needs them. {0}", deleteSentence] : T["{0} keeps the file, but clients no longer select this version for new installs. {1}", unlistGerund, deleteSentence])</p>
                 <div class="bgt-actions">
                     @if (current.Listed && !isOci)
                     {
                         <form method="post" asp-page-handler="Unlist"
                               asp-route-id="@Model.Id"
                               asp-route-version="@version"
-                              data-confirm="@($"{unlistVerb} {name} {version}? You can undo this later.")">
+                              data-confirm="@T.GetString("{0} {1} {2}? You can undo this later.", unlistVerb, name, version).Value">
                             @Html.AntiForgeryToken()
                             <button type="submit" class="btn btn-secondary btn-sm">@unlistVerb @version</button>
                         </form>
@@ -954,9 +955,9 @@
                     <form method="post" asp-page-handler="Delete"
                           asp-route-id="@Model.Id"
                           asp-route-version="@version"
-                          data-confirm="@(recycleBinDays > 0 ? $"Delete {name} {version}? It moves to the recycle bin and is purged after {recycleBinDays} days." : $"Permanently delete {name} {version}? This removes the package and its files and cannot be undone.")">
+                          data-confirm="@(recycleBinDays > 0 ? T.GetString("Delete {0} {1}? It moves to the recycle bin and is purged after {2} days.", name, version, recycleBinDays).Value : T.GetString("Permanently delete {0} {1}? This removes the package and its files and cannot be undone.", name, version).Value)">
                         @Html.AntiForgeryToken()
-                        <button type="submit" class="btn btn-outline-danger btn-sm">Delete @versionLabel</button>
+                        <button type="submit" class="btn btn-outline-danger btn-sm">@T["Delete {0}", versionLabel]</button>
                     </form>
                 </div>
             </div>
@@ -1141,16 +1142,16 @@
         return MavenPath.GetFilePath(groupId, artifactId, version, fileName);
     }
 
-    private static string LinkLabel(string pubspecField)
+    private string LinkLabel(string pubspecField)
     {
         return pubspecField switch
         {
-            "homepage" => "Homepage",
-            "repository" => "Source repository",
-            "issue_tracker" or "bugs" => "Issue tracker",
-            "documentation" => "Documentation",
-            "license" => "License",
-            "release_notes" => "Release notes",
+            "homepage" => T.GetString("Homepage").Value,
+            "repository" => T.GetString("Source repository").Value,
+            "issue_tracker" or "bugs" => T.GetString("Issue tracker").Value,
+            "documentation" => T.GetString("Documentation").Value,
+            "license" => T.GetString("License").Value,
+            "release_notes" => T.GetString("Release notes").Value,
             _ => pubspecField,
         };
     }

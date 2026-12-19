@@ -10,6 +10,7 @@ using PaGetto.Core.Extensions;
 using PaGetto.Core.Feeds;
 using PaGetto.Web.Pages.Admin;
 using PaGetto.Web.Tests.Audit;
+using PaGetto.Web.Tests.Localization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -196,7 +197,7 @@ public class UserTokensModelFacts
             var feeds = new Mock<IFeedService>();
             feeds.Setup(f => f.GetAllFeedsAsync(It.IsAny<CancellationToken>())).ReturnsAsync([]);
 
-            return new UserTokensModel(_users.Object, _tokens.Object, feeds.Object, time.Object, TestWebAuditLog.Create(auditEvents: _auditEvents.Object))
+            return new UserTokensModel(_users.Object, _tokens.Object, feeds.Object, time.Object, TestWebAuditLog.Create(auditEvents: _auditEvents.Object), new EnglishUiText())
             {
                 PageContext = new PageContext(new ActionContext(
                     new DefaultHttpContext { User = principal },

@@ -9,14 +9,14 @@
         <div class="bgt-card-body">
             <h2 id="vulnerabilities-title" class="bgt-card-label bgt-vuln-title">
                 <icon name="warning" size="15" />
-                @Model.Count known @(Model.Count == 1 ? "vulnerability" : "vulnerabilities") in this version
+                @(Model.Count == 1 ? T["{0} known vulnerability in this version", Model.Count] : T["{0} known vulnerabilities in this version", Model.Count])
             </h2>
             <ul class="bgt-vuln-list">
                 @foreach (var vulnerability in Model)
                 {
                     <li>
                         <div class="bgt-vuln-head">
-                            <span class="bgt-badge @SeverityClass(vulnerability.Severity)">@vulnerability.Severity</span>
+                            <span class="bgt-badge @SeverityClass(vulnerability.Severity)">@SeverityLabel(vulnerability.Severity)</span>
                             <a href="https://osv.dev/vulnerability/@Uri.EscapeDataString(vulnerability.AdvisoryId)" target="_blank" rel="noopener noreferrer">@vulnerability.AdvisoryId</a>
                             @if (vulnerability.Aliases != null)
                             {
@@ -34,15 +34,15 @@
                         <div class="bgt-vuln-meta">
                             @if (vulnerability.FixedVersion != null)
                             {
-                                <span>Fixed in <strong>@vulnerability.FixedVersion</strong></span>
+                                <span>@T["Fixed in <strong>{0}</strong>", vulnerability.FixedVersion]</span>
                             }
                             else
                             {
-                                <span>No fixed version is known.</span>
+                                <span>@T["No fixed version is known."]</span>
                             }
                             @if (vulnerability.AffectedVersions != null)
                             {
-                                <span>Affected: <code>@vulnerability.AffectedVersions</code></span>
+                                <span>@T["Affected: <code>{0}</code>", vulnerability.AffectedVersions]</span>
                             }
                         </div>
                     </li>
@@ -60,6 +60,18 @@
             VulnerabilitySeverity.Critical or VulnerabilitySeverity.High => "bgt-badge-danger",
             VulnerabilitySeverity.Moderate => "bgt-badge-warn",
             _ => null,
+        };
+    }
+
+    private LocalizedHtmlString SeverityLabel(VulnerabilitySeverity severity)
+    {
+        return severity switch
+        {
+            VulnerabilitySeverity.Critical => T["Critical"],
+            VulnerabilitySeverity.High => T["High"],
+            VulnerabilitySeverity.Moderate => T["Moderate"],
+            VulnerabilitySeverity.Low => T["Low"],
+            _ => T["Unknown"],
         };
     }
 }

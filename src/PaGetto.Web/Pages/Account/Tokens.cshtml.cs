@@ -9,9 +9,11 @@ using PaGetto.Core.Authentication;
 using PaGetto.Core.Configuration;
 using PaGetto.Core.Entities;
 using PaGetto.Core.Feeds;
+using PaGetto.Web.Localization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 
 namespace PaGetto.Web.Pages.Account;
@@ -23,17 +25,20 @@ public class TokensModel : PageModel
     private readonly IFeedService _feedService;
     private readonly IPermissionService _permissionService;
     private readonly IOptionsSnapshot<NugetAuthenticationOptions> _authOptions;
+    private readonly IStringLocalizer<UiText> _text;
 
     public TokensModel(
         ITokenService tokenService,
         IFeedService feedService,
         IPermissionService permissionService,
-        IOptionsSnapshot<NugetAuthenticationOptions> authOptions)
+        IOptionsSnapshot<NugetAuthenticationOptions> authOptions,
+        IStringLocalizer<UiText> text)
     {
         _tokenService = tokenService ?? throw new ArgumentNullException(nameof(tokenService));
         _feedService = feedService ?? throw new ArgumentNullException(nameof(feedService));
         _permissionService = permissionService ?? throw new ArgumentNullException(nameof(permissionService));
         _authOptions = authOptions ?? throw new ArgumentNullException(nameof(authOptions));
+        _text = text ?? throw new ArgumentNullException(nameof(text));
     }
 
     /// <summary>
@@ -112,7 +117,7 @@ public class TokensModel : PageModel
 
         if (FeedId is { } feedId && !await _permissionService.CanPullAsync(userId, feedId, cancellationToken))
         {
-            ErrorMessage = "You can only limit a token to a feed you can read.";
+            ErrorMessage = _text["You can only limit a token to a feed you can read."];
             return RedirectToPage();
         }
 

@@ -9,10 +9,12 @@ using PaGetto.Core.Authentication;
 using PaGetto.Core.Entities;
 using PaGetto.Core.Feeds;
 using PaGetto.Web.Audit;
+using PaGetto.Web.Localization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Localization;
 
 namespace PaGetto.Web.Pages.Admin;
 
@@ -24,19 +26,22 @@ public class GroupsModel : PageModel
     private readonly IPermissionService _permissionService;
     private readonly IFeedService _feedService;
     private readonly WebAuditLog _audit;
+    private readonly IStringLocalizer<UiText> _text;
 
     public GroupsModel(
         IGroupService groupService,
         IUserService userService,
         IPermissionService permissionService,
         IFeedService feedService,
-        WebAuditLog audit)
+        WebAuditLog audit,
+        IStringLocalizer<UiText> text)
     {
         _groupService = groupService ?? throw new ArgumentNullException(nameof(groupService));
         _userService = userService ?? throw new ArgumentNullException(nameof(userService));
         _permissionService = permissionService ?? throw new ArgumentNullException(nameof(permissionService));
         _feedService = feedService ?? throw new ArgumentNullException(nameof(feedService));
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
+        _text = text ?? throw new ArgumentNullException(nameof(text));
     }
 
     public List<Group> Groups { get; set; } = new();
@@ -156,7 +161,7 @@ public class GroupsModel : PageModel
         var existing = await _groupService.FindByNameAsync(NewGroupName, cancellationToken);
         if (existing != null)
         {
-            ErrorMessage = $"Group '{NewGroupName}' already exists.";
+            ErrorMessage = _text["Group '{0}' already exists.", NewGroupName];
             Groups = await _groupService.GetAllGroupsAsync(cancellationToken);
             AllUsers = await _userService.GetAllUsersAsync(cancellationToken);
             await LoadGroupPermissionsAsync(cancellationToken);
@@ -170,7 +175,7 @@ public class GroupsModel : PageModel
             cancellationToken);
 
         await _audit.AdminAsync(HttpContext, "group_created", NewGroupName);
-        SuccessMessage = $"Group '{NewGroupName}' created successfully.";
+        SuccessMessage = _text["Group '{0}' created successfully.", NewGroupName];
         Groups = await _groupService.GetAllGroupsAsync(cancellationToken);
         AllUsers = await _userService.GetAllUsersAsync(cancellationToken);
         await LoadGroupPermissionsAsync(cancellationToken);
@@ -188,32 +193,32 @@ public class GroupsModel : PageModel
         var oldName = group?.Name;
         if (group == null)
         {
-            ErrorMessage = "Group not found.";
+            ErrorMessage = _text["Group not found."];
         }
         else if (string.IsNullOrWhiteSpace(name))
         {
-            ErrorMessage = "Group name is required.";
+            ErrorMessage = _text["Group name is required."];
         }
         else if (name.Length > 256)
         {
-            ErrorMessage = "The group name can be at most 256 characters.";
+            ErrorMessage = _text["The group name can be at most 256 characters."];
         }
         else if (description?.Length > 4000)
         {
-            ErrorMessage = "The description can be at most 4000 characters.";
+            ErrorMessage = _text["The description can be at most 4000 characters."];
         }
         else if (await _groupService.FindByNameAsync(name, cancellationToken) is { } existing && existing.Id != groupId)
         {
-            ErrorMessage = $"Group '{name}' already exists.";
+            ErrorMessage = _text["Group '{0}' already exists.", name];
         }
         else if (await _groupService.UpdateGroupAsync(groupId, name, description, cancellationToken))
         {
             await _audit.AdminAsync(HttpContext, "group_updated", oldName, $"name={name}");
-            SuccessMessage = $"Group '{name}' updated successfully.";
+            SuccessMessage = _text["Group '{0}' updated successfully.", name];
         }
         else
         {
-            ErrorMessage = "Group not found.";
+            ErrorMessage = _text["Group not found."];
         }
 
         if (ErrorMessage != null && group != null)
@@ -237,7 +242,7 @@ public class GroupsModel : PageModel
 
         if (!await _groupService.CanManuallyModifyMembershipAsync(groupId, userId, cancellationToken))
         {
-            ErrorMessage = "Cannot manually add single sign-on users to role-linked groups. Membership is managed by their role at the sign-in provider.";
+            ErrorMessage = _text["Cannot manually add single sign-on users to role-linked groups. Membership is managed by their role at the sign-in provider."];
             Groups = await _groupService.GetAllGroupsAsync(cancellationToken);
             AllUsers = await _userService.GetAllUsersAsync(cancellationToken);
             await LoadGroupPermissionsAsync(cancellationToken);
@@ -258,7 +263,7 @@ public class GroupsModel : PageModel
 
         if (!await _groupService.CanManuallyModifyMembershipAsync(groupId, userId, cancellationToken))
         {
-            ErrorMessage = "Cannot manually remove single sign-on users from role-linked groups. Membership is managed by their role at the sign-in provider.";
+            ErrorMessage = _text["Cannot manually remove single sign-on users from role-linked groups. Membership is managed by their role at the sign-in provider."];
             Groups = await _groupService.GetAllGroupsAsync(cancellationToken);
             AllUsers = await _userService.GetAllUsersAsync(cancellationToken);
             await LoadGroupPermissionsAsync(cancellationToken);
@@ -341,11 +346,11 @@ public class GroupsModel : PageModel
         if (await _groupService.DeleteGroupAsync(groupId, cancellationToken))
         {
             await _audit.AdminAsync(HttpContext, "group_deleted", deletedName);
-            SuccessMessage = "Group deleted successfully.";
+            SuccessMessage = _text["Group deleted successfully."];
         }
         else
         {
-            ErrorMessage = "Group not found.";
+            ErrorMessage = _text["Group not found."];
         }
 
         Groups = await _groupService.GetAllGroupsAsync(cancellationToken);

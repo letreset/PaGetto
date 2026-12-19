@@ -6,10 +6,12 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Localization;
 using PaGetto.Core.Entities;
 using PaGetto.Core.Feeds;
 using PaGetto.Core.Quarantine;
 using PaGetto.Web.Authentication;
+using PaGetto.Web.Localization;
 
 namespace PaGetto.Web.Pages;
 
@@ -22,13 +24,15 @@ public class PromoteModel : PageModel
     private readonly IFeedService _feeds;
     private readonly PromotionAuthorizer _authorizer;
     private readonly PromotionService _promotions;
+    private readonly IStringLocalizer<UiText> _text;
 
-    public PromoteModel(IFeedContext feedContext, IFeedService feeds, PromotionAuthorizer authorizer, PromotionService promotions)
+    public PromoteModel(IFeedContext feedContext, IFeedService feeds, PromotionAuthorizer authorizer, PromotionService promotions, IStringLocalizer<UiText> text)
     {
         _feedContext = feedContext ?? throw new ArgumentNullException(nameof(feedContext));
         _feeds = feeds ?? throw new ArgumentNullException(nameof(feeds));
         _authorizer = authorizer ?? throw new ArgumentNullException(nameof(authorizer));
         _promotions = promotions ?? throw new ArgumentNullException(nameof(promotions));
+        _text = text ?? throw new ArgumentNullException(nameof(text));
     }
 
     /// <summary>
@@ -84,7 +88,7 @@ public class PromoteModel : PageModel
         var target = Targets.FirstOrDefault(f => f.Slug == TargetFeed);
         if (target == null)
         {
-            ErrorMessage = "Choose a feed to promote the version to.";
+            ErrorMessage = _text["Choose a feed to promote the version to."];
             return Page();
         }
 
@@ -94,9 +98,9 @@ public class PromoteModel : PageModel
         {
             ErrorMessage = access switch
             {
-                FeedChangeAccess.ReadOnly => "This feed is read-only, so the version can only be copied.",
+                FeedChangeAccess.ReadOnly => _text["This feed is read-only, so the version can only be copied."],
                 FeedChangeAccess.QuotaExceeded => _authorizer.GetQuotaExceededMessage(target),
-                _ => "You may only copy this version: moving it needs the delete permission on this feed.",
+                _ => _text["You may only copy this version: moving it needs the delete permission on this feed."],
             };
             return Page();
         }
@@ -108,13 +112,13 @@ public class PromoteModel : PageModel
                 PromotedTo = target;
                 break;
             case PromotionResult.AlreadyExists:
-                ErrorMessage = $"Feed {target.Name} already has version {Version}.";
+                ErrorMessage = _text["Feed {0} already has version {1}.", target.Name, Version];
                 break;
             case PromotionResult.NotFound:
-                ErrorMessage = $"This feed has no stored version {Version} of {Id}.";
+                ErrorMessage = _text["This feed has no stored version {0} of {1}.", Version, Id];
                 break;
             default:
-                ErrorMessage = $"Feed {target.Name} refused the package.";
+                ErrorMessage = _text["Feed {0} refused the package.", target.Name];
                 break;
         }
 

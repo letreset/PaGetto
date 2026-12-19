@@ -9,11 +9,13 @@ using PaGetto.Core.Authentication;
 using PaGetto.Core.Entities;
 using PaGetto.Core.Feeds;
 using PaGetto.Web.Audit;
+using PaGetto.Web.Localization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 
 namespace PaGetto.Web.Pages.Admin;
@@ -29,6 +31,7 @@ public partial class FeedsModel : PageModel
     private readonly WebAuditLog _audit;
     private readonly IFeedStorageUsageService _storageUsage;
     private readonly IFeedSettingsResolver _feedSettings;
+    private readonly IStringLocalizer<UiText> _text;
 
     public FeedsModel(
         IFeedService feedService,
@@ -36,7 +39,8 @@ public partial class FeedsModel : PageModel
         ILogger<FeedsModel> logger,
         WebAuditLog audit,
         IFeedStorageUsageService storageUsage,
-        IFeedSettingsResolver feedSettings)
+        IFeedSettingsResolver feedSettings,
+        IStringLocalizer<UiText> text)
     {
         _feedService = feedService ?? throw new ArgumentNullException(nameof(feedService));
         _userService = userService ?? throw new ArgumentNullException(nameof(userService));
@@ -44,6 +48,7 @@ public partial class FeedsModel : PageModel
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
         _storageUsage = storageUsage ?? throw new ArgumentNullException(nameof(storageUsage));
         _feedSettings = feedSettings ?? throw new ArgumentNullException(nameof(feedSettings));
+        _text = text ?? throw new ArgumentNullException(nameof(text));
     }
 
     public List<Feed> Feeds { get; set; } = new();
@@ -134,7 +139,7 @@ public partial class FeedsModel : PageModel
 
         if (string.IsNullOrWhiteSpace(NewSlug) || string.IsNullOrWhiteSpace(NewName))
         {
-            ErrorMessage = "Slug and Name are required.";
+            ErrorMessage = _text["Slug and Name are required."];
             await LoadFeedsAsync(cancellationToken);
             return Page();
         }
@@ -142,7 +147,7 @@ public partial class FeedsModel : PageModel
         var slug = NewSlug.Trim().ToLowerInvariant();
         if (!_slugRegex.IsMatch(slug))
         {
-            ErrorMessage = "Slug must be lowercase alphanumeric with optional hyphens (not at start/end), max 128 characters.";
+            ErrorMessage = _text["Slug must be lowercase alphanumeric with optional hyphens (not at start/end), max 128 characters."];
             await LoadFeedsAsync(cancellationToken);
             return Page();
         }
@@ -150,14 +155,14 @@ public partial class FeedsModel : PageModel
         var existing = await _feedService.GetFeedBySlugAsync(slug, cancellationToken);
         if (existing != null)
         {
-            ErrorMessage = $"A feed with slug '{slug}' already exists.";
+            ErrorMessage = _text["A feed with slug '{0}' already exists.", slug];
             await LoadFeedsAsync(cancellationToken);
             return Page();
         }
 
         if (!Enum.IsDefined(NewType))
         {
-            ErrorMessage = "Unknown feed type.";
+            ErrorMessage = _text["Unknown feed type."];
             await LoadFeedsAsync(cancellationToken);
             return Page();
         }
@@ -178,7 +183,7 @@ public partial class FeedsModel : PageModel
         if (feed.IsGroup)
             return RedirectToPage("/Admin/FeedSettings", new { slug });
 
-        SuccessMessage = $"Feed '{slug}' created successfully.";
+        SuccessMessage = _text["Feed '{0}' created successfully.", slug];
         await LoadFeedsAsync(cancellationToken);
         return Page();
     }
@@ -194,12 +199,12 @@ public partial class FeedsModel : PageModel
             var deleted = await _feedService.DeleteFeedAsync(feedId, cancellationToken);
             if (!deleted)
             {
-                ErrorMessage = "Feed not found.";
+                ErrorMessage = _text["Feed not found."];
             }
             else
             {
                 await _audit.AdminAsync(HttpContext, "feed_deleted", slug ?? feedId.ToString());
-                SuccessMessage = "Feed deleted successfully.";
+                SuccessMessage = _text["Feed deleted successfully."];
             }
         }
         catch (InvalidOperationException ex)
@@ -209,12 +214,12 @@ public partial class FeedsModel : PageModel
         catch (DbUpdateException ex)
         {
             LogDeleteDatabaseError(ex, feedId);
-            ErrorMessage = "Could not delete the feed because of a database error. Please try again.";
+            ErrorMessage = _text["Could not delete the feed because of a database error. Please try again."];
         }
         catch (Exception ex)
         {
             LogDeleteUnexpectedError(ex, feedId);
-            ErrorMessage = "An unexpected error occurred while deleting the feed.";
+            ErrorMessage = _text["An unexpected error occurred while deleting the feed."];
         }
 
         await LoadFeedsAsync(cancellationToken);

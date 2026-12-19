@@ -12,29 +12,674 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name=" (latest)" xml:space="preserve">
+    <value> (en son)</value>
+  </data>
+  <data name="&amp;larr; Accounts" xml:space="preserve">
+    <value>&amp;larr; Hesaplar</value>
+  </data>
+  <data name="&amp;larr; Prev" xml:space="preserve">
+    <value>&amp;larr; Önceki</value>
+  </data>
+  <data name="'{0}' has no active tokens." xml:space="preserve">
+    <value>'{0}' kullanıcısının etkin belirteci yok.</value>
+  </data>
+  <data name="'{0}' is now an administrator." xml:space="preserve">
+    <value>'{0}' artık bir yönetici.</value>
+  </data>
+  <data name="'{0}' is the last enabled administrator." xml:space="preserve">
+    <value>'{0}' etkin olan son yönetici.</value>
+  </data>
+  <data name="(every version)" xml:space="preserve">
+    <value>(tüm sürümler)</value>
+  </data>
+  <data name="(mirrored)" xml:space="preserve">
+    <value>(yansıtılmış)</value>
+  </data>
+  <data name="(some versions)" xml:space="preserve">
+    <value>(bazı sürümler)</value>
+  </data>
+  <data name=".NET template" xml:space="preserve">
+    <value>.NET şablonu</value>
+  </data>
+  <data name=".NET tool" xml:space="preserve">
+    <value>.NET aracı</value>
+  </data>
+  <data name="1 account" xml:space="preserve">
+    <value>1 hesap</value>
+  </data>
+  <data name="1 download" xml:space="preserve">
+    <value>1 indirme</value>
+  </data>
+  <data name="1 file" xml:space="preserve">
+    <value>1 dosya</value>
+  </data>
+  <data name="1 folder" xml:space="preserve">
+    <value>1 klasör</value>
+  </data>
+  <data name="1 package" xml:space="preserve">
+    <value>1 paket</value>
+  </data>
+  <data name="1 token revoked." xml:space="preserve">
+    <value>1 belirteç iptal edildi.</value>
+  </data>
+  <data name="1 version" xml:space="preserve">
+    <value>1 sürüm</value>
+  </data>
+  <data name="1 year" xml:space="preserve">
+    <value>1 yıl</value>
+  </data>
+  <data name="A feed with slug '{0}' already exists." xml:space="preserve">
+    <value>'{0}' slug değerine sahip bir akış zaten var.</value>
+  </data>
+  <data name="A file this feed doesn't have is downloaded from its mirrors at the same path and stored here. Listings only show the files stored here." xml:space="preserve">
+    <value>Bu akışta olmayan bir dosya, yansılarından aynı yolla indirilir ve burada saklanır. Listelerde yalnızca burada saklanan dosyalar gösterilir.</value>
+  </data>
+  <data name="A group feed stores nothing itself" xml:space="preserve">
+    <value>Grup akışı kendisi hiçbir şey depolamaz</value>
+  </data>
+  <data name="A group serves the packages of other feeds of its type, in an order you choose on its settings page. It stores nothing itself. Can't be changed later." xml:space="preserve">
+    <value>Bir grup, kendi türündeki diğer akışların paketlerini ayarlar sayfasında seçtiğiniz sırayla sunar. Kendisi hiçbir şey depolamaz. Daha sonra değiştirilemez.</value>
+  </data>
+  <data name="A password is currently set." xml:space="preserve">
+    <value>Şu anda bir parola ayarlı.</value>
+  </data>
+  <data name="A personal access token (or an API key) of the other server. Pull needs the pull permission on its feed, push needs pull, push and delete." xml:space="preserve">
+    <value>Diğer sunucunun bir erişim belirteci (veya API anahtarı). Çekme için oradaki akışta çekme izni, gönderme için çekme, gönderme ve silme izinleri gerekir.</value>
+  </data>
+  <data name="A released version is served, and its feed's policies are no longer applied to it." xml:space="preserve">
+    <value>Serbest bırakılan bir sürüm sunulur ve akışının ilkeleri artık ona uygulanmaz.</value>
+  </data>
+  <data name="A software bill of materials of this version in CycloneDX JSON" xml:space="preserve">
+    <value>Bu sürümün CycloneDX JSON biçiminde yazılım malzeme listesi</value>
+  </data>
+  <data name="A tag of this manifest" xml:space="preserve">
+    <value>Bu manifestin bir etiketi</value>
+  </data>
+  <data name="A token is currently set." xml:space="preserve">
+    <value>Şu anda bir belirteç ayarlı.</value>
+  </data>
+  <data name="A URL that is sent a JSON POST for every package published, unlisted, relisted or deleted in this feed, in the background. Packages stored from a mirror are not reported." xml:space="preserve">
+    <value>Bu akışta yayımlanan, listeden kaldırılan, yeniden listelenen veya silinen her paket için arka planda JSON POST gönderilen URL. Bir yansıdan depolanan paketler bildirilmez.</value>
+  </data>
+  <data name="A version deleted from the target stays deleted until it changes at the source. This copies those too, once." xml:space="preserve">
+    <value>Hedeften silinen bir sürüm, kaynakta değişene kadar silinmiş kalır. Bu seçenek onları da bir kez kopyalar.</value>
+  </data>
+  <data name="About" xml:space="preserve">
+    <value>Hakkında</value>
+  </data>
+  <data name="Access" xml:space="preserve">
+    <value>Erişim</value>
+  </data>
+  <data name="Account" xml:space="preserve">
+    <value>Hesap</value>
+  </data>
+  <data name="Account '{0}' created successfully." xml:space="preserve">
+    <value>'{0}' hesabı oluşturuldu.</value>
+  </data>
+  <data name="Account '{0}' disabled." xml:space="preserve">
+    <value>'{0}' hesabı devre dışı bırakıldı.</value>
+  </data>
+  <data name="Account '{0}' enabled." xml:space="preserve">
+    <value>'{0}' hesabı etkinleştirildi.</value>
+  </data>
+  <data name="Account '{0}' has been deleted." xml:space="preserve">
+    <value>'{0}' hesabı silindi.</value>
+  </data>
+  <data name="Account '{0}' unlocked." xml:space="preserve">
+    <value>'{0}' hesabının kilidi açıldı.</value>
+  </data>
+  <data name="Account '{0}' updated." xml:space="preserve">
+    <value>'{0}' hesabı güncellendi.</value>
+  </data>
   <data name="Account menu" xml:space="preserve">
     <value>Hesap menüsü</value>
   </data>
   <data name="Accounts" xml:space="preserve">
     <value>Hesaplar</value>
   </data>
+  <data name="Actions" xml:space="preserve">
+    <value>İşlemler</value>
+  </data>
+  <data name="Actions for {0}" xml:space="preserve">
+    <value>{0} için işlemler</value>
+  </data>
+  <data name="Actor" xml:space="preserve">
+    <value>İşlemi yapan</value>
+  </data>
+  <data name="Add member" xml:space="preserve">
+    <value>Üye ekle</value>
+  </data>
+  <data name="Add mirror" xml:space="preserve">
+    <value>Yansı ekle</value>
+  </data>
+  <data name="Add the gallery to Visual Studio" xml:space="preserve">
+    <value>Galeriyi Visual Studio'ya ekleyin</value>
+  </data>
+  <data name="Add this feed as a NuGet source using the service index below." xml:space="preserve">
+    <value>Aşağıdaki hizmet dizinini kullanarak bu akışı bir NuGet kaynağı olarak ekleyin.</value>
+  </data>
+  <data name="Add this feed to Visual Studio as a private extension gallery." xml:space="preserve">
+    <value>Bu akışı Visual Studio'ya özel uzantı galerisi olarak ekleyin.</value>
+  </data>
+  <data name="Add to {0}" xml:space="preserve">
+    <value>{0} grubuna ekle</value>
+  </data>
+  <data name="Added {0} versions and updated {1}; {2} were there already." xml:space="preserve">
+    <value>{0} sürüm eklendi ve {1} sürüm güncellendi; {2} sürüm zaten vardı.</value>
+  </data>
+  <data name="Admin" xml:space="preserve">
+    <value>Yönetici</value>
+  </data>
+  <data name="Administration" xml:space="preserve">
+    <value>Yönetim</value>
+  </data>
   <data name="Administrator" xml:space="preserve">
     <value>Yönetici</value>
+  </data>
+  <data name="Administrator rights can only be changed here for local accounts." xml:space="preserve">
+    <value>Yönetici hakları burada yalnızca yerel hesaplar için değiştirilebilir.</value>
+  </data>
+  <data name="Administrator role removed from '{0}'." xml:space="preserve">
+    <value>'{0}' kullanıcısının yönetici rolü kaldırıldı.</value>
+  </data>
+  <data name="Administrator through the {0} Admin role" xml:space="preserve">
+    <value>{0} Admin rolü üzerinden yönetici</value>
+  </data>
+  <data name="Advisory" xml:space="preserve">
+    <value>Güvenlik bildirimi</value>
+  </data>
+  <data name="Affected: &lt;code&gt;{0}&lt;/code&gt;" xml:space="preserve">
+    <value>Etkilenen: &lt;code&gt;{0}&lt;/code&gt;</value>
+  </data>
+  <data name="All feeds" xml:space="preserve">
+    <value>Tüm akışlar</value>
+  </data>
+  <data name="All packages" xml:space="preserve">
+    <value>Tüm paketler</value>
+  </data>
+  <data name="All time" xml:space="preserve">
+    <value>Tüm zamanlar</value>
+  </data>
+  <data name="Allow" xml:space="preserve">
+    <value>İzin ver</value>
+  </data>
+  <data name="Allow a package" xml:space="preserve">
+    <value>Pakete izin ver</value>
+  </data>
+  <data name="Allow all" xml:space="preserve">
+    <value>Tümüne izin ver</value>
+  </data>
+  <data name="Allow web sign-in" xml:space="preserve">
+    <value>Web oturumuna izin ver</value>
+  </data>
+  <data name="Allowed by" xml:space="preserve">
+    <value>İzin veren</value>
+  </data>
+  <data name="Allowed packages" xml:space="preserve">
+    <value>İzin verilen paketler</value>
+  </data>
+  <data name="An unexpected error occurred while deleting the feed." xml:space="preserve">
+    <value>Akış silinirken beklenmeyen bir hata oluştu.</value>
+  </data>
+  <data name="Any" xml:space="preserve">
+    <value>Tümü</value>
+  </data>
+  <data name="Any event" xml:space="preserve">
+    <value>Tüm olaylar</value>
+  </data>
+  <data name="Any feed" xml:space="preserve">
+    <value>Tüm akışlar</value>
+  </data>
+  <data name="Any framework" xml:space="preserve">
+    <value>Herhangi bir çerçeve</value>
+  </data>
+  <data name="Any severity" xml:space="preserve">
+    <value>Her önem derecesi</value>
+  </data>
+  <data name="API key" xml:space="preserve">
+    <value>API anahtarı</value>
+  </data>
+  <data name="API only" xml:space="preserve">
+    <value>Yalnızca API</value>
+  </data>
+  <data name="App role value &lt;span class=&quot;bgt-optional&quot;&gt;(optional)&lt;/span&gt;" xml:space="preserve">
+    <value>Uygulama rolü değeri &lt;span class="bgt-optional"&gt;(isteğe bağlı)&lt;/span&gt;</value>
+  </data>
+  <data name="Applies to each file of a version." xml:space="preserve">
+    <value>Bir sürümün her dosyası için geçerlidir.</value>
+  </data>
+  <data name="Are you sure you want to delete feed '{0}'? All packages in this feed will be removed." xml:space="preserve">
+    <value>'{0}' akışını silmek istediğinizden emin misiniz? Bu akıştaki tüm paketler kaldırılacak.</value>
+  </data>
+  <data name="Artifact" xml:space="preserve">
+    <value>Yapıt</value>
+  </data>
+  <data name="Artifact type" xml:space="preserve">
+    <value>Yapıt türü</value>
+  </data>
+  <data name="At least {0} characters" xml:space="preserve">
+    <value>En az {0} karakter</value>
+  </data>
+  <data name="At least {0} characters." xml:space="preserve">
+    <value>En az {0} karakter.</value>
+  </data>
+  <data name="Atom feed" xml:space="preserve">
+    <value>Atom akışı</value>
+  </data>
+  <data name="Audit log" xml:space="preserve">
+    <value>Denetim günlüğü</value>
+  </data>
+  <data name="Audit log page navigation" xml:space="preserve">
+    <value>Denetim günlüğü sayfa gezintisi</value>
+  </data>
+  <data name="Authentication" xml:space="preserve">
+    <value>Kimlik doğrulama</value>
   </data>
   <data name="Authentication is not configured. Contact your administrator." xml:space="preserve">
     <value>Kimlik doğrulama yapılandırılmamış. Yöneticinize başvurun.</value>
   </data>
+  <data name="Authentication required" xml:space="preserve">
+    <value>Kimlik doğrulama gerekli</value>
+  </data>
+  <data name="Author" xml:space="preserve">
+    <value>Yazar</value>
+  </data>
+  <data name="Authors" xml:space="preserve">
+    <value>Yazarlar</value>
+  </data>
+  <data name="Available from a mirror, not stored in this feed yet" xml:space="preserve">
+    <value>Bir yansıdan alınabilir, henüz bu akışta saklanmıyor</value>
+  </data>
   <data name="Background jobs" xml:space="preserve">
     <value>Arka plan işleri</value>
+  </data>
+  <data name="Bearer token" xml:space="preserve">
+    <value>Bearer belirteci</value>
+  </data>
+  <data name="Besides the replications that changes start." xml:space="preserve">
+    <value>Değişikliklerin başlattığı çoğaltmalara ek olarak.</value>
+  </data>
+  <data name="Beyond the limits" xml:space="preserve">
+    <value>Sınırların dışında</value>
+  </data>
+  <data name="Binaries" xml:space="preserve">
+    <value>İkili dosyalar</value>
+  </data>
+  <data name="Block" xml:space="preserve">
+    <value>Engelle</value>
+  </data>
+  <data name="Block malicious packages" xml:space="preserve">
+    <value>Kötü amaçlı paketleri engelle</value>
+  </data>
+  <data name="Block {0} again?" xml:space="preserve">
+    <value>{0} yeniden engellensin mi?</value>
+  </data>
+  <data name="Blocked downloads" xml:space="preserve">
+    <value>Engellenen indirmeler</value>
+  </data>
+  <data name="Blocking is turned off by default (&lt;code&gt;MaliciousPackages:Enabled&lt;/code&gt;). Only feeds that turn it on in their settings block listed versions." xml:space="preserve">
+    <value>Engelleme varsayılan olarak kapalıdır (&lt;code&gt;MaliciousPackages:Enabled&lt;/code&gt;). Yalnızca ayarlarında engellemeyi açan akışlar listelenen sürümleri engeller.</value>
+  </data>
+  <data name="Breadcrumb" xml:space="preserve">
+    <value>Gezinti yolu</value>
+  </data>
+  <data name="Build" xml:space="preserve">
+    <value>Derleme</value>
+  </data>
+  <data name="Bundle" xml:space="preserve">
+    <value>Paket arşivi</value>
+  </data>
+  <data name="Bundler and gem install send the username {0} (or your username) and a personal access token (PAT) as the password. gem push and gem yank send the token alone, as the API key. Use your token in place of YOUR_TOKEN below. Accounts without web sign-in get their token from an administrator." xml:space="preserve">
+    <value>Bundler ve gem install, kullanıcı adı olarak {0} (veya kendi kullanıcı adınızı) ve parola olarak bir erişim belirtecini (PAT) gönderir. gem push ve gem yank yalnızca belirteci, API anahtarı olarak gönderir. Aşağıdaki YOUR_TOKEN yerine belirtecinizi kullanın. Web üzerinden oturum açamayan hesaplar belirteçlerini bir yöneticiden alır.</value>
+  </data>
+  <data name="by {0}" xml:space="preserve">
+    <value>yazar: {0}</value>
+  </data>
+  <data name="Can sign in to web UI" xml:space="preserve">
+    <value>Web arayüzünde oturum açabilir</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="Cannot delete an enabled account. Disable the account first." xml:space="preserve">
+    <value>Etkin bir hesap silinemez. Önce hesabı devre dışı bırakın.</value>
+  </data>
+  <data name="Cannot manually add single sign-on users to role-linked groups. Membership is managed by their role at the sign-in provider." xml:space="preserve">
+    <value>Çoklu oturum açma kullanıcıları role bağlı gruplara elle eklenemez. Üyelik, oturum açma sağlayıcısındaki rolleri ile yönetilir.</value>
+  </data>
+  <data name="Cannot manually remove single sign-on users from role-linked groups. Membership is managed by their role at the sign-in provider." xml:space="preserve">
+    <value>Çoklu oturum açma kullanıcıları role bağlı gruplardan elle kaldırılamaz. Üyelik, oturum açma sağlayıcısındaki rolleri ile yönetilir.</value>
+  </data>
+  <data name="Cargo sends a personal access token (PAT) with every request to this registry. Use your token in place of YOUR_TOKEN below. Accounts without web sign-in get their token from an administrator." xml:space="preserve">
+    <value>Cargo bu kayıt defterine yapılan her istekle bir erişim belirteci (PAT) gönderir. Aşağıdaki YOUR_TOKEN yerine belirtecinizi kullanın. Web üzerinden oturum açamayan hesaplar belirteçlerini bir yöneticiden alır.</value>
+  </data>
+  <data name="Carry packages to a server without a network connection: export versions into a bundle, a file with their content and checksums, and import it there. For large bundles use the &lt;code&gt;bundle export&lt;/code&gt; and &lt;code&gt;bundle import&lt;/code&gt; commands." xml:space="preserve">
+    <value>Paketleri ağ bağlantısı olmayan bir sunucuya taşıyın: sürümleri, içerikleri ve sağlama toplamlarıyla birlikte tek bir dosya olan bir paket arşivine dışa aktarın ve orada içe aktarın. Büyük paket arşivleri için &lt;code&gt;bundle export&lt;/code&gt; ve &lt;code&gt;bundle import&lt;/code&gt; komutlarını kullanın.</value>
   </data>
   <data name="Change password" xml:space="preserve">
     <value>Parolayı değiştir</value>
   </data>
+  <data name="Channel URL · {0}" xml:space="preserve">
+    <value>Kanal URL'si · {0}</value>
+  </data>
+  <data name="Checksums" xml:space="preserve">
+    <value>Sağlama toplamları</value>
+  </data>
+  <data name="Choose a bundle to import." xml:space="preserve">
+    <value>İçe aktarılacak bir paket arşivi seçin.</value>
+  </data>
+  <data name="Choose a feed to promote the version to." xml:space="preserve">
+    <value>Sürümün yükseltileceği bir akış seçin.</value>
+  </data>
+  <data name="Choose an ecosystem." xml:space="preserve">
+    <value>Bir ekosistem seçin.</value>
+  </data>
+  <data name="Clear" xml:space="preserve">
+    <value>Temizle</value>
+  </data>
+  <data name="Clear finished" xml:space="preserve">
+    <value>Bitenleri temizle</value>
+  </data>
+  <data name="CLI configuration" xml:space="preserve">
+    <value>CLI yapılandırması</value>
+  </data>
+  <data name="Client" xml:space="preserve">
+    <value>İstemci</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="CocoaPods reads the credentials of the feed's host from ~/.netrc: the login {0} (or your username) and a personal access token (PAT) as the password. Without them, CocoaPods can't tell that the URL is a spec repository and tries to clone it with git. Use your token in place of YOUR_TOKEN below. Accounts without web sign-in get their token from an administrator." xml:space="preserve">
+    <value>CocoaPods, akışın sunucusuna ait kimlik bilgilerini ~/.netrc dosyasından okur: oturum adı olarak {0} (veya kendi kullanıcı adınız), parola olarak bir erişim belirteci (PAT). Bunlar olmadan CocoaPods URL'nin bir spec deposu olduğunu anlayamaz ve onu git ile klonlamaya çalışır. Aşağıdaki YOUR_TOKEN yerine belirtecinizi kullanın. Web üzerinden oturum açamayan hesaplar belirteçlerini bir yöneticiden alır.</value>
+  </data>
+  <data name="Compiled code" xml:space="preserve">
+    <value>Derlenmiş kod</value>
+  </data>
+  <data name="Composer reads the credentials of the feed's host from auth.json (http-basic): the username {0} (or your username) and a personal access token (PAT) as the password. Use your token in place of YOUR_TOKEN below. Accounts without web sign-in get their token from an administrator." xml:space="preserve">
+    <value>Composer, akışın sunucusuna ait kimlik bilgilerini auth.json (http-basic) dosyasından okur: kullanıcı adı olarak {0} (veya kendi kullanıcı adınız), parola olarak bir erişim belirteci (PAT). Aşağıdaki YOUR_TOKEN yerine belirtecinizi kullanın. Web üzerinden oturum açamayan hesaplar belirteçlerini bir yöneticiden alır.</value>
+  </data>
+  <data name="Conan 2 remotes such as ConanCenter (https://center2.conan.io) or the remote URL of another Conan feed, queried in order. The first mirror that has a recipe lists its revisions, and a recipe or binary revision is stored in this feed with all its files on its first download. A recipe version uploaded to this feed hides the mirrors' revisions of that version." xml:space="preserve">
+    <value>ConanCenter (https://center2.conan.io) gibi Conan 2 uzak sunucuları veya başka bir Conan akışının uzak URL'si, sırayla sorgulanır. Bir tarifi içeren ilk yansı onun revizyonlarını listeler ve bir tarif ya da ikili revizyonu, ilk indirildiğinde tüm dosyalarıyla bu akışta depolanır. Bu akışa yüklenen bir tarif sürümü, yansıların o sürüme ait revizyonlarını gizler.</value>
+  </data>
+  <data name="Conan signs in with your username and a personal access token (PAT) as the password, and keeps the token for this remote. Use your token in place of YOUR_TOKEN below. Accounts without web sign-in get their token from an administrator." xml:space="preserve">
+    <value>Conan, kullanıcı adınızla ve parola olarak bir erişim belirteciyle (PAT) oturum açar ve belirteci bu uzak sunucu için saklar. Aşağıdaki YOUR_TOKEN yerine belirtecinizi kullanın. Web üzerinden oturum açamayan hesaplar belirteçlerini bir yöneticiden alır.</value>
+  </data>
+  <data name="conda and mamba send the credentials in the channel URL; pixi keeps them per host with &lt;code&gt;pixi auth login&lt;/code&gt;. Use the username {0} (or your username) and a personal access token (PAT) as the password. Accounts without web sign-in get their token from an administrator." xml:space="preserve">
+    <value>conda ve mamba kimlik bilgilerini kanal URL'sinde gönderir; pixi bunları &lt;code&gt;pixi auth login&lt;/code&gt; ile sunucu başına saklar. Kullanıcı adı olarak {0} (veya kendi kullanıcı adınızı), parola olarak bir erişim belirteci (PAT) kullanın. Web üzerinden oturum açamayan hesaplar belirteçlerini bir yöneticiden alır.</value>
+  </data>
+  <data name="Conda channels such as https://conda.anaconda.org/conda-forge, or the channel URL of another conda feed. Each mirror's index of a subdir is read whole and merged into this feed's index; of the mirrors, the first that has a package file serves it. A package file is stored on its first download, checked against the mirror's checksum, with the mirror's index entry. The mirrors' packages of a name with a version uploaded to this feed are not served." xml:space="preserve">
+    <value>https://conda.anaconda.org/conda-forge gibi conda kanalları veya başka bir conda akışının kanal URL'si. Her yansının bir alt dizine ait dizini bütünüyle okunur ve bu akışın dizinine birleştirilir; yansılardan bir paket dosyasını içeren ilki onu sunar. Bir paket dosyası ilk indirildiğinde yansının sağlama toplamıyla doğrulanır ve yansının dizin kaydıyla birlikte depolanır. Bu akışa sürümü yüklenmiş bir adın yansılardaki paketleri sunulmaz.</value>
+  </data>
+  <data name="Confirm new password" xml:space="preserve">
+    <value>Yeni parolayı onaylayın</value>
+  </data>
+  <data name="Confirm the new password." xml:space="preserve">
+    <value>Yeni parolayı onaylayın.</value>
+  </data>
   <data name="Connect" xml:space="preserve">
     <value>Bağlan</value>
   </data>
+  <data name="Connect a client" xml:space="preserve">
+    <value>İstemci bağla</value>
+  </data>
+  <data name="Connect · {0}" xml:space="preserve">
+    <value>Bağlan · {0}</value>
+  </data>
+  <data name="Container clients only find a registry at /v2/ on its host. Route /v2/ of this host to the server for the commands below to work." xml:space="preserve">
+    <value>Kapsayıcı istemcileri bir kayıt defterini yalnızca sunucusunun /v2/ yolunda bulur. Aşağıdaki komutların çalışması için bu sunucunun /v2/ yolunu sunucuya yönlendirin.</value>
+  </data>
   <data name="Copied" xml:space="preserve">
     <value>Kopyalandı</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Kopyala</value>
+  </data>
+  <data name="Copy everything again" xml:space="preserve">
+    <value>Her şeyi yeniden kopyala</value>
+  </data>
+  <data name="Copy feed URL" xml:space="preserve">
+    <value>Akış URL'sini kopyala</value>
+  </data>
+  <data name="Copy fingerprint" xml:space="preserve">
+    <value>Parmak izini kopyala</value>
+  </data>
+  <data name="Copy install command" xml:space="preserve">
+    <value>Kurulum komutunu kopyala</value>
+  </data>
+  <data name="Copy or move this version to another feed, with its content unchanged." xml:space="preserve">
+    <value>Bu sürümü, içeriği değişmeden başka bir akışa kopyalayın veya taşıyın.</value>
+  </data>
+  <data name="Copy registry" xml:space="preserve">
+    <value>Kayıt defterini kopyala</value>
+  </data>
+  <data name="Copy registry host" xml:space="preserve">
+    <value>Kayıt defteri sunucusunu kopyala</value>
+  </data>
+  <data name="Copy remote URL" xml:space="preserve">
+    <value>Uzak sunucu URL'sini kopyala</value>
+  </data>
+  <data name="Copy repository name" xml:space="preserve">
+    <value>Depo adını kopyala</value>
+  </data>
+  <data name="Copy the URL of {0}" xml:space="preserve">
+    <value>{0} URL'sini kopyala</value>
+  </data>
+  <data name="Copy this version from feed {0} to another {1} feed, or move it there. The content is copied as stored, so its hashes stay the same. The target feed's quarantine policies apply to the copy." xml:space="preserve">
+    <value>Bu sürümü {0} akışından başka bir {1} akışına kopyalayın veya oraya taşıyın. İçerik saklandığı gibi kopyalanır, bu nedenle karmaları aynı kalır. Kopyaya hedef akışın karantina ilkeleri uygulanır.</value>
+  </data>
+  <data name="Copy upload URL" xml:space="preserve">
+    <value>Yükleme URL'sini kopyala</value>
+  </data>
+  <data name="Copy {0}" xml:space="preserve">
+    <value>{0} değerini kopyala</value>
+  </data>
+  <data name="Could not delete the feed because of a database error. Please try again." xml:space="preserve">
+    <value>Bir veritabanı hatası nedeniyle akış silinemedi. Lütfen yeniden deneyin.</value>
+  </data>
+  <data name="Could not find package '{0}' in this feed." xml:space="preserve">
+    <value>'{0}' paketi bu akışta bulunamadı.</value>
+  </data>
+  <data name="Could not find package '{0}'." xml:space="preserve">
+    <value>'{0}' paketi bulunamadı.</value>
+  </data>
+  <data name="Create a personal access token &amp;rarr;" xml:space="preserve">
+    <value>Erişim belirteci oluştur &amp;rarr;</value>
+  </data>
+  <data name="Create a personal access token (PAT) and put it in place of YOUR_TOKEN below. Accounts without web sign-in get their token from an administrator." xml:space="preserve">
+    <value>Bir erişim belirteci (PAT) oluşturun ve aşağıdaki YOUR_TOKEN yerine yazın. Web üzerinden oturum açamayan hesaplar belirteçlerini bir yöneticiden alır.</value>
+  </data>
+  <data name="Create a personal access token (PAT), then run the Sign in command below and paste the token when asked. Accounts without web sign-in get their token from an administrator." xml:space="preserve">
+    <value>Bir erişim belirteci (PAT) oluşturun, ardından aşağıdaki Oturum aç komutunu çalıştırın ve istendiğinde belirteci yapıştırın. Web üzerinden oturum açamayan hesaplar belirteçlerini bir yöneticiden alır.</value>
+  </data>
+  <data name="Create account" xml:space="preserve">
+    <value>Hesap oluştur</value>
+  </data>
+  <data name="Create feed" xml:space="preserve">
+    <value>Akış oluştur</value>
+  </data>
+  <data name="Create group" xml:space="preserve">
+    <value>Grup oluştur</value>
+  </data>
+  <data name="Create local account" xml:space="preserve">
+    <value>Yerel hesap oluştur</value>
+  </data>
+  <data name="Create the feeds this server doesn't have" xml:space="preserve">
+    <value>Bu sunucuda olmayan akışları oluştur</value>
+  </data>
+  <data name="Create token" xml:space="preserve">
+    <value>Belirteç oluştur</value>
+  </data>
+  <data name="Created" xml:space="preserve">
+    <value>Oluşturulma</value>
+  </data>
+  <data name="Created feeds: {0}. Nobody but administrators has permissions on them yet." xml:space="preserve">
+    <value>Oluşturulan akışlar: {0}. Bunlar üzerinde henüz yöneticiler dışında kimsenin izni yok.</value>
+  </data>
+  <data name="Created {0}" xml:space="preserve">
+    <value>Oluşturulma: {0}</value>
+  </data>
+  <data name="Critical" xml:space="preserve">
+    <value>Kritik</value>
+  </data>
+  <data name="current" xml:space="preserve">
+    <value>geçerli</value>
+  </data>
+  <data name="Current password" xml:space="preserve">
+    <value>Geçerli parola</value>
+  </data>
+  <data name="Current password is required." xml:space="preserve">
+    <value>Geçerli parola gerekli.</value>
+  </data>
+  <data name="Custom headers" xml:space="preserve">
+    <value>Özel üst bilgiler</value>
+  </data>
+  <data name="Custom headers (JSON)" xml:space="preserve">
+    <value>Özel üst bilgiler (JSON)</value>
+  </data>
+  <data name="Custom headers may not include the security-sensitive header '{0}'." xml:space="preserve">
+    <value>Özel üst bilgiler güvenlik açısından hassas '{0}' üst bilgisini içeremez.</value>
+  </data>
+  <data name="Custom headers must be a JSON object." xml:space="preserve">
+    <value>Özel üst bilgiler bir JSON nesnesi olmalıdır.</value>
+  </data>
+  <data name="Custom headers must be valid JSON (e.g. {0})." xml:space="preserve">
+    <value>Özel üst bilgiler geçerli bir JSON olmalıdır (ör. {0}).</value>
+  </data>
+  <data name="days" xml:space="preserve">
+    <value>gün</value>
+  </data>
+  <data name="default" xml:space="preserve">
+    <value>varsayılan</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Sil</value>
+  </data>
+  <data name="Delete account" xml:space="preserve">
+    <value>Hesabı sil</value>
+  </data>
+  <data name="Delete account…" xml:space="preserve">
+    <value>Hesabı sil…</value>
+  </data>
+  <data name="Delete feed" xml:space="preserve">
+    <value>Akışı sil</value>
+  </data>
+  <data name="Delete feed {0}" xml:space="preserve">
+    <value>{0} akışını sil</value>
+  </data>
+  <data name="Delete file" xml:space="preserve">
+    <value>Dosyayı sil</value>
+  </data>
+  <data name="Delete from {0}" xml:space="preserve">
+    <value>{0} akışından sil</value>
+  </data>
+  <data name="Delete group" xml:space="preserve">
+    <value>Grubu sil</value>
+  </data>
+  <data name="Delete group {0}" xml:space="preserve">
+    <value>{0} grubunu sil</value>
+  </data>
+  <data name="Delete prereleases whose major version is lower than the latest stable major, e.g. {0} once {1} exists." xml:space="preserve">
+    <value>Ana sürümü en son kararlı ana sürümden düşük olan ön sürümleri siler; örneğin {1} çıktığında {0}.</value>
+  </data>
+  <data name="Delete the group '{0}'? All memberships and permissions will be removed." xml:space="preserve">
+    <value>'{0}' grubu silinsin mi? Tüm üyelikler ve izinler kaldırılır.</value>
+  </data>
+  <data name="Delete {0}" xml:space="preserve">
+    <value>{0} sil</value>
+  </data>
+  <data name="Delete {0} {1}" xml:space="preserve">
+    <value>{0} {1} sürümünü sil</value>
+  </data>
+  <data name="Delete {0} {1} from feed {2}? This can't be undone." xml:space="preserve">
+    <value>{0} {1}, {2} akışından silinsin mi? Bu işlem geri alınamaz.</value>
+  </data>
+  <data name="Delete {0} {1}? It moves to the recycle bin and is purged after {2} days." xml:space="preserve">
+    <value>{0} {1} silinsin mi? Geri dönüşüm kutusuna taşınır ve {2} gün sonra kalıcı olarak silinir.</value>
+  </data>
+  <data name="Delete {0}? It moves to the recycle bin and is purged after {1} days." xml:space="preserve">
+    <value>{0} silinsin mi? Geri dönüşüm kutusuna taşınır ve {1} gün sonra kalıcı olarak silinir.</value>
+  </data>
+  <data name="Deleted" xml:space="preserve">
+    <value>Silinme</value>
+  </data>
+  <data name="Deleted by" xml:space="preserve">
+    <value>Silen</value>
+  </data>
+  <data name="Deleted versions" xml:space="preserve">
+    <value>Silinen sürümler</value>
+  </data>
+  <data name="Deleted versions are purged after {0} days (&lt;code&gt;RecycleBinRetentionDays&lt;/code&gt;)." xml:space="preserve">
+    <value>Silinen sürümler {0} gün sonra kalıcı olarak silinir (&lt;code&gt;RecycleBinRetentionDays&lt;/code&gt;).</value>
+  </data>
+  <data name="Deleting a manifest removes its tags too; its layers go once no other manifest needs them. {0}" xml:space="preserve">
+    <value>Bir manifesti silmek etiketlerini de kaldırır; katmanları, başka bir manifest onlara ihtiyaç duymadığında kaldırılır. {0}</value>
+  </data>
+  <data name="Deleting moves this file to the recycle bin, where an administrator can restore it for {0} days." xml:space="preserve">
+    <value>Silmek bu dosyayı geri dönüşüm kutusuna taşır; bir yönetici onu {0} gün boyunca geri yükleyebilir.</value>
+  </data>
+  <data name="Deleting moves this version and its files to the recycle bin, where an administrator can restore it for {0} days." xml:space="preserve">
+    <value>Silme işlemi bu sürümü ve dosyalarını geri dönüşüm kutusuna taşır; bir yönetici onu {0} gün boyunca geri yükleyebilir.</value>
+  </data>
+  <data name="Deleting permanently removes this file." xml:space="preserve">
+    <value>Silmek bu dosyayı kalıcı olarak kaldırır.</value>
+  </data>
+  <data name="Deleting permanently removes this version and its files." xml:space="preserve">
+    <value>Silme işlemi bu sürümü ve dosyalarını kalıcı olarak kaldırır.</value>
+  </data>
+  <data name="Deletion behavior" xml:space="preserve">
+    <value>Silme davranışı</value>
+  </data>
+  <data name="Dependencies" xml:space="preserve">
+    <value>Bağımlılıklar</value>
+  </data>
+  <data name="Dependency" xml:space="preserve">
+    <value>Bağımlılık</value>
+  </data>
+  <data name="Deprecate" xml:space="preserve">
+    <value>Kullanımdan kaldır</value>
+  </data>
+  <data name="deprecated" xml:space="preserve">
+    <value>kullanımdan kaldırıldı</value>
+  </data>
+  <data name="Deprecating" xml:space="preserve">
+    <value>Kullanımdan kaldırma</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Açıklama</value>
+  </data>
+  <data name="Detail" xml:space="preserve">
+    <value>Ayrıntı</value>
+  </data>
+  <data name="Digest" xml:space="preserve">
+    <value>Özet</value>
+  </data>
+  <data name="Direction" xml:space="preserve">
+    <value>Yön</value>
+  </data>
+  <data name="Disable account" xml:space="preserve">
+    <value>Hesabı devre dışı bırak</value>
+  </data>
+  <data name="Disable web sign-in" xml:space="preserve">
+    <value>Web oturumunu devre dışı bırak</value>
+  </data>
+  <data name="Disabled" xml:space="preserve">
+    <value>Devre dışı</value>
+  </data>
+  <data name="Disallow" xml:space="preserve">
+    <value>İzin verme</value>
+  </data>
+  <data name="Disallow (recommended)" xml:space="preserve">
+    <value>İzin verme (önerilen)</value>
+  </data>
+  <data name="Display name" xml:space="preserve">
+    <value>Görünen ad</value>
+  </data>
+  <data name="Display name must be at most {0} characters." xml:space="preserve">
+    <value>Görünen ad en fazla {0} karakter olabilir.</value>
+  </data>
+  <data name="Docker and Podman only use a registry over plain HTTP when it is on localhost or listed as insecure (insecure-registries in Docker's daemon.json, or registries.conf for Podman); Helm and ORAS need --plain-http. Serve the server over HTTPS for anything but local tests." xml:space="preserve">
+    <value>Docker ve Podman, düz HTTP üzerinden bir kayıt defterini yalnızca localhost üzerindeyse veya güvensiz olarak listelenmişse kullanır (Docker'ın daemon.json dosyasında insecure-registries, Podman için registries.conf); Helm ve ORAS için --plain-http gerekir. Yerel testler dışında sunucuyu HTTPS üzerinden sunun.</value>
   </data>
   <data name="Docs" xml:space="preserve">
     <value>Belgeler</value>
@@ -42,35 +687,830 @@
   <data name="Documentation" xml:space="preserve">
     <value>Belgeler</value>
   </data>
+  <data name="Done" xml:space="preserve">
+    <value>Tamam</value>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>İndir</value>
+  </data>
+  <data name="Download .nupkg" xml:space="preserve">
+    <value>.nupkg indir</value>
+  </data>
+  <data name="Download archive" xml:space="preserve">
+    <value>Arşivi indir</value>
+  </data>
+  <data name="Download crate" xml:space="preserve">
+    <value>Crate indir</value>
+  </data>
+  <data name="Download SBOM" xml:space="preserve">
+    <value>SBOM indir</value>
+  </data>
+  <data name="Download source" xml:space="preserve">
+    <value>Kaynağı indir</value>
+  </data>
+  <data name="Download tarball" xml:space="preserve">
+    <value>Tarball indir</value>
+  </data>
+  <data name="Download timeout" xml:space="preserve">
+    <value>İndirme zaman aşımı</value>
+  </data>
+  <data name="Download VSIX" xml:space="preserve">
+    <value>VSIX indir</value>
+  </data>
+  <data name="Download zip" xml:space="preserve">
+    <value>Zip indir</value>
+  </data>
+  <data name="Downloaded from the mirror {0}" xml:space="preserve">
+    <value>{0} yansısından indirildi</value>
+  </data>
+  <data name="Downloads" xml:space="preserve">
+    <value>İndirmeler</value>
+  </data>
+  <data name="Drag to reorder" xml:space="preserve">
+    <value>Yeniden sıralamak için sürükleyin</value>
+  </data>
+  <data name="Drag to reorder. The order drives the feed menu, and signed-in users land on the first feed they can access." xml:space="preserve">
+    <value>Yeniden sıralamak için sürükleyin. Sıra akış menüsünü belirler ve oturum açan kullanıcılar erişebildikleri ilk akışa yönlendirilir.</value>
+  </data>
+  <data name="Drop .nupkg or .snupkg files here, or &lt;span class=&quot;bgt-drop-link&quot;&gt;browse&lt;/span&gt;" xml:space="preserve">
+    <value>.nupkg veya .snupkg dosyalarını buraya bırakın ya da &lt;span class="bgt-drop-link"&gt;göz atın&lt;/span&gt;</value>
+  </data>
+  <data name="Duration" xml:space="preserve">
+    <value>Süre</value>
+  </data>
+  <data name="e.g. 1.2.0" xml:space="preserve">
+    <value>örn. 1.2.0</value>
+  </data>
+  <data name="e.g. CI pipeline" xml:space="preserve">
+    <value>örn. CI işlem hattı</value>
+  </data>
+  <data name="e.g. TeamFrontend" xml:space="preserve">
+    <value>örn. TeamFrontend</value>
+  </data>
+  <data name="e.g. {0}" xml:space="preserve">
+    <value>ör. {0}</value>
+  </data>
+  <data name="Each replica runs its own jobs, so with several replicas this page shows the one that served it." xml:space="preserve">
+    <value>Her kopya kendi işlerini çalıştırır; birden fazla kopya varsa bu sayfa, sayfayı sunan kopyayı gösterir.</value>
+  </data>
+  <data name="Ecosystem" xml:space="preserve">
+    <value>Ekosistem</value>
+  </data>
+  <data name="Edit account" xml:space="preserve">
+    <value>Hesabı düzenle</value>
+  </data>
+  <data name="Edit account…" xml:space="preserve">
+    <value>Hesabı düzenle…</value>
+  </data>
+  <data name="Edit group" xml:space="preserve">
+    <value>Grubu düzenle</value>
+  </data>
+  <data name="Edit group {0}" xml:space="preserve">
+    <value>{0} grubunu düzenle</value>
+  </data>
+  <data name="Editors built from VS Code's open source code read their extension gallery from the &lt;code&gt;extensionsGallery&lt;/code&gt; of &lt;code&gt;product.json&lt;/code&gt;: VSCodium (from a &lt;code&gt;product.json&lt;/code&gt; in its user data folder), Code - OSS, and code-server (from the &lt;code&gt;EXTENSIONS_GALLERY&lt;/code&gt; environment variable). Set it as shown below, and the Extensions view searches this feed and installs and updates extensions from it." xml:space="preserve">
+    <value>VS Code'un açık kaynak kodundan derlenen düzenleyiciler uzantı galerisini &lt;code&gt;product.json&lt;/code&gt; dosyasındaki &lt;code&gt;extensionsGallery&lt;/code&gt; ayarından okur: VSCodium (kullanıcı veri klasöründeki bir &lt;code&gt;product.json&lt;/code&gt; dosyasından), Code - OSS ve code-server (&lt;code&gt;EXTENSIONS_GALLERY&lt;/code&gt; ortam değişkeninden). Bunu aşağıda gösterildiği gibi ayarlayın; Uzantılar görünümü bu akışta arar, uzantıları buradan kurar ve günceller.</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>E-posta</value>
+  </data>
+  <data name="Enable account" xml:space="preserve">
+    <value>Hesabı etkinleştir</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Etkin</value>
+  </data>
+  <data name="Enter a valid email address." xml:space="preserve">
+    <value>Geçerli bir e-posta adresi girin.</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Hata</value>
+  </data>
+  <data name="Event" xml:space="preserve">
+    <value>Olay</value>
+  </data>
+  <data name="Every version" xml:space="preserve">
+    <value>Tüm sürümler</value>
+  </data>
+  <data name="Expired {0}" xml:space="preserve">
+    <value>Süresi doldu: {0}</value>
+  </data>
+  <data name="Expires in" xml:space="preserve">
+    <value>Geçerlilik süresi</value>
+  </data>
+  <data name="Expires {0}" xml:space="preserve">
+    <value>Bitiş: {0}</value>
+  </data>
+  <data name="Export" xml:space="preserve">
+    <value>Dışa aktar</value>
+  </data>
+  <data name="Export &amp; import" xml:space="preserve">
+    <value>Dışa ve içe aktarma</value>
+  </data>
   <data name="Export &amp;amp; import" xml:space="preserve">
     <value>Dışa ve içe aktarma</value>
+  </data>
+  <data name="Export CSV" xml:space="preserve">
+    <value>CSV olarak dışa aktar</value>
+  </data>
+  <data name="Export JSON" xml:space="preserve">
+    <value>JSON olarak dışa aktar</value>
+  </data>
+  <data name="Extension ID" xml:space="preserve">
+    <value>Uzantı kimliği</value>
+  </data>
+  <data name="Failed" xml:space="preserve">
+    <value>Başarısız</value>
+  </data>
+  <data name="Failed webhook deliveries" xml:space="preserve">
+    <value>Başarısız webhook teslimleri</value>
+  </data>
+  <data name="Failed:" xml:space="preserve">
+    <value>Başarısız olanlar:</value>
+  </data>
+  <data name="Feed" xml:space="preserve">
+    <value>Akış</value>
+  </data>
+  <data name="Feed '{0}' created successfully." xml:space="preserve">
+    <value>'{0}' akışı başarıyla oluşturuldu.</value>
+  </data>
+  <data name="Feed deleted successfully." xml:space="preserve">
+    <value>Akış başarıyla silindi.</value>
+  </data>
+  <data name="Feed Management" xml:space="preserve">
+    <value>Akış yönetimi</value>
+  </data>
+  <data name="Feed not found." xml:space="preserve">
+    <value>Akış bulunamadı.</value>
+  </data>
+  <data name="Feed permissions" xml:space="preserve">
+    <value>Akış izinleri</value>
+  </data>
+  <data name="Feed settings" xml:space="preserve">
+    <value>Akış ayarları</value>
+  </data>
+  <data name="Feed Settings · {0}" xml:space="preserve">
+    <value>Akış ayarları · {0}</value>
+  </data>
+  <data name="Feed to add" xml:space="preserve">
+    <value>Eklenecek akış</value>
+  </data>
+  <data name="Feed {0} already has version {1}." xml:space="preserve">
+    <value>{0} akışında {1} sürümü zaten var.</value>
+  </data>
+  <data name="Feed {0} refused the package." xml:space="preserve">
+    <value>{0} akışı paketi reddetti.</value>
   </data>
   <data name="Feeds" xml:space="preserve">
     <value>Akışlar</value>
   </data>
+  <data name="Feeds (none selected exports all)" xml:space="preserve">
+    <value>Akışlar (hiçbiri seçilmezse tümü dışa aktarılır)</value>
+  </data>
+  <data name="File" xml:space="preserve">
+    <value>Dosya</value>
+  </data>
   <data name="Files" xml:space="preserve">
     <value>Dosyalar</value>
+  </data>
+  <data name="Files URL · {0}" xml:space="preserve">
+    <value>Dosyalar URL'si · {0}</value>
+  </data>
+  <data name="Filter" xml:space="preserve">
+    <value>Filtrele</value>
+  </data>
+  <data name="Filter tags" xml:space="preserve">
+    <value>Etiketleri filtrele</value>
+  </data>
+  <data name="Filter tags…" xml:space="preserve">
+    <value>Etiketleri filtrele…</value>
+  </data>
+  <data name="Filter the audit log" xml:space="preserve">
+    <value>Denetim günlüğünü filtrele</value>
+  </data>
+  <data name="Filter the vulnerabilities" xml:space="preserve">
+    <value>Güvenlik açıklarını filtrele</value>
+  </data>
+  <data name="Fixed in" xml:space="preserve">
+    <value>Düzeltildiği sürüm</value>
+  </data>
+  <data name="Fixed in &lt;strong&gt;{0}&lt;/strong&gt;" xml:space="preserve">
+    <value>&lt;strong&gt;{0}&lt;/strong&gt; sürümünde düzeltildi</value>
+  </data>
+  <data name="For more information, see the" xml:space="preserve">
+    <value>Daha fazla bilgi için bkz.</value>
+  </data>
+  <data name="For more information, see the &lt;a target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; x-bind:href=&quot;active.documentation&quot;&gt;&lt;span x-text=&quot;active.name&quot;&gt;&lt;/span&gt; documentation ↗&lt;/a&gt;" xml:space="preserve">
+    <value>Daha fazla bilgi için &lt;a target="_blank" rel="noopener noreferrer" x-bind:href="active.documentation"&gt;&lt;span x-text="active.name"&gt;&lt;/span&gt; belgelerine ↗&lt;/a&gt; bakın.</value>
+  </data>
+  <data name="For more information, see the &lt;a target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; x-bind:href=&quot;active.documentation&quot;&gt;Dart documentation &amp;#x2197;&lt;/a&gt;" xml:space="preserve">
+    <value>Daha fazla bilgi için &lt;a target="_blank" rel="noopener noreferrer" x-bind:href="active.documentation"&gt;Dart belgelerine &amp;#x2197;&lt;/a&gt; bakın.</value>
+  </data>
+  <data name="For more information, see the &lt;a target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; x-bind:href=&quot;active.documentation&quot;&gt;documentation &amp;#x2197;&lt;/a&gt;" xml:space="preserve">
+    <value>Daha fazla bilgi için &lt;a target="_blank" rel="noopener noreferrer" x-bind:href="active.documentation"&gt;belgelere &amp;#x2197;&lt;/a&gt; bakın.</value>
+  </data>
+  <data name="Found (UTC)" xml:space="preserve">
+    <value>Bulunma (UTC)</value>
+  </data>
+  <data name="Framework" xml:space="preserve">
+    <value>Çerçeve</value>
+  </data>
+  <data name="Frameworks" xml:space="preserve">
+    <value>Çerçeveler</value>
+  </data>
+  <data name="From (UTC)" xml:space="preserve">
+    <value>Başlangıç (UTC)</value>
+  </data>
+  <data name="full" xml:space="preserve">
+    <value>dolu</value>
+  </data>
+  <data name="Full comparison every" xml:space="preserve">
+    <value>Tam karşılaştırma sıklığı</value>
+  </data>
+  <data name="Gallery service URL · {0}" xml:space="preserve">
+    <value>Galeri hizmeti URL'si · {0}</value>
+  </data>
+  <data name="Gallery URL · {0}" xml:space="preserve">
+    <value>Galeri URL'si · {0}</value>
+  </data>
+  <data name="Gem source URL · {0}" xml:space="preserve">
+    <value>Gem kaynağı URL'si · {0}</value>
+  </data>
+  <data name="General" xml:space="preserve">
+    <value>Genel</value>
+  </data>
+  <data name="Go to the first page" xml:space="preserve">
+    <value>İlk sayfaya git</value>
+  </data>
+  <data name="Grant pull, push and delete per feed." xml:space="preserve">
+    <value>Her akış için çekme, gönderme ve silme izni verin.</value>
+  </data>
+  <data name="Grid view" xml:space="preserve">
+    <value>Izgara görünümü</value>
+  </data>
+  <data name="group" xml:space="preserve">
+    <value>grup</value>
+  </data>
+  <data name="Group '{0}' already exists." xml:space="preserve">
+    <value>'{0}' grubu zaten var.</value>
+  </data>
+  <data name="Group '{0}' created successfully." xml:space="preserve">
+    <value>'{0}' grubu oluşturuldu.</value>
+  </data>
+  <data name="Group '{0}' updated successfully." xml:space="preserve">
+    <value>'{0}' grubu güncellendi.</value>
+  </data>
+  <data name="Group deleted successfully." xml:space="preserve">
+    <value>Grup silindi.</value>
+  </data>
+  <data name="Group feed" xml:space="preserve">
+    <value>Grup akışı</value>
+  </data>
+  <data name="Group name" xml:space="preserve">
+    <value>Grup adı</value>
+  </data>
+  <data name="Group name is required." xml:space="preserve">
+    <value>Grup adı gerekli.</value>
+  </data>
+  <data name="Group not found." xml:space="preserve">
+    <value>Grup bulunamadı.</value>
   </data>
   <data name="Groups" xml:space="preserve">
     <value>Gruplar</value>
   </data>
+  <data name="Groups &amp; Permissions" xml:space="preserve">
+    <value>Gruplar ve izinler</value>
+  </data>
+  <data name="Groups &amp;amp; permissions" xml:space="preserve">
+    <value>Gruplar ve izinler</value>
+  </data>
+  <data name="Hard delete" xml:space="preserve">
+    <value>Kalıcı olarak sil</value>
+  </data>
+  <data name="Helm chart" xml:space="preserve">
+    <value>Helm chart</value>
+  </data>
+  <data name="High" xml:space="preserve">
+    <value>Yüksek</value>
+  </data>
+  <data name="High or above" xml:space="preserve">
+    <value>Yüksek veya üstü</value>
+  </data>
+  <data name="Homepage" xml:space="preserve">
+    <value>Ana sayfa</value>
+  </data>
+  <data name="Hosted URL · {0}" xml:space="preserve">
+    <value>Barındırma URL'si · {0}</value>
+  </data>
+  <data name="How long each mirror's whole index ({0}) and this feed's index built from it are reused before asking the upstreams again. Empty uses the upstream listing cache. 0 turns the cache off." xml:space="preserve">
+    <value>Her yansının tüm dizininin ({0}) ve ondan oluşturulan bu akış dizininin, kaynak sunuculara yeniden sorulmadan önce ne kadar süre yeniden kullanılacağı. Boş bırakılırsa kaynak listeleme önbelleği kullanılır. 0 önbelleği kapatır.</value>
+  </data>
+  <data name="How long the mirrors' version lists are reused before asking the upstreams again. New upstream versions show up after at most this delay. 0 turns the cache off." xml:space="preserve">
+    <value>Yansıların sürüm listelerinin, kaynak sunuculara yeniden sorulmadan önce ne kadar süre yeniden kullanılacağı. Kaynaktaki yeni sürümler en fazla bu gecikmeyle görünür. 0 önbelleği kapatır.</value>
+  </data>
+  <data name="Image version" xml:space="preserve">
+    <value>İmaj sürümü</value>
+  </data>
+  <data name="Import" xml:space="preserve">
+    <value>İçe aktar</value>
+  </data>
+  <data name="In Tools &amp;gt; Options &amp;gt; Environment &amp;gt; Extensions, add an entry under Additional Extension Galleries with a name such as {0} and the gallery URL above, then apply. Its extensions appear in Extensions &amp;gt; Manage Extensions, and Visual Studio offers the updates of installed extensions that come from it." xml:space="preserve">
+    <value>Tools &amp;gt; Options &amp;gt; Environment &amp;gt; Extensions bölümünde, Additional Extension Galleries altına {0} gibi bir ad ve yukarıdaki galeri URL'siyle bir giriş ekleyin, ardından uygulayın. Galerinin uzantıları Extensions &amp;gt; Manage Extensions bölümünde görünür ve Visual Studio, kurulu uzantılardan bu galeriden gelenlerin güncellemelerini sunar.</value>
+  </data>
+  <data name="Include prerelease" xml:space="preserve">
+    <value>Ön sürümleri dahil et</value>
+  </data>
+  <data name="Index URL · {0}" xml:space="preserve">
+    <value>Dizin URL'si · {0}</value>
+  </data>
+  <data name="Install" xml:space="preserve">
+    <value>Kur</value>
+  </data>
+  <data name="Install command" xml:space="preserve">
+    <value>Kurulum komutu</value>
+  </data>
   <data name="Invalid username or password." xml:space="preserve">
     <value>Kullanıcı adı veya parola geçersiz.</value>
+  </data>
+  <data name="IP" xml:space="preserve">
+    <value>IP</value>
+  </data>
+  <data name="Issue tracker" xml:space="preserve">
+    <value>Sorun takipçisi</value>
+  </data>
+  <data name="It must be a member of the group." xml:space="preserve">
+    <value>Grubun bir üyesi olmalıdır.</value>
+  </data>
+  <data name="It only serves crates published to it. Dependencies from crates.io still come from crates.io; an administrator can add a mirror such as https://index.crates.io to get them through this feed." xml:space="preserve">
+    <value>Bu akış yalnızca kendisine yayımlanan crate'leri sunar. crates.io'daki bağımlılıklar yine crates.io'dan gelir; bunları bu akış üzerinden almak için bir yönetici https://index.crates.io gibi bir yansı ekleyebilir.</value>
+  </data>
+  <data name="It only serves gems pushed to it, so the Gemfile gets public gems from rubygems.org and the gems of this feed from a source block. An administrator can add a mirror such as https://rubygems.org to get public gems through this feed." xml:space="preserve">
+    <value>Yalnızca kendisine gönderilen gem'leri sunar, bu yüzden Gemfile genel gem'leri rubygems.org'dan, bu akışın gem'lerini ise bir source bloğundan alır. Genel gem'leri bu akış üzerinden almak için bir yönetici https://rubygems.org gibi bir yansı ekleyebilir.</value>
+  </data>
+  <data name="It only serves modules and providers uploaded to it. An administrator can add https://registry.terraform.io or https://registry.opentofu.org as a mirror to serve and cache the public registry's too, which the network mirror needs." xml:space="preserve">
+    <value>Bu akış yalnızca kendisine yüklenen modülleri ve sağlayıcıları sunar. Herkese açık kayıt defterindekileri de sunmak ve önbelleğe almak için bir yönetici https://registry.terraform.io veya https://registry.opentofu.org adresini yansı olarak ekleyebilir; ağ yansısı için bu gereklidir.</value>
+  </data>
+  <data name="It only serves modules published to it. To get public sbt plugins through it as well, an administrator can add a mirror such as https://repo.scala-sbt.org/scalasbt/sbt-plugin-releases." xml:space="preserve">
+    <value>Yalnızca kendisine yayımlanan modülleri sunar. Genel sbt eklentilerini de bu akış üzerinden almak için bir yönetici https://repo.scala-sbt.org/scalasbt/sbt-plugin-releases gibi bir yansı ekleyebilir.</value>
+  </data>
+  <data name="It only serves modules uploaded to it, so GOPROXY lists the public proxy after it. An administrator can add a mirror such as https://proxy.golang.org to get public modules through this feed." xml:space="preserve">
+    <value>Yalnızca kendisine yüklenen modülleri sunar, bu yüzden GOPROXY genel proxy'yi bu akıştan sonra listeler. Genel modülleri bu akış üzerinden almak için bir yönetici https://proxy.golang.org gibi bir yansı ekleyebilir.</value>
+  </data>
+  <data name="It only serves packages published to it, so &quot;All packages&quot; works once an administrator adds a mirror such as https://pub.dev." xml:space="preserve">
+    <value>Yalnızca kendisine yayımlanan paketleri sunar, bu yüzden "Tüm paketler" ancak bir yönetici https://pub.dev gibi bir yansı ekledikten sonra çalışır.</value>
+  </data>
+  <data name="It only serves packages published to it. Dependencies from hex.pm still come from hex.pm; an administrator can add a mirror such as https://repo.hex.pm to get them through this feed." xml:space="preserve">
+    <value>Bu akış yalnızca kendisine yayımlanan paketleri sunar. hex.pm'deki bağımlılıklar yine hex.pm'den gelir; bunları bu akış üzerinden almak için bir yönetici https://repo.hex.pm gibi bir yansı ekleyebilir.</value>
+  </data>
+  <data name="It only serves packages published to it. To get public packages through it as well, an administrator can add a mirror such as https://pypi.org/simple; until then, keep PyPI next to this index." xml:space="preserve">
+    <value>Bu akış yalnızca kendisine yayımlanan paketleri sunar. Herkese açık paketleri de bu akış üzerinden almak için bir yönetici https://pypi.org/simple gibi bir yansı ekleyebilir; o zamana kadar PyPI'yi bu dizinin yanında tutun.</value>
+  </data>
+  <data name="It only serves packages published to it. To get public packages through it as well, an administrator can add a mirror such as https://repo.maven.apache.org/maven2; until then, don't use &quot;Maven mirror&quot;, and keep Maven Central next to this repository." xml:space="preserve">
+    <value>Bu akış yalnızca kendisine yayımlanan paketleri sunar. Herkese açık paketleri de bu akış üzerinden almak için bir yönetici https://repo.maven.apache.org/maven2 gibi bir yansı ekleyebilir; o zamana kadar "Maven yansısı" seçeneğini kullanmayın ve Maven Central'ı bu deponun yanında tutun.</value>
+  </data>
+  <data name="It only serves packages published to it. To install public packages through it as well, an administrator can add a mirror such as https://registry.npmjs.org; otherwise use &quot;Scoped packages&quot;." xml:space="preserve">
+    <value>Yalnızca kendisine yayımlanan paketleri sunar. Genel paketleri de bu akış üzerinden kurmak için bir yönetici https://registry.npmjs.org gibi bir yansı ekleyebilir; aksi halde "Kapsamlı paketler" sekmesini kullanın.</value>
+  </data>
+  <data name="It only serves packages uploaded to it, so Composer still installs public packages from Packagist. An administrator can add a mirror such as https://repo.packagist.org to get public packages through this feed." xml:space="preserve">
+    <value>Bu akış yalnızca kendisine yüklenen paketleri sunar, bu yüzden Composer herkese açık paketleri yine Packagist'ten kurar. Herkese açık paketleri bu akış üzerinden almak için bir yönetici https://repo.packagist.org gibi bir yansı ekleyebilir.</value>
+  </data>
+  <data name="It only serves packages uploaded to it, so R still installs public packages from CRAN. An administrator can add a mirror such as https://cloud.r-project.org to get public packages through this feed." xml:space="preserve">
+    <value>Bu akış yalnızca kendisine yüklenen paketleri sunar, bu yüzden R herkese açık paketleri yine CRAN'dan kurar. Herkese açık paketleri bu akış üzerinden almak için bir yönetici https://cloud.r-project.org gibi bir yansı ekleyebilir.</value>
+  </data>
+  <data name="It only serves packages uploaded to it, so the clients still install public packages from conda-forge. An administrator can add a mirror such as https://conda.anaconda.org/conda-forge to get public packages through this feed." xml:space="preserve">
+    <value>Yalnızca kendisine yüklenen paketleri sunar, bu yüzden istemciler genel paketleri yine conda-forge'dan kurar. Genel paketleri bu akış üzerinden almak için bir yönetici https://conda.anaconda.org/conda-forge gibi bir yansı ekleyebilir.</value>
+  </data>
+  <data name="It only serves pods published to it, so the Podfile also names the trunk for public pods. An administrator can add a mirror such as https://cdn.cocoapods.org to get public podspecs through this feed." xml:space="preserve">
+    <value>Bu akış yalnızca kendisine yayımlanan pod'ları sunar, bu yüzden Podfile herkese açık pod'lar için trunk'ı da belirtir. Herkese açık podspec'leri bu akış üzerinden almak için bir yönetici https://cdn.cocoapods.org gibi bir yansı ekleyebilir.</value>
+  </data>
+  <data name="It only serves recipes and binaries uploaded to it. Dependencies from ConanCenter still come from the conancenter remote; an administrator can add https://center2.conan.io as a mirror to get them through this feed." xml:space="preserve">
+    <value>Yalnızca kendisine yüklenen tarifleri ve ikili dosyaları sunar. ConanCenter'daki bağımlılıklar yine conancenter uzak sunucusundan gelir; bunları bu akış üzerinden almak için bir yönetici https://center2.conan.io adresini yansı olarak ekleyebilir.</value>
+  </data>
+  <data name="Job" xml:space="preserve">
+    <value>İş</value>
+  </data>
+  <data name="Jobs" xml:space="preserve">
+    <value>İşler</value>
+  </data>
+  <data name="Keep" xml:space="preserve">
+    <value>Koru</value>
+  </data>
+  <data name="Keep the token out of version control: cargo login stores it in ~/.cargo/credentials.toml." xml:space="preserve">
+    <value>Belirteci sürüm denetiminin dışında tutun: cargo login onu ~/.cargo/credentials.toml dosyasında saklar.</value>
+  </data>
+  <data name="Keep the token out of version control: in a credentials file in your home folder, as below. sbt finds the credentials by the realm {0} and the host." xml:space="preserve">
+    <value>Belirteci sürüm denetiminin dışında tutun: aşağıdaki gibi ana klasörünüzdeki bir kimlik bilgileri dosyasında saklayın. sbt kimlik bilgilerini {0} realm değeri ve sunucu adıyla bulur.</value>
+  </data>
+  <data name="Keep the token out of version control: in the settings.xml of your home folder, in ~/.gradle/gradle.properties, or in an environment variable." xml:space="preserve">
+    <value>Belirteci sürüm denetiminin dışında tutun: ana klasörünüzdeki settings.xml dosyasında, ~/.gradle/gradle.properties dosyasında veya bir ortam değişkeninde.</value>
+  </data>
+  <data name="Keep the token out of version control: in ~/.netrc, in your user configuration, or in an environment variable." xml:space="preserve">
+    <value>Belirteci sürüm denetiminin dışında tutun: ~/.netrc dosyasında, kullanıcı yapılandırmanızda veya bir ortam değişkeninde.</value>
+  </data>
+  <data name="Keep the token out of version control: mix hex.repo stores it in ~/.hex/hex.config." xml:space="preserve">
+    <value>Belirteci sürüm denetiminin dışında tutun: mix hex.repo onu ~/.hex/hex.config dosyasında saklar.</value>
+  </data>
+  <data name="Keep the token out of version control: put it in the .npmrc of your home folder, or write &lt;code&gt;{0}&lt;/code&gt; and set that environment variable." xml:space="preserve">
+    <value>Belirteci sürüm denetiminin dışında tutun: ana klasörünüzdeki .npmrc dosyasına koyun ya da &lt;code&gt;{0}&lt;/code&gt; yazıp bu ortam değişkenini ayarlayın.</value>
+  </data>
+  <data name="Keeps this feed and a feed of the same type on another PaGetto server in sync: versions are copied as stored, and unlisted, relisted and deleted with the source. Packages only one of them has stay." xml:space="preserve">
+    <value>Bu akışı, başka bir PaGetto sunucusundaki aynı türden bir akışla eşitler: sürümler depolandığı gibi kopyalanır ve kaynakla birlikte listeden kaldırılır, yeniden listelenir ve silinir. Yalnızca birinde bulunan paketler kalır.</value>
+  </data>
+  <data name="Kept, since the feed has them with other content:" xml:space="preserve">
+    <value>Akışta farklı içerikle bulundukları için korunanlar:</value>
+  </data>
+  <data name="Keywords" xml:space="preserve">
+    <value>Anahtar kelimeler</value>
   </data>
   <data name="Language" xml:space="preserve">
     <value>Dil</value>
   </data>
+  <data name="Last replication" xml:space="preserve">
+    <value>Son çoğaltma</value>
+  </data>
+  <data name="Last run" xml:space="preserve">
+    <value>Son çalışma</value>
+  </data>
+  <data name="Last used never" xml:space="preserve">
+    <value>Hiç kullanılmadı</value>
+  </data>
+  <data name="Last used {0}" xml:space="preserve">
+    <value>Son kullanım: {0}</value>
+  </data>
+  <data name="latest" xml:space="preserve">
+    <value>en son</value>
+  </data>
+  <data name="Layers" xml:space="preserve">
+    <value>Katmanlar</value>
+  </data>
+  <data name="Leave blank to keep existing" xml:space="preserve">
+    <value>Mevcut değeri korumak için boş bırakın</value>
+  </data>
+  <data name="Lets the other feed's webhook start a replication. Set the same secret there, with the URL of this feed followed by &lt;code&gt;/api/v1/replication/notify&lt;/code&gt;." xml:space="preserve">
+    <value>Diğer akışın webhook'unun bir çoğaltma başlatmasını sağlar. Orada aynı gizli anahtarı, URL olarak da bu akışın URL'sinin sonuna &lt;code&gt;/api/v1/replication/notify&lt;/code&gt; eklenmiş hâlini ayarlayın.</value>
+  </data>
+  <data name="License" xml:space="preserve">
+    <value>Lisans</value>
+  </data>
+  <data name="List" xml:space="preserve">
+    <value>Listele</value>
+  </data>
+  <data name="List view" xml:space="preserve">
+    <value>Liste görünümü</value>
+  </data>
+  <data name="Listed packages" xml:space="preserve">
+    <value>Listelenen paketler</value>
+  </data>
+  <data name="Listed packages that every feed of their ecosystem serves anyway, e.g. false positives. Adding and removing one is recorded in the audit log." xml:space="preserve">
+    <value>Ekosistemlerindeki her akışın yine de sunduğu listelenmiş paketler (örn. hatalı pozitifler). Ekleme ve kaldırma işlemleri denetim günlüğüne kaydedilir.</value>
+  </data>
+  <data name="Lists the versions that the next cleanup would remove with the values in this form, these limits and the unused mirrored versions alike, without saving or removing anything." xml:space="preserve">
+    <value>Bir sonraki temizliğin bu formdaki değerlerle kaldıracağı sürümleri (hem bu sınırları aşanları hem de kullanılmayan yansı sürümlerini) hiçbir şeyi kaydetmeden veya kaldırmadan listeler.</value>
+  </data>
+  <data name="Local" xml:space="preserve">
+    <value>Yerel</value>
+  </data>
+  <data name="Local accounts" xml:space="preserve">
+    <value>Yerel hesaplar</value>
+  </data>
+  <data name="Local and {0} accounts" xml:space="preserve">
+    <value>Yerel ve {0} hesapları</value>
+  </data>
+  <data name="Local copy" xml:space="preserve">
+    <value>Yerel kopya</value>
+  </data>
+  <data name="Locked until {0} UTC" xml:space="preserve">
+    <value>{0} UTC'ye kadar kilitli</value>
+  </data>
+  <data name="Look up" xml:space="preserve">
+    <value>Sorgula</value>
+  </data>
+  <data name="Look up a package" xml:space="preserve">
+    <value>Paket sorgula</value>
+  </data>
+  <data name="Looks good." xml:space="preserve">
+    <value>Uygun.</value>
+  </data>
+  <data name="Low" xml:space="preserve">
+    <value>Düşük</value>
+  </data>
+  <data name="Lowercase letters, numbers and hyphens. Can't be changed later." xml:space="preserve">
+    <value>Küçük harfler, rakamlar ve kısa çizgiler. Daha sonra değiştirilemez.</value>
+  </data>
   <data name="Main" xml:space="preserve">
     <value>Ana menü</value>
+  </data>
+  <data name="Maintainer" xml:space="preserve">
+    <value>Bakımcı</value>
+  </data>
+  <data name="Make admin" xml:space="preserve">
+    <value>Yönetici yap</value>
   </data>
   <data name="Malicious packages" xml:space="preserve">
     <value>Kötü amaçlı paketler</value>
   </data>
+  <data name="Manage" xml:space="preserve">
+    <value>Yönet</value>
+  </data>
+  <data name="Manifest" xml:space="preserve">
+    <value>Manifest</value>
+  </data>
+  <data name="Manifests" xml:space="preserve">
+    <value>Manifestler</value>
+  </data>
+  <data name="Manual" xml:space="preserve">
+    <value>Elle</value>
+  </data>
+  <data name="Manual membership" xml:space="preserve">
+    <value>Elle eklenen üyelik</value>
+  </data>
+  <data name="Maven mirror" xml:space="preserve">
+    <value>Maven yansısı</value>
+  </data>
+  <data name="Max major versions to keep" xml:space="preserve">
+    <value>Saklanacak en fazla ana sürüm</value>
+  </data>
+  <data name="Max minor versions per major" xml:space="preserve">
+    <value>Ana sürüm başına en fazla ikincil sürüm</value>
+  </data>
+  <data name="Max package size" xml:space="preserve">
+    <value>En büyük paket boyutu</value>
+  </data>
+  <data name="Max patch versions per minor" xml:space="preserve">
+    <value>İkincil sürüm başına en fazla yama sürümü</value>
+  </data>
+  <data name="Max prerelease versions per patch" xml:space="preserve">
+    <value>Yama sürümü başına en fazla ön sürüm</value>
+  </data>
+  <data name="Media type" xml:space="preserve">
+    <value>Medya türü</value>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Üye</value>
+  </data>
+  <data name="Member {0}" xml:space="preserve">
+    <value>Üye {0}</value>
+  </data>
+  <data name="Members" xml:space="preserve">
+    <value>Üyeler</value>
+  </data>
+  <data name="Members · {0}" xml:space="preserve">
+    <value>Üyeler · {0}</value>
+  </data>
+  <data name="Membership for single sign-on and LDAP users is managed by their role at the sign-in provider or their directory group. Local users can be added manually." xml:space="preserve">
+    <value>Çoklu oturum açma ve LDAP kullanıcılarının üyeliği, oturum açma sağlayıcısındaki rolleri veya dizin grupları ile yönetilir. Yerel kullanıcılar elle eklenebilir.</value>
+  </data>
   <data name="Menu" xml:space="preserve">
     <value>Menü</value>
   </data>
+  <data name="minutes" xml:space="preserve">
+    <value>dakika</value>
+  </data>
+  <data name="mirror" xml:space="preserve">
+    <value>yansı</value>
+  </data>
+  <data name="Mirror {0}" xml:space="preserve">
+    <value>Yansı {0}</value>
+  </data>
+  <data name="Mirror {0}: the download timeout must be at least 1 second, or empty for the default." xml:space="preserve">
+    <value>Yansı {0}: indirme zaman aşımı en az 1 saniye olmalı veya varsayılan için boş bırakılmalıdır.</value>
+  </data>
+  <data name="Mirror {0}: the package source must be an absolute http(s) URL." xml:space="preserve">
+    <value>Yansı {0}: paket kaynağı mutlak bir http(s) URL'si olmalıdır.</value>
+  </data>
+  <data name="Mirror {0}: the retries must be 0 to {1}, or empty for the default." xml:space="preserve">
+    <value>Yansı {0}: yeniden deneme sayısı 0 ile {1} arasında olmalı veya varsayılan için boş bırakılmalıdır.</value>
+  </data>
+  <data name="Mirror {0}: {1}" xml:space="preserve">
+    <value>Yansı {0}: {1}</value>
+  </data>
+  <data name="mirrored" xml:space="preserve">
+    <value>yansıtıldı</value>
+  </data>
+  <data name="Mirrored from" xml:space="preserve">
+    <value>Yansıtıldığı kaynak</value>
+  </data>
+  <data name="Mirrored versions that the OpenSSF malicious packages data lists are neither stored nor served." xml:space="preserve">
+    <value>OpenSSF kötü amaçlı paket verisinde listelenen yansıtılmış sürümler ne depolanır ne de sunulur.</value>
+  </data>
+  <data name="Mirrors" xml:space="preserve">
+    <value>Yansılar</value>
+  </data>
+  <data name="Mix and Rebar3 send a personal access token (PAT) with every request to this repository, and mix hex.publish sends it as HEX_API_KEY. Use your token in place of YOUR_TOKEN below. Accounts without web sign-in get their token from an administrator." xml:space="preserve">
+    <value>Mix ve Rebar3 bu depoya yapılan her istekle bir erişim belirteci (PAT) gönderir; mix hex.publish onu HEX_API_KEY olarak gönderir. Aşağıdaki YOUR_TOKEN yerine belirtecinizi kullanın. Web üzerinden oturum açamayan hesaplar belirteçlerini bir yöneticiden alır.</value>
+  </data>
+  <data name="Moderate" xml:space="preserve">
+    <value>Orta</value>
+  </data>
+  <data name="Moderate or above" xml:space="preserve">
+    <value>Orta veya üstü</value>
+  </data>
+  <data name="Most downloaded" xml:space="preserve">
+    <value>En çok indirilenler</value>
+  </data>
+  <data name="Move down" xml:space="preserve">
+    <value>Aşağı taşı</value>
+  </data>
+  <data name="Move up" xml:space="preserve">
+    <value>Yukarı taşı</value>
+  </data>
+  <data name="Move: remove the version from {0} afterwards" xml:space="preserve">
+    <value>Taşı: sürümü ardından {0} akışından kaldır</value>
+  </data>
   <data name="My Tokens" xml:space="preserve">
     <value>Belirteçlerim</value>
+  </data>
+  <data name="n/a" xml:space="preserve">
+    <value>yok</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Ad</value>
+  </data>
+  <data name="Name and availability of this feed." xml:space="preserve">
+    <value>Bu akışın adı ve kullanılabilirliği.</value>
+  </data>
+  <data name="Name is required and must be at most 256 characters." xml:space="preserve">
+    <value>Ad gereklidir ve en fazla 256 karakter olmalıdır.</value>
+  </data>
+  <data name="Name is required." xml:space="preserve">
+    <value>Ad gereklidir.</value>
+  </data>
+  <data name="nearly full" xml:space="preserve">
+    <value>neredeyse dolu</value>
+  </data>
+  <data name="Network mirror" xml:space="preserve">
+    <value>Ağ yansısı</value>
+  </data>
+  <data name="never" xml:space="preserve">
+    <value>hiç</value>
+  </data>
+  <data name="New account" xml:space="preserve">
+    <value>Yeni hesap</value>
+  </data>
+  <data name="New feed" xml:space="preserve">
+    <value>Yeni akış</value>
+  </data>
+  <data name="New group" xml:space="preserve">
+    <value>Yeni grup</value>
+  </data>
+  <data name="New password" xml:space="preserve">
+    <value>Yeni parola</value>
+  </data>
+  <data name="New password is required." xml:space="preserve">
+    <value>Yeni parola gerekli.</value>
+  </data>
+  <data name="New token" xml:space="preserve">
+    <value>Yeni belirteç</value>
+  </data>
+  <data name="New token…" xml:space="preserve">
+    <value>Yeni belirteç…</value>
+  </data>
+  <data name="New versions that the malicious packages data lists are kept in quarantine, including versions published to this feed." xml:space="preserve">
+    <value>Kötü amaçlı paket verilerinde listelenen yeni sürümler, bu akışa yayımlananlar dahil karantinada tutulur.</value>
+  </data>
+  <data name="Next &amp;rarr;" xml:space="preserve">
+    <value>Sonraki &amp;rarr;</value>
+  </data>
+  <data name="No audit events found." xml:space="preserve">
+    <value>Denetim olayı bulunamadı.</value>
+  </data>
+  <data name="No dependencies" xml:space="preserve">
+    <value>Bağımlılık yok</value>
+  </data>
+  <data name="No dependencies." xml:space="preserve">
+    <value>Bağımlılık yok.</value>
+  </data>
+  <data name="No downloads yet." xml:space="preserve">
+    <value>Henüz indirme yok.</value>
+  </data>
+  <data name="No feeds available" xml:space="preserve">
+    <value>Kullanılabilir akış yok</value>
+  </data>
+  <data name="No feeds available." xml:space="preserve">
+    <value>Kullanılabilir akış yok.</value>
+  </data>
+  <data name="No feeds found." xml:space="preserve">
+    <value>Akış bulunamadı.</value>
+  </data>
+  <data name="No files yet" xml:space="preserve">
+    <value>Henüz dosya yok</value>
+  </data>
+  <data name="No fixed version is known." xml:space="preserve">
+    <value>Düzeltilmiş bir sürüm bilinmiyor.</value>
+  </data>
+  <data name="No groups" xml:space="preserve">
+    <value>Grup yok</value>
+  </data>
+  <data name="No groups found." xml:space="preserve">
+    <value>Grup bulunamadı.</value>
+  </data>
+  <data name="No known vulnerabilities found." xml:space="preserve">
+    <value>Bilinen güvenlik açığı bulunamadı.</value>
+  </data>
+  <data name="No members" xml:space="preserve">
+    <value>Üye yok</value>
+  </data>
+  <data name="No members. The group serves nothing." xml:space="preserve">
+    <value>Üye yok. Grup hiçbir şey sunmuyor.</value>
+  </data>
+  <data name="No mirroring feed blocks malicious packages yet." xml:space="preserve">
+    <value>Henüz kötü amaçlı paketleri engelleyen bir yansı akışı yok.</value>
+  </data>
+  <data name="No mirrors. This feed only serves packages pushed to it." xml:space="preserve">
+    <value>Yansı yok. Bu akış yalnızca kendisine gönderilen paketleri sunar.</value>
+  </data>
+  <data name="No packages are allowed." xml:space="preserve">
+    <value>İzin verilen paket yok.</value>
+  </data>
+  <data name="No packages found" xml:space="preserve">
+    <value>Paket bulunamadı</value>
+  </data>
+  <data name="No packages in this feed depend on {0}." xml:space="preserve">
+    <value>Bu akışta {0} paketine bağımlı paket yok.</value>
+  </data>
+  <data name="No packages match these filters." xml:space="preserve">
+    <value>Bu filtrelerle eşleşen paket yok.</value>
+  </data>
+  <data name="No packages match “{0}”." xml:space="preserve">
+    <value>“{0}” ile eşleşen paket yok.</value>
+  </data>
+  <data name="No packages yet." xml:space="preserve">
+    <value>Henüz paket yok.</value>
+  </data>
+  <data name="No quota" xml:space="preserve">
+    <value>Kota yok</value>
+  </data>
+  <data name="no reason given" xml:space="preserve">
+    <value>neden belirtilmemiş</value>
+  </data>
+  <data name="No user accounts found." xml:space="preserve">
+    <value>Kullanıcı hesabı bulunamadı.</value>
+  </data>
+  <data name="No version is in quarantine." xml:space="preserve">
+    <value>Karantinada sürüm yok.</value>
+  </data>
+  <data name="No version matches, so there is nothing to export." xml:space="preserve">
+    <value>Eşleşen sürüm yok, bu yüzden dışa aktarılacak bir şey yok.</value>
+  </data>
+  <data name="No webhook delivery failed." xml:space="preserve">
+    <value>Başarısız webhook teslimi yok.</value>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Yok</value>
+  </data>
+  <data name="None (read-only)" xml:space="preserve">
+    <value>Yok (salt okunur)</value>
+  </data>
+  <data name="None known" xml:space="preserve">
+    <value>Bilinmiyor</value>
+  </data>
+  <data name="Not replicated" xml:space="preserve">
+    <value>Çoğaltılmıyor</value>
+  </data>
+  <data name="Not used" xml:space="preserve">
+    <value>Kullanılmıyor</value>
+  </data>
+  <data name="Not yet" xml:space="preserve">
+    <value>Henüz değil</value>
+  </data>
+  <data name="Not yet. It starts in a moment; reload the page to see the result." xml:space="preserve">
+    <value>Henüz yok. Birazdan başlayacak; sonucu görmek için sayfayı yenileyin.</value>
+  </data>
+  <data name="Nothing in {0} yet" xml:space="preserve">
+    <value>{0} henüz boş</value>
+  </data>
+  <data name="Off" xml:space="preserve">
+    <value>Kapalı</value>
+  </data>
+  <data name="Older versions beyond these limits are removed when a new version is pushed. Empty means unlimited." xml:space="preserve">
+    <value>Bu sınırları aşan eski sürümler, yeni bir sürüm gönderildiğinde kaldırılır. Boş bırakmak sınırsız demektir.</value>
+  </data>
+  <data name="Older versions beyond these limits are removed within an hour. The major, minor and patch are the first three numbers of a version; a version that doesn't start with a number is kept, and so is the newest version of each package. Empty means unlimited." xml:space="preserve">
+    <value>Bu sınırları aşan eski sürümler bir saat içinde kaldırılır. Ana, ikincil ve yama numaraları bir sürümün ilk üç sayısıdır; sayıyla başlamayan bir sürüm ve her paketin en yeni sürümü korunur. Boş bırakmak sınırsız demektir.</value>
+  </data>
+  <data name="Only .nupkg and .snupkg files can be uploaded." xml:space="preserve">
+    <value>Yalnızca .nupkg ve .snupkg dosyaları yüklenebilir.</value>
+  </data>
+  <data name="Only local accounts can be edited here. Single sign-on accounts take their name and email from the sign-in provider." xml:space="preserve">
+    <value>Burada yalnızca yerel hesaplar düzenlenebilir. Çoklu oturum açma hesapları adlarını ve e-postalarını oturum açma sağlayıcısından alır.</value>
+  </data>
+  <data name="Only to sign in with a username and the token as its password." xml:space="preserve">
+    <value>Yalnızca bir kullanıcı adı ve parola olarak belirteçle oturum açmak için.</value>
+  </data>
+  <data name="Only versions stored or changed since (UTC)" xml:space="preserve">
+    <value>Yalnızca şu tarihten beri depolanan veya değişen sürümler (UTC)</value>
+  </data>
+  <data name="Oops, package not found..." xml:space="preserve">
+    <value>Hay aksi, paket bulunamadı...</value>
+  </data>
+  <data name="Open it in {0}" xml:space="preserve">
+    <value>{0} içinde aç</value>
+  </data>
+  <data name="Optional" xml:space="preserve">
+    <value>İsteğe bağlı</value>
+  </data>
+  <data name="Options" xml:space="preserve">
+    <value>Seçenekler</value>
   </data>
   <data name="or sign in with a local account" xml:space="preserve">
     <value>veya yerel bir hesapla oturum açın</value>
@@ -78,8 +1518,80 @@
   <data name="or sign in with your {0} or local account" xml:space="preserve">
     <value>veya {0} ya da yerel hesabınızla oturum açın</value>
   </data>
+  <data name="Other extension galleries, by the URL that product.json calls serviceUrl, such as https://open-vsx.org/vscode/gallery or the gallery of another VS Code feed, queried in order. The first mirror that has an extension offers all its versions, and each VSIX file is stored in this feed on its first download. Searches ask the first mirror that answers. Extensions uploaded to this feed are never looked up on the mirrors." xml:space="preserve">
+    <value>product.json dosyasının serviceUrl dediği URL ile belirtilen diğer uzantı galerileri (örneğin https://open-vsx.org/vscode/gallery veya başka bir VS Code akışının galerisi), sırayla sorgulanır. Bir uzantıyı içeren ilk yansı onun tüm sürümlerini sunar ve her VSIX dosyası ilk indirildiğinde bu akışta depolanır. Aramalar yanıt veren ilk yansıya sorulur. Bu akışa yüklenen uzantılar yansılarda hiçbir zaman aranmaz.</value>
+  </data>
+  <data name="Other HTTP locations, such as https://downloads.example.com/releases or the files URL of another generic feed, queried in order. A file this feed doesn't have is downloaded from the first mirror that has it at the same path below the URL, checked against the mirror's .sha1 when it has one, and stored in this feed. Listings only show stored files. Files uploaded to this feed come first." xml:space="preserve">
+    <value>https://downloads.example.com/releases veya başka bir genel akışın dosya URL'si gibi diğer HTTP konumları, sırayla sorgulanır. Bu akışta olmayan bir dosya, URL'nin altında aynı yolda onu içeren ilk yansıdan indirilir, yansının .sha1 dosyası varsa onunla doğrulanır ve bu akışta depolanır. Listelerde yalnızca depolanan dosyalar görünür. Bu akışa yüklenen dosyalar önceliklidir.</value>
+  </data>
+  <data name="Package" xml:space="preserve">
+    <value>Paket</value>
+  </data>
+  <data name="Package '{0}' has no version '{1}' in this feed." xml:space="preserve">
+    <value>'{0}' paketinin bu akışta '{1}' sürümü yok.</value>
+  </data>
+  <data name="Package behavior" xml:space="preserve">
+    <value>Paket davranışı</value>
+  </data>
+  <data name="Package changes that could not be sent to their feed's webhook after three attempts, newest first. The latest {0} are kept." xml:space="preserve">
+    <value>Üç denemeden sonra akışlarının webhook'una gönderilemeyen paket değişiklikleri, en yeniler önce. Son {0} kayıt tutulur.</value>
+  </data>
+  <data name="Package details" xml:space="preserve">
+    <value>Paket ayrıntıları</value>
+  </data>
+  <data name="Package files" xml:space="preserve">
+    <value>Paket dosyaları</value>
+  </data>
+  <data name="Package ID" xml:space="preserve">
+    <value>Paket kimliği</value>
+  </data>
+  <data name="Package name" xml:space="preserve">
+    <value>Paket adı</value>
+  </data>
+  <data name="Package or advisory" xml:space="preserve">
+    <value>Paket veya güvenlik bildirimi</value>
+  </data>
+  <data name="Package overwrite policy" xml:space="preserve">
+    <value>Paket üzerine yazma ilkesi</value>
+  </data>
+  <data name="Package source URL" xml:space="preserve">
+    <value>Paket kaynağı URL'si</value>
+  </data>
+  <data name="Package type" xml:space="preserve">
+    <value>Paket türü</value>
+  </data>
   <data name="Packages" xml:space="preserve">
     <value>Paketler</value>
+  </data>
+  <data name="Packages cannot be pushed to this feed." xml:space="preserve">
+    <value>Bu akışa paket gönderilemez.</value>
+  </data>
+  <data name="Packages pushed to the group go to this member. Without one, the group is read-only." xml:space="preserve">
+    <value>Gruba gönderilen paketler bu üyeye gider. Hedef yoksa grup salt okunurdur.</value>
+  </data>
+  <data name="Packages that are only available from a mirror are listed here after their first download." xml:space="preserve">
+    <value>Yalnızca bir yansıda bulunan paketler, ilk indirmelerinden sonra burada listelenir.</value>
+  </data>
+  <data name="Packages · {0}" xml:space="preserve">
+    <value>Paketler · {0}</value>
+  </data>
+  <data name="Packages, one per line (empty exports all)" xml:space="preserve">
+    <value>Paketler, her satıra bir tane (boş bırakılırsa tümü dışa aktarılır)</value>
+  </data>
+  <data name="Packaging" xml:space="preserve">
+    <value>Paketleme</value>
+  </data>
+  <data name="Page {0} is past the last page of this list." xml:space="preserve">
+    <value>{0}. sayfa bu listenin son sayfasından sonra geliyor.</value>
+  </data>
+  <data name="Page {0} is past the last page." xml:space="preserve">
+    <value>{0}. sayfa son sayfadan sonra geliyor.</value>
+  </data>
+  <data name="Page {0} of {1}" xml:space="preserve">
+    <value>Sayfa {0}/{1}</value>
+  </data>
+  <data name="PaGetto &lt;strong&gt;{0}&lt;/strong&gt; is available; this server runs {1}." xml:space="preserve">
+    <value>PaGetto &lt;strong&gt;{0}&lt;/strong&gt; kullanılabilir; bu sunucuda {1} çalışıyor.</value>
   </data>
   <data name="Password" xml:space="preserve">
     <value>Parola</value>
@@ -87,20 +1599,482 @@
   <data name="Password is required." xml:space="preserve">
     <value>Parola gerekli.</value>
   </data>
+  <data name="Password must be at least {0} characters." xml:space="preserve">
+    <value>Parola en az {0} karakter olmalıdır.</value>
+  </data>
+  <data name="Password of '{0}' reset successfully." xml:space="preserve">
+    <value>'{0}' kullanıcısının parolası sıfırlandı.</value>
+  </data>
+  <data name="Passwords can only be reset for local accounts." xml:space="preserve">
+    <value>Parolalar yalnızca yerel hesaplar için sıfırlanabilir.</value>
+  </data>
+  <data name="Path" xml:space="preserve">
+    <value>Yol</value>
+  </data>
+  <data name="Paths" xml:space="preserve">
+    <value>Yollar</value>
+  </data>
+  <data name="Paths are matched regardless of case and are at most 128 characters. A file can't be stored where a folder is, or below another file. Names ending with .sha1, .md5, .sha256 or .sha512 are the checksums of the file before them: an uploaded one is checked, not stored." xml:space="preserve">
+    <value>Yollar büyük/küçük harf ayrımı yapılmadan eşleştirilir ve en fazla 128 karakter olabilir. Bir dosya, bir klasörün bulunduğu yerde veya başka bir dosyanın altında saklanamaz. .sha1, .md5, .sha256 veya .sha512 ile biten adlar, kendilerinden önceki dosyanın sağlama toplamlarıdır: yüklenen bir sağlama toplamı saklanmaz, denetlenir.</value>
+  </data>
+  <data name="Per day" xml:space="preserve">
+    <value>Günlük</value>
+  </data>
+  <data name="Permanently delete {0} {1}? This removes the package and its files and cannot be undone." xml:space="preserve">
+    <value>{0} {1} kalıcı olarak silinsin mi? Bu işlem paketi ve dosyalarını kaldırır ve geri alınamaz.</value>
+  </data>
+  <data name="Permanently delete {0}? This cannot be undone." xml:space="preserve">
+    <value>{0} kalıcı olarak silinsin mi? Bu işlem geri alınamaz.</value>
+  </data>
+  <data name="Permissions saved" xml:space="preserve">
+    <value>İzinler kaydedildi</value>
+  </data>
+  <data name="Personal access tokens" xml:space="preserve">
+    <value>Kişisel erişim belirteçleri</value>
+  </data>
+  <data name="Platform" xml:space="preserve">
+    <value>Platform</value>
+  </data>
+  <data name="Platforms" xml:space="preserve">
+    <value>Platformlar</value>
+  </data>
+  <data name="Point the editor at the gallery" xml:space="preserve">
+    <value>Düzenleyiciyi galeriye yönlendirin</value>
+  </data>
+  <data name="Pre-release" xml:space="preserve">
+    <value>Ön sürüm</value>
+  </data>
+  <data name="Prerelease" xml:space="preserve">
+    <value>Ön sürüm</value>
+  </data>
+  <data name="Prerelease only" xml:space="preserve">
+    <value>Yalnızca ön sürümler</value>
+  </data>
+  <data name="Prereleases of older majors" xml:space="preserve">
+    <value>Eski ana sürümlerin ön sürümleri</value>
+  </data>
+  <data name="Preview" xml:space="preserve">
+    <value>Önizleme</value>
+  </data>
+  <data name="Project website &amp;#x2197;" xml:space="preserve">
+    <value>Proje web sitesi &amp;#x2197;</value>
+  </data>
+  <data name="Promote" xml:space="preserve">
+    <value>Yükselt</value>
+  </data>
+  <data name="Promote the version" xml:space="preserve">
+    <value>Sürümü yükselt</value>
+  </data>
+  <data name="Promote {0}" xml:space="preserve">
+    <value>{0} yükselt</value>
+  </data>
+  <data name="Promote {0} {1}" xml:space="preserve">
+    <value>{0} {1} yükselt</value>
+  </data>
+  <data name="Public key fingerprint" xml:space="preserve">
+    <value>Ortak anahtar parmak izi</value>
+  </data>
+  <data name="Publish" xml:space="preserve">
+    <value>Yayımla</value>
+  </data>
+  <data name="Publish a package" xml:space="preserve">
+    <value>Paket yayımla</value>
+  </data>
+  <data name="Published" xml:space="preserve">
+    <value>Yayımlanma</value>
+  </data>
+  <data name="Published." xml:space="preserve">
+    <value>Yayımlandı.</value>
+  </data>
+  <data name="Publisher" xml:space="preserve">
+    <value>Yayıncı</value>
+  </data>
+  <data name="Pull" xml:space="preserve">
+    <value>Çekme</value>
+  </data>
+  <data name="Pull from {0}" xml:space="preserve">
+    <value>{0} akışından çek</value>
+  </data>
+  <data name="Pull: this feed follows the other one" xml:space="preserve">
+    <value>Çekme: bu akış diğerini izler</value>
+  </data>
+  <data name="Purge" xml:space="preserve">
+    <value>Kalıcı olarak sil</value>
+  </data>
+  <data name="Purge {0} {1}" xml:space="preserve">
+    <value>{0} {1} sürümünü kalıcı olarak sil</value>
+  </data>
+  <data name="Purge {0} {1} from feed {2}? This can't be undone." xml:space="preserve">
+    <value>{0} {1}, {2} akışından kalıcı olarak silinsin mi? Bu işlem geri alınamaz.</value>
+  </data>
+  <data name="Purged after" xml:space="preserve">
+    <value>Kalıcı silinme</value>
+  </data>
+  <data name="Push" xml:space="preserve">
+    <value>Gönder</value>
+  </data>
+  <data name="Push target" xml:space="preserve">
+    <value>Gönderme hedefi</value>
+  </data>
+  <data name="Push to {0}" xml:space="preserve">
+    <value>{0} akışına gönder</value>
+  </data>
+  <data name="Push: this feed's changes are sent to the other one" xml:space="preserve">
+    <value>Gönderme: bu akışın değişiklikleri diğerine gönderilir</value>
+  </data>
+  <data name="Pushes that would take the feed over it are refused; mirrored versions count but are always stored. 0 means no quota." xml:space="preserve">
+    <value>Akışı kotanın üzerine çıkaracak gönderimler reddedilir; yansıdan alınan sürümler hesaba katılır ama her zaman depolanır. 0 kota olmadığı anlamına gelir.</value>
+  </data>
+  <data name="Pushing a version that is here replaces it." xml:space="preserve">
+    <value>Burada bulunan bir sürümü yeniden göndermek onun yerini alır.</value>
+  </data>
   <data name="Quarantine" xml:space="preserve">
     <value>Karantina</value>
+  </data>
+  <data name="Quarantine history" xml:space="preserve">
+    <value>Karantina geçmişi</value>
+  </data>
+  <data name="Quarantine malicious packages" xml:space="preserve">
+    <value>Kötü amaçlı paketleri karantinaya al</value>
+  </data>
+  <data name="Quarantine vulnerable versions" xml:space="preserve">
+    <value>Güvenlik açığı olan sürümleri karantinaya al</value>
+  </data>
+  <data name="Quarantined versions" xml:space="preserve">
+    <value>Karantinadaki sürümler</value>
+  </data>
+  <data name="Quarantined versions and versions in the recycle bin are left out." xml:space="preserve">
+    <value>Karantinadaki ve geri dönüşüm kutusundaki sürümler dahil edilmez.</value>
+  </data>
+  <data name="R sends the credentials in the repository URL: the username {0} (or your username) and a personal access token (PAT) as the password. The examples below read the token from the PAGETTO_TOKEN environment variable, e.g. from .Renviron. Accounts without web sign-in get their token from an administrator." xml:space="preserve">
+    <value>R kimlik bilgilerini depo URL'sinde gönderir: kullanıcı adı olarak {0} (veya kendi kullanıcı adınız), parola olarak bir erişim belirteci (PAT). Aşağıdaki örnekler belirteci PAGETTO_TOKEN ortam değişkeninden (örneğin .Renviron dosyasından) okur. Web üzerinden oturum açamayan hesaplar belirteçlerini bir yöneticiden alır.</value>
+  </data>
+  <data name="Read and delete" xml:space="preserve">
+    <value>Okuma ve silme</value>
+  </data>
+  <data name="Read and publish" xml:space="preserve">
+    <value>Okuma ve yayımlama</value>
+  </data>
+  <data name="Read only" xml:space="preserve">
+    <value>Salt okuma</value>
+  </data>
+  <data name="Read, publish and delete" xml:space="preserve">
+    <value>Okuma, yayımlama ve silme</value>
+  </data>
+  <data name="Read-only" xml:space="preserve">
+    <value>Salt okunur</value>
+  </data>
+  <data name="Read-only feed" xml:space="preserve">
+    <value>Salt okunur akış</value>
+  </data>
+  <data name="Read-only mode" xml:space="preserve">
+    <value>Salt okunur mod</value>
+  </data>
+  <data name="Readme" xml:space="preserve">
+    <value>Benioku</value>
+  </data>
+  <data name="Reason" xml:space="preserve">
+    <value>Neden</value>
+  </data>
+  <data name="Recently published" xml:space="preserve">
+    <value>Son yayımlananlar</value>
+  </data>
+  <data name="Recipe revision" xml:space="preserve">
+    <value>Tarif revizyonu</value>
   </data>
   <data name="Recycle bin" xml:space="preserve">
     <value>Geri dönüşüm kutusu</value>
   </data>
+  <data name="Refers to" xml:space="preserve">
+    <value>Başvurduğu</value>
+  </data>
+  <data name="Refresh failed" xml:space="preserve">
+    <value>Yenileme başarısız</value>
+  </data>
+  <data name="Refreshed (UTC)" xml:space="preserve">
+    <value>Yenilenme (UTC)</value>
+  </data>
+  <data name="Refreshed in the background for each ecosystem a mirroring feed blocks. A failed refresh keeps the copy in use." xml:space="preserve">
+    <value>Yansı akışlarının engellediği her ekosistem için arka planda yenilenir. Başarısız bir yenileme mevcut kopyayı kullanımda tutar.</value>
+  </data>
+  <data name="Registry host · {0}" xml:space="preserve">
+    <value>Kayıt defteri sunucusu · {0}</value>
+  </data>
+  <data name="Registry URL · {0}" xml:space="preserve">
+    <value>Kayıt defteri URL'si · {0}</value>
+  </data>
+  <data name="Registry · {0}" xml:space="preserve">
+    <value>Kayıt defteri · {0}</value>
+  </data>
+  <data name="Release" xml:space="preserve">
+    <value>Serbest bırak</value>
+  </data>
+  <data name="Release notes" xml:space="preserve">
+    <value>Sürüm notları</value>
+  </data>
+  <data name="Release {0} {1}" xml:space="preserve">
+    <value>{0} {1} sürümünü serbest bırak</value>
+  </data>
+  <data name="Release {0} {1}? It will be served from feed {2}." xml:space="preserve">
+    <value>{0} {1} serbest bırakılsın mı? {2} akışından sunulacak.</value>
+  </data>
+  <data name="Relist" xml:space="preserve">
+    <value>Yeniden listele</value>
+  </data>
+  <data name="Relist this version" xml:space="preserve">
+    <value>Bu sürümü yeniden listele</value>
+  </data>
+  <data name="Remote" xml:space="preserve">
+    <value>Uzak sunucu</value>
+  </data>
+  <data name="Remote URL · {0}" xml:space="preserve">
+    <value>Uzak sunucu URL'si · {0}</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Kaldır</value>
+  </data>
+  <data name="Remove admin role" xml:space="preserve">
+    <value>Yönetici rolünü kaldır</value>
+  </data>
+  <data name="Remove member" xml:space="preserve">
+    <value>Üyeyi kaldır</value>
+  </data>
+  <data name="Remove the allowance of {0}" xml:space="preserve">
+    <value>{0} iznini kaldır</value>
+  </data>
+  <data name="Remove the secret" xml:space="preserve">
+    <value>Gizli anahtarı kaldır</value>
+  </data>
+  <data name="Remove {0} from {1}" xml:space="preserve">
+    <value>{0} kullanıcısını {1} grubundan kaldır</value>
+  </data>
+  <data name="Renaming changes the username for sign-in and NuGet clients." xml:space="preserve">
+    <value>Yeniden adlandırma, oturum açma ve NuGet istemcileri için kullanıcı adını değiştirir.</value>
+  </data>
+  <data name="Replace versions a feed has with other content" xml:space="preserve">
+    <value>Bir akışta farklı içerikle bulunan sürümleri değiştir</value>
+  </data>
+  <data name="replace YOUR_TOKEN with a personal access token" xml:space="preserve">
+    <value>YOUR_TOKEN yerine bir erişim belirteci yazın</value>
+  </data>
+  <data name="Replication" xml:space="preserve">
+    <value>Çoğaltma</value>
+  </data>
   <data name="Report an issue" xml:space="preserve">
     <value>Sorun bildir</value>
+  </data>
+  <data name="Repository name" xml:space="preserve">
+    <value>Depo adı</value>
+  </data>
+  <data name="Repository URL · {0}" xml:space="preserve">
+    <value>Depo URL'si · {0}</value>
+  </data>
+  <data name="Requires NuGet {0} or higher." xml:space="preserve">
+    <value>NuGet {0} veya üstü gerekir.</value>
+  </data>
+  <data name="Reset password" xml:space="preserve">
+    <value>Parolayı sıfırla</value>
+  </data>
+  <data name="Reset password…" xml:space="preserve">
+    <value>Parolayı sıfırla…</value>
+  </data>
+  <data name="Restore" xml:space="preserve">
+    <value>Geri yükle</value>
+  </data>
+  <data name="Restore {0} {1}" xml:space="preserve">
+    <value>{0} {1} sürümünü geri yükle</value>
+  </data>
+  <data name="Restore {0} {1}? It will be served from feed {2} again." xml:space="preserve">
+    <value>{0} {1} geri yüklensin mi? {2} akışından yeniden sunulacak.</value>
+  </data>
+  <data name="Result" xml:space="preserve">
+    <value>Sonuç</value>
+  </data>
+  <data name="Retention" xml:space="preserve">
+    <value>Saklama</value>
+  </data>
+  <data name="Retire" xml:space="preserve">
+    <value>Emekliye ayır</value>
+  </data>
+  <data name="retired" xml:space="preserve">
+    <value>emekliye ayrıldı</value>
+  </data>
+  <data name="Retiring" xml:space="preserve">
+    <value>Emekliye ayırma</value>
+  </data>
+  <data name="Retract" xml:space="preserve">
+    <value>Geri çek</value>
+  </data>
+  <data name="retracted" xml:space="preserve">
+    <value>geri çekildi</value>
+  </data>
+  <data name="Retracting" xml:space="preserve">
+    <value>Geri çekme</value>
+  </data>
+  <data name="Retries" xml:space="preserve">
+    <value>Yeniden denemeler</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>Yeniden dene</value>
+  </data>
+  <data name="Retry {0} of feed {1}" xml:space="preserve">
+    <value>{1} akışının {0} olayını yeniden gönder</value>
+  </data>
+  <data name="Revisions" xml:space="preserve">
+    <value>Revizyonlar</value>
+  </data>
+  <data name="Revoke" xml:space="preserve">
+    <value>İptal et</value>
+  </data>
+  <data name="Revoke all" xml:space="preserve">
+    <value>Tümünü iptal et</value>
+  </data>
+  <data name="Revoke all {0} active tokens of '{1}'? Clients that use them can no longer sign in." xml:space="preserve">
+    <value>'{1}' kullanıcısının {0} etkin belirtecinin tümü iptal edilsin mi? Onları kullanan istemciler artık oturum açamaz.</value>
+  </data>
+  <data name="Revoke the only active token of '{0}'? Clients that use it can no longer sign in." xml:space="preserve">
+    <value>'{0}' kullanıcısının tek etkin belirteci iptal edilsin mi? Onu kullanan istemciler artık oturum açamaz.</value>
+  </data>
+  <data name="Revoke the token '{0}' of '{1}'? Clients that use it can no longer sign in." xml:space="preserve">
+    <value>'{1}' kullanıcısının '{0}' belirteci iptal edilsin mi? Onu kullanan istemciler artık oturum açamaz.</value>
+  </data>
+  <data name="Revoke the token '{0}'? Clients that use it can no longer sign in." xml:space="preserve">
+    <value>'{0}' belirteci iptal edilsin mi? Onu kullanan istemciler artık oturum açamaz.</value>
+  </data>
+  <data name="Revoke the token {0}" xml:space="preserve">
+    <value>{0} belirtecini iptal et</value>
+  </data>
+  <data name="Revoked" xml:space="preserve">
+    <value>İptal edildi</value>
+  </data>
+  <data name="Revoked {0}" xml:space="preserve">
+    <value>İptal edildi {0}</value>
+  </data>
+  <data name="Role-synced via '{0}'" xml:space="preserve">
+    <value>'{0}' rolü ile eşitlenmiş</value>
+  </data>
+  <data name="Run now" xml:space="preserve">
+    <value>Şimdi çalıştır</value>
+  </data>
+  <data name="Run {0} now" xml:space="preserve">
+    <value>{0} işini şimdi çalıştır</value>
+  </data>
+  <data name="Running" xml:space="preserve">
+    <value>Çalışıyor</value>
+  </data>
+  <data name="Same as the listing cache" xml:space="preserve">
+    <value>Listeleme önbelleğiyle aynı</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Kaydet</value>
+  </data>
+  <data name="Save permissions" xml:space="preserve">
+    <value>İzinleri kaydet</value>
+  </data>
+  <data name="Save settings" xml:space="preserve">
+    <value>Ayarları kaydet</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Kaydedildi</value>
+  </data>
+  <data name="Say why the package is allowed." xml:space="preserve">
+    <value>Pakete neden izin verildiğini belirtin.</value>
+  </data>
+  <data name="sbt plugins" xml:space="preserve">
+    <value>sbt eklentileri</value>
+  </data>
+  <data name="Schedule" xml:space="preserve">
+    <value>Zamanlama</value>
+  </data>
+  <data name="Scoped packages" xml:space="preserve">
+    <value>Kapsamlı paketler</value>
+  </data>
+  <data name="Search packages" xml:space="preserve">
+    <value>Paketlerde ara</value>
+  </data>
+  <data name="Search packages, tags, authors…" xml:space="preserve">
+    <value>Paket, etiket, yazar ara…</value>
+  </data>
+  <data name="Search packages…" xml:space="preserve">
+    <value>Paket ara…</value>
+  </data>
+  <data name="Search page navigation" xml:space="preserve">
+    <value>Arama sayfaları</value>
+  </data>
+  <data name="seconds" xml:space="preserve">
+    <value>saniye</value>
+  </data>
+  <data name="Secret" xml:space="preserve">
+    <value>Gizli anahtar</value>
+  </data>
+  <data name="Sections" xml:space="preserve">
+    <value>Bölümler</value>
+  </data>
+  <data name="Send your username and a personal access token (PAT) as the password with Basic authentication, e.g. curl -u. Uploading needs the push permission, deleting the delete permission. Accounts without web sign-in get their token from an administrator." xml:space="preserve">
+    <value>Kullanıcı adınızı ve parola olarak bir erişim belirtecini (PAT) Basic kimlik doğrulamasıyla gönderin, örneğin curl -u ile. Yükleme için gönderme izni, silme için silme izni gerekir. Web üzerinden oturum açamayan hesaplar belirteçlerini bir yöneticiden alır.</value>
+  </data>
+  <data name="Server version" xml:space="preserve">
+    <value>Sunucu sürümü</value>
+  </data>
+  <data name="Service index · {0}" xml:space="preserve">
+    <value>Hizmet dizini · {0}</value>
+  </data>
+  <data name="Services" xml:space="preserve">
+    <value>Hizmetler</value>
+  </data>
+  <data name="Set password" xml:space="preserve">
+    <value>Parolayı ayarla</value>
+  </data>
+  <data name="Set up" xml:space="preserve">
+    <value>Kurulum</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Ayarlar</value>
+  </data>
+  <data name="Settings saved." xml:space="preserve">
+    <value>Ayarlar kaydedildi.</value>
+  </data>
+  <data name="Severity" xml:space="preserve">
+    <value>Önem derecesi</value>
+  </data>
+  <data name="Show all versions" xml:space="preserve">
+    <value>Tüm sürümleri göster</value>
+  </data>
+  <data name="Show all {0} versions" xml:space="preserve">
+    <value>{0} sürümün tümünü göster</value>
+  </data>
+  <data name="Show fewer versions" xml:space="preserve">
+    <value>Daha az sürüm göster</value>
+  </data>
+  <data name="Show the latest version" xml:space="preserve">
+    <value>En son sürümü göster</value>
+  </data>
+  <data name="Showing the top 20 packages that depend on {0}." xml:space="preserve">
+    <value>{0} paketine bağımlı ilk 20 paket gösteriliyor.</value>
   </data>
   <data name="Sign in" xml:space="preserve">
     <value>Oturum aç</value>
   </data>
+  <data name="Sign in once with swift package-registry login and a personal access token (PAT); Swift Package Manager and Xcode then send it with every request to this feed. Use your token in place of YOUR_TOKEN below. Accounts without web sign-in get their token from an administrator." xml:space="preserve">
+    <value>swift package-registry login ve bir erişim belirteci (PAT) ile bir kez oturum açın; ardından Swift Package Manager ve Xcode belirteci bu akışa yapılan her istekle gönderir. Aşağıdaki YOUR_TOKEN yerine belirtecinizi kullanın. Web üzerinden oturum açamayan hesaplar belirteçlerini bir yöneticiden alır.</value>
+  </data>
+  <data name="Sign in once with your username and a personal access token (PAT), or your password. The clients keep the credentials and get a short-lived token from this server for each session. Use your token in place of YOUR_TOKEN below. Accounts without web sign-in get their token from an administrator." xml:space="preserve">
+    <value>Kullanıcı adınız ve bir erişim belirteci (PAT) ya da parolanızla bir kez oturum açın. İstemciler kimlik bilgilerini saklar ve her oturum için bu sunucudan kısa ömürlü bir belirteç alır. Aşağıdaki YOUR_TOKEN yerine belirtecinizi kullanın. Web üzerinden oturum açamayan hesaplar belirteçlerini bir yöneticiden alır.</value>
+  </data>
+  <data name="Sign in required" xml:space="preserve">
+    <value>Oturum açmanız gerekiyor</value>
+  </data>
   <data name="Sign in to PaGetto" xml:space="preserve">
     <value>PaGetto'da oturum açın</value>
+  </data>
+  <data name="Sign in to upload packages." xml:space="preserve">
+    <value>Paket yüklemek için oturum açın.</value>
+  </data>
+  <data name="Sign in with your {0} account to generate a personal access token (PAT), then use it as the API key when pushing packages." xml:space="preserve">
+    <value>Bir kişisel erişim belirteci (PAT) oluşturmak için {0} hesabınızla oturum açın, ardından paket gönderirken bunu API anahtarı olarak kullanın.</value>
+  </data>
+  <data name="Sign in with your {0} account to generate a personal access token (PAT), then use it as the password / API key below." xml:space="preserve">
+    <value>{0} hesabınızla oturum açarak bir erişim belirteci (PAT) oluşturun, ardından bunu aşağıda parola / API anahtarı olarak kullanın.</value>
   </data>
   <data name="Sign in with {0}" xml:space="preserve">
     <value>{0} ile oturum aç</value>
@@ -108,11 +2082,101 @@
   <data name="Sign out" xml:space="preserve">
     <value>Oturumu kapat</value>
   </data>
+  <data name="Signed" xml:space="preserve">
+    <value>İmzalı</value>
+  </data>
+  <data name="Signed registry" xml:space="preserve">
+    <value>İmzalı kayıt defteri</value>
+  </data>
+  <data name="Signs each body: &lt;code&gt;X-PaGetto-Signature: sha256=&lt;/code&gt; and the HMAC-SHA256 of the body in hex." xml:space="preserve">
+    <value>Her gövdeyi imzalar: &lt;code&gt;X-PaGetto-Signature: sha256=&lt;/code&gt; ve ardından gövdenin onaltılık HMAC-SHA256 değeri.</value>
+  </data>
+  <data name="Since" xml:space="preserve">
+    <value>Başlangıç</value>
+  </data>
+  <data name="single sign-on" xml:space="preserve">
+    <value>çoklu oturum açma</value>
+  </data>
+  <data name="Single sign-on members with the role '{0}' are synced" xml:space="preserve">
+    <value>'{0}' rolüne sahip çoklu oturum açma üyeleri eşitlenir</value>
+  </data>
+  <data name="Size" xml:space="preserve">
+    <value>Boyut</value>
+  </data>
   <data name="Skip to content" xml:space="preserve">
     <value>İçeriğe geç</value>
   </data>
+  <data name="Slug" xml:space="preserve">
+    <value>Slug</value>
+  </data>
+  <data name="Slug and Name are required." xml:space="preserve">
+    <value>Slug ve ad gereklidir.</value>
+  </data>
+  <data name="Slug is required." xml:space="preserve">
+    <value>Slug gereklidir.</value>
+  </data>
+  <data name="Slug must be lowercase alphanumeric with optional hyphens (not at start/end), max 128 characters." xml:space="preserve">
+    <value>Slug küçük harf ve rakamlardan oluşmalı, isteğe bağlı olarak kısa çizgi içerebilir (başta veya sonda olamaz) ve en fazla 128 karakter olmalıdır.</value>
+  </data>
+  <data name="Some settings are invalid, nothing was previewed. See the messages next to the fields." xml:space="preserve">
+    <value>Bazı ayarlar geçersiz, önizleme yapılmadı. Alanların yanındaki iletilere bakın.</value>
+  </data>
+  <data name="Some settings are invalid, nothing was saved. See the messages next to the fields." xml:space="preserve">
+    <value>Bazı ayarlar geçersiz, hiçbir şey kaydedilmedi. Alanların yanındaki iletilere bakın.</value>
+  </data>
+  <data name="Some settings are not valid. Check the highlighted fields." xml:space="preserve">
+    <value>Bazı ayarlar geçerli değil. İşaretli alanları kontrol edin.</value>
+  </data>
+  <data name="Source packages only" xml:space="preserve">
+    <value>Yalnızca kaynak paketler</value>
+  </data>
+  <data name="Source repository" xml:space="preserve">
+    <value>Kaynak depo</value>
+  </data>
+  <data name="Source repository &amp;#x2197;" xml:space="preserve">
+    <value>Kaynak kod deposu &amp;#x2197;</value>
+  </data>
+  <data name="Spec repository URL · {0}" xml:space="preserve">
+    <value>Spec deposu URL'si · {0}</value>
+  </data>
+  <data name="Starting" xml:space="preserve">
+    <value>Başlatılıyor</value>
+  </data>
   <data name="Statistics" xml:space="preserve">
     <value>İstatistikler</value>
+  </data>
+  <data name="Stats · {0}" xml:space="preserve">
+    <value>İstatistikler · {0}</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Durum</value>
+  </data>
+  <data name="Storage" xml:space="preserve">
+    <value>Depolama</value>
+  </data>
+  <data name="Storage quota" xml:space="preserve">
+    <value>Depolama kotası</value>
+  </data>
+  <data name="Store files of any kind at a path, and download them with any HTTP client." xml:space="preserve">
+    <value>Her türlü dosyayı bir yolda saklayın ve herhangi bir HTTP istemcisiyle indirin.</value>
+  </data>
+  <data name="Stored size" xml:space="preserve">
+    <value>Depolanan boyut</value>
+  </data>
+  <data name="Subdir" xml:space="preserve">
+    <value>Alt dizin</value>
+  </data>
+  <data name="Subfolder (optional)" xml:space="preserve">
+    <value>Alt klasör (isteğe bağlı)</value>
+  </data>
+  <data name="Subscribe to new versions. Feed readers sign in with a personal access token." xml:space="preserve">
+    <value>Yeni sürümlere abone olun. Akış okuyucular erişim belirteciyle oturum açar.</value>
+  </data>
+  <data name="Succeeded" xml:space="preserve">
+    <value>Başarılı</value>
+  </data>
+  <data name="Swift Package Manager only uses registries over HTTPS. The commands below have --allow-insecure-http, but swift package-registry login has no such option and refuses this URL, so only a feed that needs no sign-in works this way. Serve the server over HTTPS for anything but local tests." xml:space="preserve">
+    <value>Swift Package Manager kayıt defterlerini yalnızca HTTPS üzerinden kullanır. Aşağıdaki komutlarda --allow-insecure-http vardır, ancak swift package-registry login komutunun böyle bir seçeneği yoktur ve bu URL'yi reddeder; bu yüzden bu şekilde yalnızca oturum açma gerektirmeyen bir akış çalışır. Yerel testler dışında sunucuyu HTTPS üzerinden sunun.</value>
   </data>
   <data name="Switch feed" xml:space="preserve">
     <value>Akışı değiştir</value>
@@ -126,6 +2190,222 @@
   <data name="Switch to light mode" xml:space="preserve">
     <value>Açık temaya geç</value>
   </data>
+  <data name="Symbols" xml:space="preserve">
+    <value>Semboller</value>
+  </data>
+  <data name="Synced" xml:space="preserve">
+    <value>Eşitlenmiş</value>
+  </data>
+  <data name="Synced via the role '{0}'" xml:space="preserve">
+    <value>'{0}' rolü ile eşitlenmiş</value>
+  </data>
+  <data name="Synced · {0}" xml:space="preserve">
+    <value>Eşitlenmiş · {0}</value>
+  </data>
+  <data name="Syncs members from an Entra ID app role, a value of the OIDC role claim or the SAML role attribute, or an LDAP group (its cn or DN). Leave empty to manage members manually." xml:space="preserve">
+    <value>Üyeleri bir Entra ID uygulama rolünden, OIDC rol talebinin ya da SAML rol özniteliğinin bir değerinden veya bir LDAP grubundan (cn ya da DN) eşitler. Üyeleri elle yönetmek için boş bırakın.</value>
+  </data>
+  <data name="Tag" xml:space="preserve">
+    <value>Etiket</value>
+  </data>
+  <data name="Tags" xml:space="preserve">
+    <value>Etiketler</value>
+  </data>
+  <data name="Target" xml:space="preserve">
+    <value>Hedef</value>
+  </data>
+  <data name="Target feed" xml:space="preserve">
+    <value>Hedef akış</value>
+  </data>
+  <data name="Target or package" xml:space="preserve">
+    <value>Hedef veya paket</value>
+  </data>
+  <data name="Task" xml:space="preserve">
+    <value>Görev</value>
+  </data>
+  <data name="Terraform and OpenTofu registries such as https://registry.terraform.io or https://registry.opentofu.org, or the URL of another Terraform feed, found through their discovery document and queried in order. The first mirror that has a module or provider lists its versions. A provider version is stored with its checksums and signature when it is first asked for, and each platform's package on its first download. A module version is stored on its first download when the mirror points at an archive or a GitHub repository, else the client is sent where the mirror points. A module or provider with a version uploaded to this feed is never looked up on the mirrors." xml:space="preserve">
+    <value>https://registry.terraform.io veya https://registry.opentofu.org gibi Terraform ve OpenTofu kayıt defterleri ya da başka bir Terraform akışının URL'si; keşif belgeleri üzerinden bulunur ve sırayla sorgulanır. Bir modül veya sağlayıcıyı içeren ilk yansı onun sürümlerini listeler. Bir sağlayıcı sürümü ilk istendiğinde sağlama toplamları ve imzasıyla, her platformun paketi ise ilk indirildiğinde depolanır. Bir modül sürümü, yansı bir arşivi veya GitHub deposunu gösteriyorsa ilk indirildiğinde depolanır; aksi halde istemci yansının gösterdiği yere yönlendirilir. Bu akışa sürümü yüklenmiş bir modül veya sağlayıcı yansılarda hiçbir zaman aranmaz.</value>
+  </data>
+  <data name="Terraform and OpenTofu send a personal access token (PAT) as the credentials of the host. Use your token in place of YOUR_TOKEN below. Accounts without web sign-in get their token from an administrator." xml:space="preserve">
+    <value>Terraform ve OpenTofu, sunucunun kimlik bilgisi olarak bir erişim belirteci (PAT) gönderir. Aşağıdaki YOUR_TOKEN yerine belirtecinizi kullanın. Web üzerinden oturum açamayan hesaplar belirteçlerini bir yöneticiden alır.</value>
+  </data>
+  <data name="Terraform finds a registry through the host name in a module or provider address, and this server's host points at no feed, since it has several Terraform feeds." xml:space="preserve">
+    <value>Terraform bir kayıt defterini modül veya sağlayıcı adresindeki sunucu adından bulur; bu sunucuda birden fazla Terraform akışı olduğundan sunucu adı hiçbir akışı göstermiyor.</value>
+  </data>
+  <data name="Terraform finds a registry through the host name in a module or provider address, and this server's host points at the feed {0}." xml:space="preserve">
+    <value>Terraform bir kayıt defterini modül veya sağlayıcı adresindeki sunucu adından bulur; bu sunucunun adı {0} akışını gösteriyor.</value>
+  </data>
+  <data name="The .nuspec has no id or version." xml:space="preserve">
+    <value>.nuspec dosyasında kimlik veya sürüm yok.</value>
+  </data>
+  <data name="The API key is missing or wrong." xml:space="preserve">
+    <value>API anahtarı eksik veya yanlış.</value>
+  </data>
+  <data name="The Atom feeds of other private galleries, such as https://www.vsixgallery.com/feed/ or the gallery of another VSIX feed, queried in order. The first mirror whose feed has an extension offers it, and its VSIX file is stored in this feed on its first download. A gallery lists one version of each extension, so only that version is mirrored. Versions uploaded to this feed come first." xml:space="preserve">
+    <value>https://www.vsixgallery.com/feed/ veya başka bir VSIX akışının galerisi gibi diğer özel galerilerin Atom akışları, sırayla sorgulanır. Akışında bir uzantı bulunan ilk yansı onu sunar ve VSIX dosyası ilk indirildiğinde bu akışta depolanır. Bir galeri her uzantının tek bir sürümünü listelediğinden yalnızca o sürüm yansıtılır. Bu akışa yüklenen sürümler önceliklidir.</value>
+  </data>
+  <data name="The binaries of the latest recipe revision, each with its latest package revision." xml:space="preserve">
+    <value>En son tarif revizyonunun ikili dosyaları, her biri en son paket revizyonuyla.</value>
+  </data>
+  <data name="The current password is incorrect." xml:space="preserve">
+    <value>Geçerli parola yanlış.</value>
+  </data>
+  <data name="The date is not valid." xml:space="preserve">
+    <value>Tarih geçerli değil.</value>
+  </data>
+  <data name="The days to keep unused mirrored versions must be 0 or more." xml:space="preserve">
+    <value>Kullanılmayan yansı sürümlerinin saklanacağı gün sayısı 0 veya daha fazla olmalıdır.</value>
+  </data>
+  <data name="The description can be at most 4000 characters." xml:space="preserve">
+    <value>Açıklama en fazla 4000 karakter olabilir.</value>
+  </data>
+  <data name="The editors can't sign in to an extension gallery. So the gallery URL above has a personal access token (PAT) in its path, which reads the gallery and its files, and nothing else. The token is stored in &lt;code&gt;product.json&lt;/code&gt; and may appear in the logs of servers and proxies, so use the token of an account that can only pull from this feed, and give it an expiry." xml:space="preserve">
+    <value>Düzenleyiciler bir uzantı galerisinde oturum açamaz. Bu yüzden yukarıdaki galeri URL'sinin yolunda, galeriyi ve dosyalarını okuyabilen ve başka hiçbir şey yapamayan bir erişim belirteci (PAT) bulunur. Belirteç &lt;code&gt;product.json&lt;/code&gt; dosyasında saklanır ve sunucuların ve proxy'lerin günlüklerinde görünebilir; bu yüzden yalnızca bu akıştan çekebilen bir hesabın belirtecini kullanın ve belirtece bir son kullanma tarihi verin.</value>
+  </data>
+  <data name="The feed's slug is the first part of every repository name, so an image of this feed is {0}/&lt;em&gt;name&lt;/em&gt;:&lt;em&gt;tag&lt;/em&gt;." xml:space="preserve">
+    <value>Akışın slug'ı her depo adının ilk parçasıdır, bu yüzden bu akıştaki bir imajın adı {0}/&lt;em&gt;ad&lt;/em&gt;:&lt;em&gt;etiket&lt;/em&gt; biçimindedir.</value>
+  </data>
+  <data name="The feeds this group serves, read in order. Version lists of every member are merged (an earlier member wins for the same version), a download comes from the first member that has the version, and a search covers every member. A user sees only the members they may pull from. Versions fetched from a mirror are stored in the first member that has mirrors." xml:space="preserve">
+    <value>Bu grubun sunduğu, sırayla okunan akışlar. Her üyenin sürüm listeleri birleştirilir (aynı sürüm için önceki üye geçerli olur), bir indirme sürümü içeren ilk üyeden gelir ve arama tüm üyeleri kapsar. Kullanıcılar yalnızca çekme izni olan üyeleri görür. Bir yansıdan alınan sürümler, yansısı olan ilk üyede depolanır.</value>
+  </data>
+  <data name="The file is larger than the server accepts." xml:space="preserve">
+    <value>Dosya, sunucunun kabul ettiğinden büyük.</value>
+  </data>
+  <data name="The file is larger than this feed's {0} limit." xml:space="preserve">
+    <value>Dosya bu akışın {0} sınırından büyük.</value>
+  </data>
+  <data name="The file is not a valid package." xml:space="preserve">
+    <value>Dosya geçerli bir paket değil.</value>
+  </data>
+  <data name="The file is not a valid package: it has no readable .nuspec." xml:space="preserve">
+    <value>Dosya geçerli bir paket değil: okunabilir bir .nuspec içermiyor.</value>
+  </data>
+  <data name="The file is not a valid symbol package." xml:space="preserve">
+    <value>Dosya geçerli bir sembol paketi değil.</value>
+  </data>
+  <data name="the gallery feed" xml:space="preserve">
+    <value>galeri akışı</value>
+  </data>
+  <data name="The go command only sends credentials over HTTPS." xml:space="preserve">
+    <value>go komutu kimlik bilgilerini yalnızca HTTPS üzerinden gönderir.</value>
+  </data>
+  <data name="The go command reads the credentials of the feed's host from your .netrc file: the login {0} (or your username) and a personal access token (PAT) as the password. Use your token in place of YOUR_TOKEN below. Accounts without web sign-in get their token from an administrator." xml:space="preserve">
+    <value>go komutu, akışın sunucusuna ait kimlik bilgilerini .netrc dosyanızdan okur: oturum adı olarak {0} (veya kendi kullanıcı adınız) ve parola olarak bir erişim belirteci (PAT). Aşağıdaki YOUR_TOKEN yerine belirtecinizi kullanın. Web üzerinden oturum açamayan hesaplar belirteçlerini bir yöneticiden alır.</value>
+  </data>
+  <data name="The group name can be at most 256 characters." xml:space="preserve">
+    <value>Grup adı en fazla 256 karakter olabilir.</value>
+  </data>
+  <data name="The host block below points it at this feed instead. An administrator chooses the feed of the host with the TerraformRegistryFeed setting." xml:space="preserve">
+    <value>Aşağıdaki host bloğu onu bunun yerine bu akışa yönlendirir. Sunucunun hangi akışı göstereceğini bir yönetici TerraformRegistryFeed ayarıyla seçer.</value>
+  </data>
+  <data name="the index shards" xml:space="preserve">
+    <value>dizin parçaları</value>
+  </data>
+  <data name="The interval must be at least 1 minute, or empty for the default." xml:space="preserve">
+    <value>Aralık en az 1 dakika olmalı veya varsayılan için boş bırakılmalıdır.</value>
+  </data>
+  <data name="The jobs this server runs on its own, with their last run since the server started." xml:space="preserve">
+    <value>Bu sunucunun kendi başına çalıştırdığı işler ve sunucu başladığından beri son çalışmaları.</value>
+  </data>
+  <data name="The kind of packages the feed serves. Can't be changed later." xml:space="preserve">
+    <value>Akışın sunduğu paket türü. Daha sonra değiştirilemez.</value>
+  </data>
+  <data name="The latest recipe revision has no binaries in this feed. Binaries a mirror has appear once they were downloaded." xml:space="preserve">
+    <value>En son tarif revizyonunun bu akışta ikili dosyası yok. Bir yansıdaki ikili dosyalar indirildikten sonra görünür.</value>
+  </data>
+  <data name="the LDAP directory" xml:space="preserve">
+    <value>LDAP dizini</value>
+  </data>
+  <data name="The limits of a NuGet feed apply when a version is pushed, so only unused mirrored versions are listed." xml:space="preserve">
+    <value>Bir NuGet akışının sınırları bir sürüm gönderildiğinde uygulanır, bu yüzden yalnızca kullanılmayan yansı sürümleri listelenir.</value>
+  </data>
+  <data name="The max package size must be at least 1 MiB." xml:space="preserve">
+    <value>En büyük paket boyutu en az 1 MiB olmalıdır.</value>
+  </data>
+  <data name="The new password must be different from the current one." xml:space="preserve">
+    <value>Yeni parola geçerli paroladan farklı olmalıdır.</value>
+  </data>
+  <data name="The next cleanup would remove nothing." xml:space="preserve">
+    <value>Bir sonraki temizlik hiçbir şey kaldırmaz.</value>
+  </data>
+  <data name="The next cleanup would remove {0}, {1}." xml:space="preserve">
+    <value>Bir sonraki temizlik {0} kaldırır, {1}.</value>
+  </data>
+  <data name="The number of major versions to keep must be 0 or more." xml:space="preserve">
+    <value>Saklanacak ana sürüm sayısı 0 veya daha fazla olmalıdır.</value>
+  </data>
+  <data name="The number of minor versions to keep must be 0 or more." xml:space="preserve">
+    <value>Saklanacak ikincil sürüm sayısı 0 veya daha fazla olmalıdır.</value>
+  </data>
+  <data name="The number of patch versions to keep must be 0 or more." xml:space="preserve">
+    <value>Saklanacak yama sürümü sayısı 0 veya daha fazla olmalıdır.</value>
+  </data>
+  <data name="The number of prerelease versions to keep must be 0 or more." xml:space="preserve">
+    <value>Saklanacak ön sürüm sayısı 0 veya daha fazla olmalıdır.</value>
+  </data>
+  <data name="The other feed's URL" xml:space="preserve">
+    <value>Diğer akışın URL'si</value>
+  </data>
+  <data name="The other feed's URL must be an absolute http or https URL." xml:space="preserve">
+    <value>Diğer akışın URL'si mutlak bir http veya https URL'si olmalıdır.</value>
+  </data>
+  <data name="The package for these symbols isn't in the feed yet. Upload the .nupkg first." xml:space="preserve">
+    <value>Bu sembollerin paketi henüz akışta değil. Önce .nupkg dosyasını yükleyin.</value>
+  </data>
+  <data name="The package name is required." xml:space="preserve">
+    <value>Paket adı gerekli.</value>
+  </data>
+  <data name="The passwords don't match." xml:space="preserve">
+    <value>Parolalar eşleşmiyor.</value>
+  </data>
+  <data name="The policies are set per feed, in the feed's settings." xml:space="preserve">
+    <value>İlkeler her akış için, akışın ayarlarında belirlenir.</value>
+  </data>
+  <data name="The pub client only sends tokens over HTTPS (or to localhost)." xml:space="preserve">
+    <value>pub istemcisi belirteçleri yalnızca HTTPS üzerinden (veya localhost'a) gönderir.</value>
+  </data>
+  <data name="The recycle bin is empty." xml:space="preserve">
+    <value>Geri dönüşüm kutusu boş.</value>
+  </data>
+  <data name="The recycle bin is off: deleted versions are removed at once. Set &lt;code&gt;RecycleBinRetentionDays&lt;/code&gt; to keep them." xml:space="preserve">
+    <value>Geri dönüşüm kutusu kapalı: silinen sürümler hemen kaldırılır. Saklamak için &lt;code&gt;RecycleBinRetentionDays&lt;/code&gt; değerini ayarlayın.</value>
+  </data>
+  <data name="The server is below a path" xml:space="preserve">
+    <value>Sunucu bir yolun altında</value>
+  </data>
+  <data name="The storage quota must be 0 (no quota) or more MiB." xml:space="preserve">
+    <value>Depolama kotası 0 (kota yok) veya daha fazla MiB olmalıdır.</value>
+  </data>
+  <data name="The upload failed (HTTP {0})." xml:space="preserve">
+    <value>Yükleme başarısız oldu (HTTP {0}).</value>
+  </data>
+  <data name="The upload failed on the server." xml:space="preserve">
+    <value>Yükleme sunucuda başarısız oldu.</value>
+  </data>
+  <data name="The upload failed: the server could not be reached." xml:space="preserve">
+    <value>Yükleme başarısız oldu: sunucuya ulaşılamadı.</value>
+  </data>
+  <data name="The upload was rejected. Reload the page and try again." xml:space="preserve">
+    <value>Yükleme reddedildi. Sayfayı yeniden yükleyip tekrar deneyin.</value>
+  </data>
+  <data name="The upstream index cache duration must be 0 or more seconds." xml:space="preserve">
+    <value>Kaynak dizin önbelleği süresi 0 veya daha fazla saniye olmalıdır.</value>
+  </data>
+  <data name="The upstream listing cache duration must be 0 or more seconds." xml:space="preserve">
+    <value>Kaynak listeleme önbelleği süresi 0 veya daha fazla saniye olmalıdır.</value>
+  </data>
+  <data name="The webhook URL must be an absolute http or https URL." xml:space="preserve">
+    <value>Webhook URL'si mutlak bir http veya https URL'si olmalıdır.</value>
+  </data>
+  <data name="The {0} versions this package supports." xml:space="preserve">
+    <value>Bu paketin desteklediği {0} sürümleri.</value>
+  </data>
+  <data name="There is no other {0} feed to add." xml:space="preserve">
+    <value>Eklenecek başka bir {0} akışı yok.</value>
+  </data>
+  <data name="Think there's a problem? Take a look at the &lt;a href=&quot;https://letreset.github.io/PaGetto/docs&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;documentation&lt;/a&gt; or ask for help on the &lt;a href=&quot;https://github.com/letreset/PaGetto/issues&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;GitHub project&lt;/a&gt;." xml:space="preserve">
+    <value>Bir sorun mu var? &lt;a href="https://letreset.github.io/PaGetto/docs" target="_blank" rel="noopener noreferrer"&gt;Belgelere&lt;/a&gt; göz atın ya da &lt;a href="https://github.com/letreset/PaGetto/issues" target="_blank" rel="noopener noreferrer"&gt;GitHub projesinde&lt;/a&gt; yardım isteyin.</value>
+  </data>
   <data name="This account has been disabled." xml:space="preserve">
     <value>Bu hesap devre dışı bırakıldı.</value>
   </data>
@@ -135,11 +2415,386 @@
   <data name="This account is not permitted to sign in to the web UI." xml:space="preserve">
     <value>Bu hesabın web arayüzünde oturum açma izni yok.</value>
   </data>
+  <data name="This feed has a mirror" xml:space="preserve">
+    <value>Bu akışın yansısı var</value>
+  </data>
+  <data name="This feed has no mirror" xml:space="preserve">
+    <value>Bu akışın yansısı yok</value>
+  </data>
+  <data name="This feed has no packages. Push one, or connect a client and restore through the mirror." xml:space="preserve">
+    <value>Bu akışta paket yok. Bir paket gönderin ya da bir istemci bağlayıp yansı üzerinden geri yükleyin.</value>
+  </data>
+  <data name="This feed has no stored version {0} of {1}." xml:space="preserve">
+    <value>Bu akışta {1} paketinin saklanan {0} sürümü yok.</value>
+  </data>
+  <data name="This feed is read-only, so the version can only be copied." xml:space="preserve">
+    <value>Bu akış salt okunur olduğundan sürüm yalnızca kopyalanabilir.</value>
+  </data>
+  <data name="This feed is read-only." xml:space="preserve">
+    <value>Bu akış salt okunur.</value>
+  </data>
+  <data name="This feed serves source packages. R on Windows and macOS installs them from source too, which needs the build tools (Rtools, Xcode) for packages with compiled code." xml:space="preserve">
+    <value>Bu akış kaynak paketleri sunar. Windows ve macOS'teki R de bunları kaynaktan kurar; derlenmiş kod içeren paketler için bu, derleme araçlarını (Rtools, Xcode) gerektirir.</value>
+  </data>
+  <data name="This feed signs its registry with its own key. Clients check the signature with the public key, which Mix downloads from {0}/public_key and checks against the fingerprint above. Add the repository under the name {1}: clients also check that the registry is the one of that name." xml:space="preserve">
+    <value>Bu akış kayıt defterini kendi anahtarıyla imzalar. İstemciler imzayı ortak anahtarla doğrular; Mix bu anahtarı {0}/public_key adresinden indirir ve yukarıdaki parmak iziyle karşılaştırır. Depoyu {1} adıyla ekleyin: istemciler kayıt defterinin bu ada ait olduğunu da denetler.</value>
+  </data>
+  <data name="This folder for clients: &lt;a class=&quot;mono&quot; href=&quot;{0}&quot;&gt;{0}&lt;/a&gt; (add &lt;code&gt;?format=json&lt;/code&gt; for JSON)." xml:space="preserve">
+    <value>İstemciler için bu klasör: &lt;a class="mono" href="{0}"&gt;{0}&lt;/a&gt; (JSON için &lt;code&gt;?format=json&lt;/code&gt; ekleyin).</value>
+  </data>
+  <data name="This host points at another feed" xml:space="preserve">
+    <value>Bu sunucu başka bir akışı gösteriyor</value>
+  </data>
+  <data name="This is a prerelease version of {0}." xml:space="preserve">
+    <value>Bu, {0} paketinin bir ön sürümüdür.</value>
+  </data>
+  <data name="This package has no dependencies." xml:space="preserve">
+    <value>Bu paketin bağımlılığı yok.</value>
+  </data>
+  <data name="This package is unlisted" xml:space="preserve">
+    <value>Bu paket listeden kaldırılmış</value>
+  </data>
+  <data name="This package requires license acceptance." xml:space="preserve">
+    <value>Bu paket lisansın kabul edilmesini gerektirir.</value>
+  </data>
+  <data name="This package targets {0}. The package is compatible with this framework or higher." xml:space="preserve">
+    <value>Bu paket {0} hedefliyor. Paket bu çerçeveyle veya daha yenisiyle uyumludur.</value>
+  </data>
+  <data name="This permanently deletes &lt;b data-fill=&quot;username&quot;&gt;&lt;/b&gt;, its tokens and group memberships. This can't be undone." xml:space="preserve">
+    <value>Bu işlem &lt;b data-fill="username"&gt;&lt;/b&gt; hesabını, belirteçlerini ve grup üyeliklerini kalıcı olarak siler. Geri alınamaz.</value>
+  </data>
+  <data name="This repository has no tags." xml:space="preserve">
+    <value>Bu deponun etiketi yok.</value>
+  </data>
+  <data name="This server is not served over HTTPS" xml:space="preserve">
+    <value>Bu sunucu HTTPS üzerinden sunulmuyor</value>
+  </data>
+  <data name="This version" xml:space="preserve">
+    <value>Bu sürüm</value>
+  </data>
+  <data name="This version already exists and will be replaced." xml:space="preserve">
+    <value>Bu sürüm zaten var ve değiştirilecek.</value>
+  </data>
+  <data name="This version already exists in the feed." xml:space="preserve">
+    <value>Bu sürüm akışta zaten var.</value>
+  </data>
+  <data name="This version has no complete recipe revision." xml:space="preserve">
+    <value>Bu sürümün tamamlanmış bir tarif revizyonu yok.</value>
+  </data>
+  <data name="This version is deprecated: {0}. Clients warn when they install it." xml:space="preserve">
+    <value>Bu sürüm kullanımdan kaldırılmış: {0}. İstemciler kurarken uyarı verir.</value>
+  </data>
+  <data name="This version is retracted" xml:space="preserve">
+    <value>Bu sürüm geri çekilmiş</value>
+  </data>
+  <data name="This version is {0}. Clients don't select it for new installs." xml:space="preserve">
+    <value>Bu sürüm {0}. İstemciler yeni kurulumlar için bu sürümü seçmez.</value>
+  </data>
+  <data name="This {0} feed has no packages. Publish one, or connect a client and fetch packages through the mirror." xml:space="preserve">
+    <value>Bu {0} akışında paket yok. Bir paket yayımlayın ya da bir istemci bağlayıp paketleri yansı üzerinden alın.</value>
+  </data>
+  <data name="Time (UTC)" xml:space="preserve">
+    <value>Zaman (UTC)</value>
+  </data>
+  <data name="To (UTC)" xml:space="preserve">
+    <value>Bitiş (UTC)</value>
+  </data>
+  <data name="Token" xml:space="preserve">
+    <value>Belirteç</value>
+  </data>
+  <data name="Token '{0}' created for '{1}'. Copy it now, it is shown only once." xml:space="preserve">
+    <value>'{1}' için '{0}' belirteci oluşturuldu. Şimdi kopyalayın, yalnızca bir kez gösterilir.</value>
+  </data>
+  <data name="Token '{0}' revoked." xml:space="preserve">
+    <value>'{0}' belirteci iptal edildi.</value>
+  </data>
+  <data name="Token created" xml:space="preserve">
+    <value>Belirteç oluşturuldu</value>
+  </data>
+  <data name="Token created. Copy it now, it won't be shown again." xml:space="preserve">
+    <value>Belirteç oluşturuldu. Şimdi kopyalayın, bir daha gösterilmeyecek.</value>
+  </data>
+  <data name="Token name" xml:space="preserve">
+    <value>Belirteç adı</value>
+  </data>
+  <data name="Token name is required." xml:space="preserve">
+    <value>Belirteç adı gerekli.</value>
+  </data>
+  <data name="Token not found." xml:space="preserve">
+    <value>Belirteç bulunamadı.</value>
+  </data>
+  <data name="Token prefix" xml:space="preserve">
+    <value>Belirteç ön eki</value>
+  </data>
+  <data name="Tokens" xml:space="preserve">
+    <value>Belirteçler</value>
+  </data>
+  <data name="Tokens can only be created here for local accounts." xml:space="preserve">
+    <value>Burada yalnızca yerel hesaplar için belirteç oluşturulabilir.</value>
+  </data>
+  <data name="Tokens of {0}" xml:space="preserve">
+    <value>{0} kullanıcısının belirteçleri</value>
+  </data>
+  <data name="Too many failed sign-ins" xml:space="preserve">
+    <value>Çok fazla başarısız oturum açma denemesi</value>
+  </data>
+  <data name="Topics" xml:space="preserve">
+    <value>Konular</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Toplam</value>
+  </data>
+  <data name="Total downloads" xml:space="preserve">
+    <value>Toplam indirme</value>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>Tür</value>
+  </data>
+  <data name="Unchecking Pull, Push and Delete revokes the group's permission for that feed." xml:space="preserve">
+    <value>Çekme, Gönderme ve Silme işaretlerini kaldırmak, grubun o akıştaki iznini geri alır.</value>
+  </data>
+  <data name="Undeprecate" xml:space="preserve">
+    <value>Yeniden kullanıma al</value>
+  </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>Bilinmiyor</value>
+  </data>
+  <data name="Unknown feed type." xml:space="preserve">
+    <value>Bilinmeyen akış türü.</value>
+  </data>
+  <data name="Unlimited" xml:space="preserve">
+    <value>Sınırsız</value>
+  </data>
+  <data name="Unlist" xml:space="preserve">
+    <value>Listeden kaldır</value>
+  </data>
+  <data name="Unlist (recommended)" xml:space="preserve">
+    <value>Listeden kaldır (önerilen)</value>
+  </data>
+  <data name="Unlist keeps the file; hard delete removes it." xml:space="preserve">
+    <value>Listeden kaldırma dosyayı korur; kalıcı silme dosyayı kaldırır.</value>
+  </data>
+  <data name="Unlist {0}" xml:space="preserve">
+    <value>{0} sürümünü listeden kaldır</value>
+  </data>
+  <data name="Unlist {0} {1}? It will be hidden from search and listings. You can relist it later." xml:space="preserve">
+    <value>{0} {1} listeden kaldırılsın mı? Arama ve listelerde gizlenir. Daha sonra yeniden listeleyebilirsiniz.</value>
+  </data>
+  <data name="unlisted" xml:space="preserve">
+    <value>listede değil</value>
+  </data>
+  <data name="Unlisting" xml:space="preserve">
+    <value>Listeden kaldırma</value>
+  </data>
+  <data name="Unlisting hides this version from search but keeps the file. Deleting moves this version and its files to the recycle bin, where an administrator can restore it for {0} days." xml:space="preserve">
+    <value>Listeden kaldırmak bu sürümü aramada gizler ama dosyayı saklar. Silmek bu sürümü ve dosyalarını geri dönüşüm kutusuna taşır; bir yönetici onu {0} gün boyunca geri yükleyebilir.</value>
+  </data>
+  <data name="Unlisting hides this version from search but keeps the file. Deleting permanently removes this version and its files." xml:space="preserve">
+    <value>Listeden kaldırmak bu sürümü aramada gizler ama dosyayı saklar. Silmek bu sürümü ve dosyalarını kalıcı olarak kaldırır.</value>
+  </data>
+  <data name="Unlock" xml:space="preserve">
+    <value>Kilidi aç</value>
+  </data>
+  <data name="Unretire" xml:space="preserve">
+    <value>Emeklilikten çıkar</value>
+  </data>
+  <data name="Unsaved changes" xml:space="preserve">
+    <value>Kaydedilmemiş değişiklikler</value>
+  </data>
+  <data name="Unused mirrored version" xml:space="preserve">
+    <value>Kullanılmayan yansı sürümü</value>
+  </data>
+  <data name="Unused mirrored versions" xml:space="preserve">
+    <value>Kullanılmayan yansı sürümleri</value>
+  </data>
+  <data name="Unyank" xml:space="preserve">
+    <value>Geri çekmeyi kaldır</value>
+  </data>
+  <data name="Up to date" xml:space="preserve">
+    <value>Güncel</value>
+  </data>
+  <data name="Up to {0} per file" xml:space="preserve">
+    <value>Dosya başına en fazla {0}</value>
+  </data>
+  <data name="Updated" xml:space="preserve">
+    <value>Güncellenme</value>
+  </data>
   <data name="Upload" xml:space="preserve">
     <value>Yükle</value>
   </data>
+  <data name="Upload a package" xml:space="preserve">
+    <value>Paket yükle</value>
+  </data>
+  <data name="Upload a package from your browser, or push it with a client using the service index below." xml:space="preserve">
+    <value>Tarayıcınızdan bir paket yükleyin veya aşağıdaki hizmet dizinini kullanarak bir istemciyle gönderin.</value>
+  </data>
+  <data name="Upload files with &lt;code&gt;curl -T&lt;/code&gt;; the &lt;a href=&quot;{0}&quot;&gt;Connect&lt;/a&gt; page shows how." xml:space="preserve">
+    <value>Dosyaları &lt;code&gt;curl -T&lt;/code&gt; ile yükleyin; nasıl yapılacağı &lt;a href="{0}"&gt;Bağlan&lt;/a&gt; sayfasında anlatılıyor.</value>
+  </data>
+  <data name="Upload from browser" xml:space="preserve">
+    <value>Tarayıcıdan yükle</value>
+  </data>
+  <data name="Upload package" xml:space="preserve">
+    <value>Paket yükle</value>
+  </data>
+  <data name="Upload the package before its symbols." xml:space="preserve">
+    <value>Paketi sembollerinden önce yükleyin.</value>
+  </data>
+  <data name="Upload to /{0}" xml:space="preserve">
+    <value>/{0} klasörüne yükle</value>
+  </data>
+  <data name="Upload URL" xml:space="preserve">
+    <value>Yükleme URL'si</value>
+  </data>
+  <data name="Upload · {0}" xml:space="preserve">
+    <value>Yükle · {0}</value>
+  </data>
+  <data name="uploaded" xml:space="preserve">
+    <value>yüklendi</value>
+  </data>
+  <data name="Uploading…" xml:space="preserve">
+    <value>Yükleniyor…</value>
+  </data>
+  <data name="Uploads send the username {0} (or your username) and a token as the password. Accounts without web sign-in get their token from an administrator." xml:space="preserve">
+    <value>Yüklemeler kullanıcı adı olarak {0} (veya kendi kullanıcı adınızı) ve parola olarak bir belirteç gönderir. Web üzerinden oturum açamayan hesaplar belirteçlerini bir yöneticiden alır.</value>
+  </data>
+  <data name="Upstream Composer repositories such as https://repo.packagist.org, queried in order. The first mirror that has a package lists all of its versions, and a tagged version is stored in this feed when its zip is first downloaded. Branches are passed through. Versions uploaded to this feed come first." xml:space="preserve">
+    <value>https://repo.packagist.org gibi kaynak Composer depoları, sırayla sorgulanır. Bir paketi içeren ilk yansı onun tüm sürümlerini listeler ve etiketli bir sürüm, zip dosyası ilk indirildiğinde bu akışta depolanır. Dallar olduğu gibi aktarılır. Bu akışa yüklenen sürümler önceliklidir.</value>
+  </data>
+  <data name="Upstream CRAN-like repositories such as https://cloud.r-project.org, queried in order. The first mirror whose index has a package serves it, older versions come from its archive, and a version is stored in this feed on its first download, after its source package is checked against the mirror's MD5. Only source packages are mirrored. Versions uploaded to this feed come first." xml:space="preserve">
+    <value>https://cloud.r-project.org gibi CRAN benzeri kaynak depolar, sırayla sorgulanır. Dizininde bir paket bulunan ilk yansı onu sunar, eski sürümler onun arşivinden gelir ve bir sürüm, ilk indirildiğinde kaynak paketi yansının MD5 değeriyle doğrulandıktan sonra bu akışta depolanır. Yalnızca kaynak paketler yansıtılır. Bu akışa yüklenen sürümler önceliklidir.</value>
+  </data>
+  <data name="Upstream gem servers with a compact index such as https://rubygems.org, queried in order. The first mirror that has a gem lists all of its versions, and a gem file is stored in this feed on its first download. Versions pushed to this feed come first." xml:space="preserve">
+    <value>https://rubygems.org gibi compact index sunan kaynak gem sunucuları, sırayla sorgulanır. Bir gem'i içeren ilk yansı onun tüm sürümlerini listeler ve bir gem dosyası ilk indirildiğinde bu akışta depolanır. Bu akışa gönderilen sürümler önceliklidir.</value>
+  </data>
+  <data name="Upstream Hex repositories such as https://repo.hex.pm, queried in order. The first mirror that has a package lists all of its versions, and a tarball is stored in this feed on its first download. This feed signs the registry with its own key. Versions published to this feed come first." xml:space="preserve">
+    <value>https://repo.hex.pm gibi kaynak Hex depoları, sırayla sorgulanır. Bir paketi içeren ilk yansı onun tüm sürümlerini listeler ve bir tarball ilk indirildiğinde bu akışta depolanır. Bu akış kayıt defterini kendi anahtarıyla imzalar. Bu akışa yayımlanan sürümler önceliklidir.</value>
+  </data>
+  <data name="Upstream index cache" xml:space="preserve">
+    <value>Kaynak dizin önbelleği</value>
+  </data>
+  <data name="Upstream Ivy repositories in the layout of sbt, such as https://repo.scala-sbt.org/scalasbt/sbt-plugin-releases, queried in order. The first mirror whose directory listing has a module lists its revisions, and a file is stored in this feed on its first download, after it is checked against the mirror's SHA-1. Snapshots are not mirrored. Revisions published to this feed come first." xml:space="preserve">
+    <value>https://repo.scala-sbt.org/scalasbt/sbt-plugin-releases gibi sbt düzenindeki kaynak Ivy depoları, sırayla sorgulanır. Dizin listesinde bir modül bulunan ilk yansı onun revizyonlarını listeler ve bir dosya, ilk indirildiğinde yansının SHA-1 değeriyle doğrulandıktan sonra bu akışta depolanır. Snapshot sürümleri yansıtılmaz. Bu akışa yayımlanan revizyonlar önceliklidir.</value>
+  </data>
+  <data name="Upstream listing cache" xml:space="preserve">
+    <value>Kaynak listeleme önbelleği</value>
+  </data>
+  <data name="Upstream Maven repositories such as https://repo.maven.apache.org/maven2, queried in order. The first mirror that has a file serves it, and stores it in this feed. Versions published to this feed come first; snapshots are not mirrored." xml:space="preserve">
+    <value>https://repo.maven.apache.org/maven2 gibi kaynak Maven depoları, sırayla sorgulanır. Bir dosyayı içeren ilk yansı onu sunar ve dosya bu akışta depolanır. Bu akışa yayımlanan sürümler önceliklidir; snapshot sürümleri yansıtılmaz.</value>
+  </data>
+  <data name="Upstream module proxies such as https://proxy.golang.org, queried in order. The first mirror that lists a module lists all of its versions, and a version is stored in this feed when its zip is first downloaded. Versions uploaded to this feed come first." xml:space="preserve">
+    <value>https://proxy.golang.org gibi kaynak modül proxy'leri, sırayla sorgulanır. Bir modülü listeleyen ilk yansı onun tüm sürümlerini listeler ve bir sürüm, zip dosyası ilk indirildiğinde bu akışta depolanır. Bu akışa yüklenen sürümler önceliklidir.</value>
+  </data>
+  <data name="Upstream npm registries such as https://registry.npmjs.org, queried in order. The first mirror that has a package serves all of its versions. Versions published to this feed come first." xml:space="preserve">
+    <value>https://registry.npmjs.org gibi kaynak npm kayıt defterleri, sırayla sorgulanır. Bir paketi içeren ilk yansı onun tüm sürümlerini sunar. Bu akışa yayımlanan sürümler önceliklidir.</value>
+  </data>
+  <data name="Upstream package indexes such as https://pypi.org/simple, queried in order. The first mirror that has a project lists all of its files, and a file is stored in this feed on its first download. Versions published to this feed come first." xml:space="preserve">
+    <value>https://pypi.org/simple gibi kaynak paket dizinleri, sırayla sorgulanır. Bir projeyi içeren ilk yansı onun tüm dosyalarını listeler ve bir dosya ilk indirildiğinde bu akışta depolanır. Bu akışa yayımlanan sürümler önceliklidir.</value>
+  </data>
+  <data name="Upstream package sources, queried in order. Version lists from every mirror are merged (an earlier mirror wins for the same version), and a package is downloaded from the first mirror that has it." xml:space="preserve">
+    <value>Sırayla sorgulanan kaynak paket sunucuları. Her yansının sürüm listeleri birleştirilir (aynı sürüm için önceki yansı geçerli olur) ve bir paket, onu içeren ilk yansıdan indirilir.</value>
+  </data>
+  <data name="Upstream pub servers such as https://pub.dev, queried in order. The first mirror that has a package serves all of its versions. Versions published to this feed come first." xml:space="preserve">
+    <value>https://pub.dev gibi kaynak pub sunucuları, sırayla sorgulanır. Bir paketi içeren ilk yansı onun tüm sürümlerini sunar. Bu akışa yayımlanan sürümler önceliklidir.</value>
+  </data>
+  <data name="Upstream registries such as https://registry-1.docker.io or https://ghcr.io, queried in order; a path in the URL (https://ghcr.io/my-org) goes before the repository name. A manifest is stored in this feed on its first pull and a layer on its first download. A tag stored from a mirror is checked against the mirror once per upstream listing cache duration; tags pushed to this feed stay." xml:space="preserve">
+    <value>https://registry-1.docker.io veya https://ghcr.io gibi kaynak kayıt defterleri, sırayla sorgulanır; URL'deki bir yol (https://ghcr.io/my-org) depo adının önüne eklenir. Bir manifest ilk çekildiğinde, bir katman ise ilk indirildiğinde bu akışta depolanır. Bir yansıdan depolanan etiket, her kaynak listeleme önbelleği süresinde bir kez yansıyla karşılaştırılır; bu akışa gönderilen etiketler kalır.</value>
+  </data>
+  <data name="Upstream sparse registries such as https://index.crates.io, queried in order. The first mirror that has a package serves all of its versions. Versions published to this feed come first." xml:space="preserve">
+    <value>https://index.crates.io gibi kaynak sparse kayıt defterleri, sırayla sorgulanır. Bir paketi içeren ilk yansı onun tüm sürümlerini sunar. Bu akışa yayımlanan sürümler önceliklidir.</value>
+  </data>
+  <data name="Upstream spec repositories in the CDN format such as https://cdn.cocoapods.org, queried in order. The first mirror that lists a pod lists all of its versions, and a podspec is stored in this feed on its first download. The sources stay where the podspecs point. Versions published to this feed come first." xml:space="preserve">
+    <value>https://cdn.cocoapods.org gibi CDN biçimindeki kaynak spec depoları, sırayla sorgulanır. Bir pod'u listeleyen ilk yansı onun tüm sürümlerini listeler ve bir podspec ilk indirildiğinde bu akışta depolanır. Kaynak kodlar podspec'lerin gösterdiği yerde kalır. Bu akışa yayımlanan sürümler önceliklidir.</value>
+  </data>
+  <data name="Upstream Swift package registries, queried in order. The first mirror that has a package lists all of its releases, and a release is stored in this feed on its first download, after its source archive is checked against the mirror's checksum. Versions published to this feed come first." xml:space="preserve">
+    <value>Sırayla sorgulanan kaynak Swift paket kayıt defterleri. Bir paketi içeren ilk yansı onun tüm sürümlerini listeler ve bir sürüm, ilk indirildiğinde kaynak arşivi yansının sağlama toplamıyla doğrulandıktan sonra bu akışta depolanır. Bu akışa yayımlanan sürümler önceliklidir.</value>
+  </data>
+  <data name="URL" xml:space="preserve">
+    <value>URL</value>
+  </data>
+  <data name="Use" xml:space="preserve">
+    <value>Kullan</value>
+  </data>
+  <data name="Use a package" xml:space="preserve">
+    <value>Paket kullan</value>
+  </data>
+  <data name="Use a token as the password or API key of package clients and CI pipelines. A token can do what you can do, or less: limit it to reading, or to one feed." xml:space="preserve">
+    <value>Paket istemcilerinde ve CI işlem hatlarında parola veya API anahtarı olarak bir belirteç kullanın. Belirteç sizin yapabildiklerinizi ya da daha azını yapabilir: onu okumayla veya tek bir akışla sınırlayın.</value>
+  </data>
+  <data name="Use global default" xml:space="preserve">
+    <value>Genel varsayılanı kullan</value>
+  </data>
+  <data name="Use NuGet V2 (legacy) protocol" xml:space="preserve">
+    <value>NuGet V2 (eski) protokolünü kullan</value>
+  </data>
+  <data name="Use the username {0} with a personal access token (PAT) in place of YOUR_TOKEN below, the way PyPI's API tokens are used. Your own username works too. Accounts without web sign-in get their token from an administrator." xml:space="preserve">
+    <value>PyPI API belirteçlerinde olduğu gibi, {0} kullanıcı adını aşağıdaki YOUR_TOKEN yerine bir erişim belirteci (PAT) koyarak kullanın. Kendi kullanıcı adınız da çalışır. Web üzerinden oturum açamayan hesaplar belirteçlerini bir yöneticiden alır.</value>
+  </data>
+  <data name="Use this feed as a Cargo registry for Rust crates." xml:space="preserve">
+    <value>Bu akışı Rust crate'leri için bir Cargo kayıt defteri olarak kullanın.</value>
+  </data>
+  <data name="Use this feed as a CocoaPods spec repository." xml:space="preserve">
+    <value>Bu akışı bir CocoaPods spec deposu olarak kullanın.</value>
+  </data>
+  <data name="Use this feed as a Composer repository." xml:space="preserve">
+    <value>Bu akışı bir Composer deposu olarak kullanın.</value>
+  </data>
+  <data name="Use this feed as a Conan 2 remote for C and C++ packages." xml:space="preserve">
+    <value>Bu akışı C ve C++ paketleri için Conan 2 uzak sunucusu olarak kullanın.</value>
+  </data>
+  <data name="Use this feed as a conda channel with conda, mamba or pixi." xml:space="preserve">
+    <value>Bu akışı conda, mamba veya pixi ile conda kanalı olarak kullanın.</value>
+  </data>
+  <data name="Use this feed as a container registry, with Docker, Podman, Helm or ORAS." xml:space="preserve">
+    <value>Bu akışı Docker, Podman, Helm veya ORAS ile kapsayıcı kayıt defteri olarak kullanın.</value>
+  </data>
+  <data name="Use this feed as a CRAN-like repository of R packages." xml:space="preserve">
+    <value>Bu akışı R paketleri için CRAN benzeri bir depo olarak kullanın.</value>
+  </data>
+  <data name="Use this feed as a gem source for Bundler and RubyGems." xml:space="preserve">
+    <value>Bu akışı Bundler ve RubyGems için gem kaynağı olarak kullanın.</value>
+  </data>
+  <data name="Use this feed as a Go module proxy." xml:space="preserve">
+    <value>Bu akışı Go modül proxy'si olarak kullanın.</value>
+  </data>
+  <data name="Use this feed as a Hex repository for Elixir and Erlang packages." xml:space="preserve">
+    <value>Bu akışı Elixir ve Erlang paketleri için bir Hex deposu olarak kullanın.</value>
+  </data>
+  <data name="Use this feed as a hosted package repository with &lt;code&gt;dart pub&lt;/code&gt; and &lt;code&gt;flutter pub&lt;/code&gt;." xml:space="preserve">
+    <value>Bu akışı &lt;code&gt;dart pub&lt;/code&gt; ve &lt;code&gt;flutter pub&lt;/code&gt; ile barındırılan paket deposu olarak kullanın.</value>
+  </data>
+  <data name="Use this feed as a Maven repository with Maven, Gradle and sbt." xml:space="preserve">
+    <value>Bu akışı Maven, Gradle ve sbt ile bir Maven deposu olarak kullanın.</value>
+  </data>
+  <data name="Use this feed as a Python package index with pip, uv, Poetry and twine." xml:space="preserve">
+    <value>Bu akışı pip, uv, Poetry ve twine ile bir Python paket dizini olarak kullanın.</value>
+  </data>
+  <data name="Use this feed as a Swift package registry, with Swift Package Manager or Xcode." xml:space="preserve">
+    <value>Bu akışı Swift Package Manager veya Xcode ile Swift paket kayıt defteri olarak kullanın.</value>
+  </data>
+  <data name="Use this feed as a Terraform and OpenTofu registry for modules and providers, and as a provider network mirror." xml:space="preserve">
+    <value>Bu akışı modüller ve sağlayıcılar için bir Terraform ve OpenTofu kayıt defteri ve bir sağlayıcı ağ yansısı olarak kullanın.</value>
+  </data>
+  <data name="Use this feed as an Ivy repository with sbt, for sbt plugins and libraries published in the Ivy layout." xml:space="preserve">
+    <value>Bu akışı sbt ile, Ivy düzeninde yayımlanan sbt eklentileri ve kütüphaneleri için Ivy deposu olarak kullanın.</value>
+  </data>
+  <data name="Use this feed as an npm registry with &lt;code&gt;npm&lt;/code&gt;, Yarn and pnpm." xml:space="preserve">
+    <value>Bu akışı &lt;code&gt;npm&lt;/code&gt;, Yarn ve pnpm ile npm kayıt defteri olarak kullanın.</value>
+  </data>
+  <data name="Use this feed as the extension gallery of VS Code-based editors." xml:space="preserve">
+    <value>Bu akışı VS Code tabanlı düzenleyicilerin uzantı galerisi olarak kullanın.</value>
+  </data>
   <data name="Use your local account to continue." xml:space="preserve">
     <value>Devam etmek için yerel hesabınızı kullanın.</value>
+  </data>
+  <data name="Use your local account username and password with basic authentication when pushing packages." xml:space="preserve">
+    <value>Paket gönderirken yerel hesabınızın kullanıcı adını ve parolasını temel kimlik doğrulamayla kullanın.</value>
+  </data>
+  <data name="Use your username with a personal access token (PAT) from My Tokens as the password / API key below. Your account password also works. Accounts without web sign-in get their token from an administrator." xml:space="preserve">
+    <value>Kullanıcı adınızı, Belirteçlerim sayfasından alacağınız bir erişim belirteciyle (PAT) kullanın; belirteci aşağıda parola / API anahtarı olarak girin. Hesap parolanız da çalışır. Web üzerinden oturum açamayan hesaplar belirteçlerini bir yöneticiden alır.</value>
+  </data>
+  <data name="Use your username with a personal access token (PAT) in place of YOUR_TOKEN below. Accounts without web sign-in get their token from an administrator." xml:space="preserve">
+    <value>Kullanıcı adınızı, aşağıdaki YOUR_TOKEN yerine bir erişim belirteci (PAT) koyarak kullanın. Web üzerinden oturum açamayan hesaplar belirteçlerini bir yöneticiden alır.</value>
   </data>
   <data name="Use your {0} account to continue." xml:space="preserve">
     <value>Devam etmek için {0} hesabınızı kullanın.</value>
@@ -150,13 +2805,349 @@
   <data name="Use your {0}, {1} or local account to continue." xml:space="preserve">
     <value>Devam etmek için {0}, {1} veya yerel hesabınızı kullanın.</value>
   </data>
+  <data name="Used by" xml:space="preserve">
+    <value>Kullananlar</value>
+  </data>
+  <data name="Used: {0}" xml:space="preserve">
+    <value>Kullanılan: {0}</value>
+  </data>
+  <data name="Used: {0} of {1} ({2})" xml:space="preserve">
+    <value>Kullanılan: {0} / {1} ({2})</value>
+  </data>
+  <data name="User not found." xml:space="preserve">
+    <value>Kullanıcı bulunamadı.</value>
+  </data>
   <data name="Username" xml:space="preserve">
     <value>Kullanıcı adı</value>
+  </data>
+  <data name="Username '{0}' already exists." xml:space="preserve">
+    <value>'{0}' kullanıcı adı zaten var.</value>
   </data>
   <data name="Username is required." xml:space="preserve">
     <value>Kullanıcı adı gerekli.</value>
   </data>
+  <data name="Username must be at most {0} characters." xml:space="preserve">
+    <value>Kullanıcı adı en fazla {0} karakter olabilir.</value>
+  </data>
+  <data name="Version" xml:space="preserve">
+    <value>Sürüm</value>
+  </data>
+  <data name="Version not found" xml:space="preserve">
+    <value>Sürüm bulunamadı</value>
+  </data>
+  <data name="Versions" xml:space="preserve">
+    <value>Sürümler</value>
+  </data>
+  <data name="Versions deleted by a user or a retention rule are kept here with their content, neither served nor listed, until they are restored or purged." xml:space="preserve">
+    <value>Bir kullanıcının veya bir saklama kuralının sildiği sürümler, geri yüklenene ya da kalıcı olarak silinene kadar içerikleriyle birlikte burada tutulur; sunulmaz ve listelenmez.</value>
+  </data>
+  <data name="Versions go to the feeds with the same slug as on the server they were exported from." xml:space="preserve">
+    <value>Sürümler, dışa aktarıldıkları sunucudakiyle aynı slug değerine sahip akışlara gider.</value>
+  </data>
+  <data name="Versions published to a feed are never blocked." xml:space="preserve">
+    <value>Bir akışa yayımlanan sürümler hiçbir zaman engellenmez.</value>
+  </data>
+  <data name="Versions stored from a mirror that aren't downloaded for this many days are removed, and mirrored again when they are next requested. 0 keeps them." xml:space="preserve">
+    <value>Bir yansıdan depolanan ve bu kadar gün indirilmeyen sürümler kaldırılır, bir sonraki istekte yeniden yansıtılır. 0 onları korur.</value>
+  </data>
+  <data name="Versions that fail their feed's quarantine policy are stored, but neither served nor listed until they are released." xml:space="preserve">
+    <value>Akışlarının karantina ilkesini karşılamayan sürümler depolanır, ancak serbest bırakılana kadar sunulmaz ve listelenmez.</value>
+  </data>
+  <data name="Versions that the OpenSSF malicious packages data lists are not mirrored, and stored mirrored copies are not served. Versions published to this feed are never blocked." xml:space="preserve">
+    <value>OpenSSF kötü amaçlı paket verilerinde listelenen sürümler yansıtılmaz ve depolanmış yansı kopyaları sunulmaz. Bu akışa yayımlanan sürümler hiçbir zaman engellenmez.</value>
+  </data>
+  <data name="Versions with a known vulnerability of this severity or higher are kept in quarantine: stored, but neither served nor listed until an administrator releases them. New versions wait in quarantine for their first vulnerability scan." xml:space="preserve">
+    <value>Bu önem derecesinde veya daha yüksek bilinen bir güvenlik açığı olan sürümler karantinada tutulur: bir yönetici serbest bırakana kadar depolanır ama sunulmaz ve listelenmez. Yeni sürümler ilk güvenlik açığı taramalarını karantinada bekler.</value>
+  </data>
+  <data name="View" xml:space="preserve">
+    <value>Görünüm</value>
+  </data>
+  <data name="View package" xml:space="preserve">
+    <value>Paketi görüntüle</value>
+  </data>
+  <data name="Visual Studio can't sign in to an extension gallery: it only sends your Windows credentials. So the gallery URL above has a personal access token (PAT) in its path, which reads the gallery, its files and images, and nothing else. The token is stored in Visual Studio's settings and may appear in the logs of servers and proxies, so use the token of an account that can only pull from this feed, and give it an expiry." xml:space="preserve">
+    <value>Visual Studio bir uzantı galerisinde oturum açamaz: yalnızca Windows kimlik bilgilerinizi gönderir. Bu yüzden yukarıdaki galeri URL'sinin yolunda, galeriyi, dosyalarını ve görsellerini okuyabilen ve başka hiçbir şey yapamayan bir erişim belirteci (PAT) bulunur. Belirteç Visual Studio'nun ayarlarında saklanır ve sunucuların ve proxy'lerin günlüklerinde görünebilir; bu yüzden yalnızca bu akıştan çekebilen bir hesabın belirtecini kullanın ve belirtece bir son kullanma tarihi verin.</value>
+  </data>
+  <data name="VS Code from Microsoft only uses the Visual Studio Marketplace, or a private marketplace that its enterprise policy signs in to. It can install a VSIX file downloaded from this feed with &lt;code&gt;code --install-extension&lt;/code&gt;." xml:space="preserve">
+    <value>Microsoft'un VS Code'u yalnızca Visual Studio Marketplace'i veya kurumsal ilkesinin oturum açtığı özel bir marketi kullanır. Bu akıştan indirilen bir VSIX dosyasını &lt;code&gt;code --install-extension&lt;/code&gt; ile kurabilir.</value>
+  </data>
   <data name="Vulnerabilities" xml:space="preserve">
     <value>Güvenlik açıkları</value>
+  </data>
+  <data name="Vulnerabilities page navigation" xml:space="preserve">
+    <value>Güvenlik açıkları sayfa gezintisi</value>
+  </data>
+  <data name="Vulnerability scanning is turned off (&lt;code&gt;VulnerabilityScanning:Enabled&lt;/code&gt;). The findings below are from before it was." xml:space="preserve">
+    <value>Güvenlik açığı taraması kapalı (&lt;code&gt;VulnerabilityScanning:Enabled&lt;/code&gt;). Aşağıdaki bulgular tarama kapatılmadan öncesine aittir.</value>
+  </data>
+  <data name="Waiting" xml:space="preserve">
+    <value>Bekliyor</value>
+  </data>
+  <data name="Waiting for first copy" xml:space="preserve">
+    <value>İlk kopya bekleniyor</value>
+  </data>
+  <data name="Web + API" xml:space="preserve">
+    <value>Web + API</value>
+  </data>
+  <data name="Web sign-in allowed for '{0}'." xml:space="preserve">
+    <value>'{0}' için web oturumuna izin verildi.</value>
+  </data>
+  <data name="Web sign-in disabled for '{0}'." xml:space="preserve">
+    <value>'{0}' için web oturumu devre dışı bırakıldı.</value>
+  </data>
+  <data name="Webhook" xml:space="preserve">
+    <value>Webhook</value>
+  </data>
+  <data name="Webhook secret (pull)" xml:space="preserve">
+    <value>Webhook gizli anahtarı (çekme)</value>
+  </data>
+  <data name="What happens when a package is pushed again or deleted, how large it can be, and how much storage the feed may use." xml:space="preserve">
+    <value>Bir paket yeniden gönderildiğinde veya silindiğinde ne olacağı, paketin en fazla ne kadar büyük olabileceği ve akışın ne kadar depolama kullanabileceği.</value>
+  </data>
+  <data name="Whether pushing an existing version replaces it." xml:space="preserve">
+    <value>Var olan bir sürümü yeniden göndermenin onu değiştirip değiştirmeyeceği.</value>
+  </data>
+  <data name="Whether pushing an existing version replaces it. Development versions such as dev-main are always replaced." xml:space="preserve">
+    <value>Var olan bir sürümü yeniden göndermenin onu değiştirip değiştirmeyeceği. dev-main gibi geliştirme sürümleri her zaman değiştirilir.</value>
+  </data>
+  <data name="Whether pushing an existing version replaces it. Extensions have no prerelease versions, so only Allow all replaces a version." xml:space="preserve">
+    <value>Var olan bir sürümü yeniden göndermenin onu değiştirip değiştirmeyeceği. Uzantıların ön sürümü olmadığından bir sürümü yalnızca Tümüne izin ver seçeneği değiştirir.</value>
+  </data>
+  <data name="Whether pushing an existing version replaces it. Files of SNAPSHOT versions are always replaced." xml:space="preserve">
+    <value>Var olan bir sürümü yeniden göndermenin onu değiştirip değiştirmeyeceği. SNAPSHOT sürümlerinin dosyaları her zaman değiştirilir.</value>
+  </data>
+  <data name="Whether pushing an existing version replaces it. R has no prerelease versions, so only Allow all replaces a version." xml:space="preserve">
+    <value>Var olan bir sürümü yeniden göndermenin onu değiştirip değiştirmeyeceği. R'de ön sürüm olmadığından bir sürümü yalnızca Tümüne izin ver seçeneği değiştirir.</value>
+  </data>
+  <data name="With the next replication" xml:space="preserve">
+    <value>Bir sonraki çoğaltmada</value>
+  </data>
+  <data name="Yank" xml:space="preserve">
+    <value>Geri çek</value>
+  </data>
+  <data name="yanked" xml:space="preserve">
+    <value>geri çekildi</value>
+  </data>
+  <data name="Yanking" xml:space="preserve">
+    <value>Geri çekme</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Evet</value>
+  </data>
+  <data name="You are using a default or temporary password. Choose a new password to continue." xml:space="preserve">
+    <value>Varsayılan veya geçici bir parola kullanıyorsunuz. Devam etmek için yeni bir parola seçin.</value>
+  </data>
+  <data name="You can only limit a token to a feed you can read." xml:space="preserve">
+    <value>Bir belirteci yalnızca okuyabildiğiniz bir akışla sınırlayabilirsiniz.</value>
+  </data>
+  <data name="You can try searching on &lt;a href=&quot;https://www.nuget.org/packages?q={0}&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;nuget.org&lt;/a&gt;." xml:space="preserve">
+    <value>&lt;a href="https://www.nuget.org/packages?q={0}" target="_blank" rel="noopener noreferrer"&gt;nuget.org&lt;/a&gt; üzerinde aramayı deneyebilirsiniz.</value>
+  </data>
+  <data name="You can't push to this feed." xml:space="preserve">
+    <value>Bu akışa gönderemezsiniz.</value>
+  </data>
+  <data name="You can't take away your own administrator access. Ask another administrator." xml:space="preserve">
+    <value>Kendi yönetici erişiminizi kaldıramazsınız. Başka bir yöneticiden isteyin.</value>
+  </data>
+  <data name="You don't currently have access to any feeds. Please contact an administrator to be granted permissions." xml:space="preserve">
+    <value>Şu anda hiçbir akışa erişiminiz yok. İzin almak için bir yöneticiye başvurun.</value>
+  </data>
+  <data name="You have no personal access tokens yet." xml:space="preserve">
+    <value>Henüz kişisel erişim belirteciniz yok.</value>
+  </data>
+  <data name="You have unsaved changes" xml:space="preserve">
+    <value>Kaydedilmemiş değişiklikleriniz var</value>
+  </data>
+  <data name="You may only copy this version: moving it needs the delete permission on this feed." xml:space="preserve">
+    <value>Bu sürümü yalnızca kopyalayabilirsiniz: taşımak için bu akışta silme izni gerekir.</value>
+  </data>
+  <data name="You need to sign in to browse packages." xml:space="preserve">
+    <value>Paketlere göz atmak için oturum açmanız gerekir.</value>
+  </data>
+  <data name="You need to sign in to browse this feed." xml:space="preserve">
+    <value>Bu akışa göz atmak için oturum açmanız gerekir.</value>
+  </data>
+  <data name="You need to sign in to view connection instructions." xml:space="preserve">
+    <value>Bağlantı talimatlarını görmek için oturum açmanız gerekiyor.</value>
+  </data>
+  <data name="You need to sign in to view package details." xml:space="preserve">
+    <value>Paket ayrıntılarını görmek için oturum açmanız gerekiyor.</value>
+  </data>
+  <data name="You need to sign in to view statistics." xml:space="preserve">
+    <value>İstatistikleri görmek için oturum açmanız gerekiyor.</value>
+  </data>
+  <data name="You need to sign in to view upload instructions." xml:space="preserve">
+    <value>Yükleme talimatlarını görmek için oturum açmanız gerekiyor.</value>
+  </data>
+  <data name="Your account signs in through {0}, so its password is managed there." xml:space="preserve">
+    <value>Hesabınız {0} üzerinden oturum açıyor, bu nedenle parolası orada yönetilir.</value>
+  </data>
+  <data name="Your local account password for the web UI and NuGet clients." xml:space="preserve">
+    <value>Web arayüzü ve NuGet istemcileri için yerel hesap parolanız.</value>
+  </data>
+  <data name="Your password has been changed." xml:space="preserve">
+    <value>Parolanız değiştirildi.</value>
+  </data>
+  <data name="Your tokens" xml:space="preserve">
+    <value>Belirteçleriniz</value>
+  </data>
+  <data name="{0} account" xml:space="preserve">
+    <value>{0} hesabı</value>
+  </data>
+  <data name="{0} accounts" xml:space="preserve">
+    <value>{0} hesap</value>
+  </data>
+  <data name="{0} active of 1 token" xml:space="preserve">
+    <value>1 belirteçten {0} etkin</value>
+  </data>
+  <data name="{0} active of {1} tokens" xml:space="preserve">
+    <value>{1} belirteçten {0} etkin</value>
+  </data>
+  <data name="{0} and above" xml:space="preserve">
+    <value>{0} ve üzeri</value>
+  </data>
+  <data name="{0} and versions of unknown size" xml:space="preserve">
+    <value>{0} ve boyutu bilinmeyen sürümler</value>
+  </data>
+  <data name="{0} days" xml:space="preserve">
+    <value>{0} gün</value>
+  </data>
+  <data name="{0} documentation ↗" xml:space="preserve">
+    <value>{0} belgeleri ↗</value>
+  </data>
+  <data name="{0} doesn't accept new packages." xml:space="preserve">
+    <value>{0} yeni paket kabul etmiyor.</value>
+  </data>
+  <data name="{0} downloads" xml:space="preserve">
+    <value>{0} indirme</value>
+  </data>
+  <data name="{0} event: successful changes in the web UI and the NuGet API, newest first." xml:space="preserve">
+    <value>{0} olay: web arayüzünde ve NuGet API'sinde yapılan başarılı değişiklikler, en yeniler önce.</value>
+  </data>
+  <data name="{0} events: successful changes in the web UI and the NuGet API, newest first." xml:space="preserve">
+    <value>{0} olay: web arayüzünde ve NuGet API'sinde yapılan başarılı değişiklikler, en yeniler önce.</value>
+  </data>
+  <data name="{0} feed" xml:space="preserve">
+    <value>{0} akışı</value>
+  </data>
+  <data name="{0} files" xml:space="preserve">
+    <value>{0} dosya</value>
+  </data>
+  <data name="{0} finding: stored package versions with a known advisory in the OSV database, most severe first." xml:space="preserve">
+    <value>{0} bulgu: OSV veritabanında bilinen bir güvenlik bildirimi olan depolanmış paket sürümleri, en ciddi olanlar önce.</value>
+  </data>
+  <data name="{0} findings: stored package versions with a known advisory in the OSV database, most severe first." xml:space="preserve">
+    <value>{0} bulgu: OSV veritabanında bilinen bir güvenlik bildirimi olan depolanmış paket sürümleri, en ciddi olanlar önce.</value>
+  </data>
+  <data name="{0} folders" xml:space="preserve">
+    <value>{0} klasör</value>
+  </data>
+  <data name="{0} has no personal access tokens." xml:space="preserve">
+    <value>{0} kullanıcısının erişim belirteci yok.</value>
+  </data>
+  <data name="{0} is allowed." xml:space="preserve">
+    <value>{0} için izin verildi.</value>
+  </data>
+  <data name="{0} is no longer allowed." xml:space="preserve">
+    <value>{0} için artık izin verilmiyor.</value>
+  </data>
+  <data name="{0} is not listed as a malicious {1} package." xml:space="preserve">
+    <value>{0}, kötü amaçlı bir {1} paketi olarak listelenmiyor.</value>
+  </data>
+  <data name="{0} keeps the file, but clients no longer select this version for new installs. {1}" xml:space="preserve">
+    <value>{0} dosyayı korur, ancak istemciler bu sürümü artık yeni kurulumlar için seçmez. {1}</value>
+  </data>
+  <data name="{0} known vulnerabilities in this version" xml:space="preserve">
+    <value>Bu sürümde bilinen {0} güvenlik açığı</value>
+  </data>
+  <data name="{0} known vulnerability in this version" xml:space="preserve">
+    <value>Bu sürümde bilinen {0} güvenlik açığı</value>
+  </data>
+  <data name="{0} license" xml:space="preserve">
+    <value>{0} lisansı</value>
+  </data>
+  <data name="{0} of each subdir" xml:space="preserve">
+    <value>her alt dizinin {0} dosyası</value>
+  </data>
+  <data name="{0} of feed {1} is sent again." xml:space="preserve">
+    <value>{1} akışının {0} olayı yeniden gönderiliyor.</value>
+  </data>
+  <data name="{0} of the storage quota" xml:space="preserve">
+    <value>Depolama kotasının {0} kadarı</value>
+  </data>
+  <data name="{0} of {1} feeds" xml:space="preserve">
+    <value>{0}/{1} akış</value>
+  </data>
+  <data name="{0} packages" xml:space="preserve">
+    <value>{0} paket</value>
+  </data>
+  <data name="{0} seconds" xml:space="preserve">
+    <value>{0} saniye</value>
+  </data>
+  <data name="{0} stable · {1} prerelease" xml:space="preserve">
+    <value>{0} kararlı · {1} ön sürüm</value>
+  </data>
+  <data name="{0} starts in a moment." xml:space="preserve">
+    <value>{0} birazdan başlayacak.</value>
+  </data>
+  <data name="{0} this version" xml:space="preserve">
+    <value>{0}: bu sürüm</value>
+  </data>
+  <data name="{0} tokens revoked." xml:space="preserve">
+    <value>{0} belirteç iptal edildi.</value>
+  </data>
+  <data name="{0} unlisted version" xml:space="preserve">
+    <value>{0} listelenmeyen sürüm</value>
+  </data>
+  <data name="{0} unlisted versions" xml:space="preserve">
+    <value>{0} listelenmeyen sürüm</value>
+  </data>
+  <data name="{0} users: sign in to the web UI to generate a personal access token (PAT), then use it as the API key." xml:space="preserve">
+    <value>{0} kullanıcıları: bir kişisel erişim belirteci (PAT) oluşturmak için web arayüzünde oturum açın, ardından bunu API anahtarı olarak kullanın.</value>
+  </data>
+  <data name="{0} users: sign in to the web UI to generate a personal access token (PAT), then use it as the password / API key below." xml:space="preserve">
+    <value>{0} kullanıcıları: web arayüzünde oturum açarak bir erişim belirteci (PAT) oluşturun, ardından bunu aşağıda parola / API anahtarı olarak kullanın.</value>
+  </data>
+  <data name="{0} versions" xml:space="preserve">
+    <value>{0} sürüm</value>
+  </data>
+  <data name="{0} {1} is copied to feed {2}." xml:space="preserve">
+    <value>{0} {1}, {2} akışına kopyalandı.</value>
+  </data>
+  <data name="{0} {1} is deleted from feed {2}." xml:space="preserve">
+    <value>{0} {1}, {2} akışından silindi.</value>
+  </data>
+  <data name="{0} {1} is moved to feed {2}." xml:space="preserve">
+    <value>{0} {1}, {2} akışına taşındı.</value>
+  </data>
+  <data name="{0} {1} is purged from feed {2}." xml:space="preserve">
+    <value>{0} {1}, {2} akışından kalıcı olarak silindi.</value>
+  </data>
+  <data name="{0} {1} is released in feed {2}." xml:space="preserve">
+    <value>{0} {1}, {2} akışında serbest bırakıldı.</value>
+  </data>
+  <data name="{0} {1} is restored to feed {2}." xml:space="preserve">
+    <value>{0} {1}, {2} akışına geri yüklendi.</value>
+  </data>
+  <data name="{0} {1} {2}? You can undo this later." xml:space="preserve">
+    <value>{1} {2}: {0}? Bunu daha sonra geri alabilirsiniz.</value>
+  </data>
+  <data name="{0} · a deleted feed" xml:space="preserve">
+    <value>{0} · silinmiş bir akış</value>
+  </data>
+  <data name="{0} · all feeds" xml:space="preserve">
+    <value>{0} · tüm akışlar</value>
+  </data>
+  <data name="{0} · Created {1} · Last used {2}" xml:space="preserve">
+    <value>{0} · Oluşturulma {1} · Son kullanım {2}</value>
+  </data>
+  <data name="{0}: uploading…" xml:space="preserve">
+    <value>{0}: yükleniyor…</value>
+  </data>
+  <data name="{0}: use your username and password with basic authentication." xml:space="preserve">
+    <value>{0}: kullanıcı adınızı ve parolanızı temel kimlik doğrulamayla kullanın.</value>
+  </data>
+  <data name="{0}: use your username with a personal access token (PAT) from My Tokens, or your password. Accounts without web sign-in get their token from an administrator." xml:space="preserve">
+    <value>{0}: kullanıcı adınızı, Belirteçlerim sayfasından alacağınız bir erişim belirteci (PAT) veya parolanızla birlikte kullanın. Web üzerinden oturum açamayan hesaplar belirteçlerini bir yöneticiden alır.</value>
   </data>
 </root>

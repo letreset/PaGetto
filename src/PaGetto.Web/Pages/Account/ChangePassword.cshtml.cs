@@ -6,9 +6,11 @@ using System.Threading.Tasks;
 using PaGetto.Core.Authentication;
 using PaGetto.Core.Configuration;
 using PaGetto.Core.Entities;
+using PaGetto.Web.Localization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 
 namespace PaGetto.Web.Pages.Account;
@@ -18,11 +20,13 @@ public class ChangePasswordModel : PageModel
 {
     private readonly IUserService _userService;
     private readonly IOptionsSnapshot<NugetAuthenticationOptions> _authOptions;
+    private readonly IStringLocalizer<UiText> _text;
 
-    public ChangePasswordModel(IUserService userService, IOptionsSnapshot<NugetAuthenticationOptions> authOptions)
+    public ChangePasswordModel(IUserService userService, IOptionsSnapshot<NugetAuthenticationOptions> authOptions, IStringLocalizer<UiText> text)
     {
         _userService = userService ?? throw new ArgumentNullException(nameof(userService));
         _authOptions = authOptions ?? throw new ArgumentNullException(nameof(authOptions));
+        _text = text ?? throw new ArgumentNullException(nameof(text));
     }
 
     public int MinPasswordLength => _authOptions.Value.MinPasswordLength;
@@ -78,19 +82,19 @@ public class ChangePasswordModel : PageModel
         if (!IsLocalAccount) return Page();
 
         if (NewPassword?.Length < MinPasswordLength)
-            ModelState.AddModelError(nameof(NewPassword), $"Password must be at least {MinPasswordLength} characters.");
+            ModelState.AddModelError(nameof(NewPassword), _text["Password must be at least {0} characters.", MinPasswordLength]);
 
         if (!ModelState.IsValid) return Page();
 
         if (!await _userService.VerifyPasswordAsync(user, CurrentPassword))
         {
-            ErrorMessage = "The current password is incorrect.";
+            ErrorMessage = _text["The current password is incorrect."];
             return Page();
         }
 
         if (string.Equals(CurrentPassword, NewPassword, StringComparison.Ordinal))
         {
-            ErrorMessage = "The new password must be different from the current one.";
+            ErrorMessage = _text["The new password must be different from the current one."];
             return Page();
         }
 
@@ -103,7 +107,7 @@ public class ChangePasswordModel : PageModel
                 : RedirectToPage("/Index");
         }
 
-        SuccessMessage = "Your password has been changed.";
+        SuccessMessage = _text["Your password has been changed."];
         return RedirectToPage();
     }
 

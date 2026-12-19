@@ -6,8 +6,10 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Localization;
 using PaGetto.Core.Authentication;
 using PaGetto.Core.Quarantine;
+using PaGetto.Web.Localization;
 
 namespace PaGetto.Web.Pages.Admin;
 
@@ -19,11 +21,13 @@ public class QuarantineModel : PageModel
 {
     private readonly QuarantineService _quarantine;
     private readonly IUserService _userService;
+    private readonly IStringLocalizer<UiText> _text;
 
-    public QuarantineModel(QuarantineService quarantine, IUserService userService)
+    public QuarantineModel(QuarantineService quarantine, IUserService userService, IStringLocalizer<UiText> text)
     {
         _quarantine = quarantine ?? throw new ArgumentNullException(nameof(quarantine));
         _userService = userService ?? throw new ArgumentNullException(nameof(userService));
+        _text = text ?? throw new ArgumentNullException(nameof(text));
     }
 
     public IReadOnlyList<QuarantinedVersion> Versions { get; private set; } = [];
@@ -47,7 +51,7 @@ public class QuarantineModel : PageModel
         var released = await _quarantine.ReleaseAsync(isNuGet, key, User.Identity?.Name, cancellationToken);
         if (released != null)
         {
-            SuccessMessage = $"{released.Name} {released.Version} is released in feed {released.Feed.Name}.";
+            SuccessMessage = _text["{0} {1} is released in feed {2}.", released.Name, released.Version, released.Feed.Name];
         }
 
         Versions = await _quarantine.ListAsync(cancellationToken);
@@ -62,7 +66,7 @@ public class QuarantineModel : PageModel
         var deleted = await _quarantine.DeleteAsync(isNuGet, key, User.Identity?.Name, cancellationToken);
         if (deleted != null)
         {
-            SuccessMessage = $"{deleted.Name} {deleted.Version} is deleted from feed {deleted.Feed.Name}.";
+            SuccessMessage = _text["{0} {1} is deleted from feed {2}.", deleted.Name, deleted.Version, deleted.Feed.Name];
         }
 
         Versions = await _quarantine.ListAsync(cancellationToken);

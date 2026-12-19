@@ -9,10 +9,12 @@ using PaGetto.Core.Authentication;
 using PaGetto.Core.Configuration;
 using PaGetto.Core.Entities;
 using PaGetto.Web.Audit;
+using PaGetto.Web.Localization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 
 namespace PaGetto.Web.Pages.Admin;
@@ -25,19 +27,22 @@ public class AccountsModel : PageModel
     private readonly ITokenService _tokenService;
     private readonly IOptionsSnapshot<NugetAuthenticationOptions> _authOptions;
     private readonly WebAuditLog _audit;
+    private readonly IStringLocalizer<UiText> _text;
 
     public AccountsModel(
         IUserService userService,
         IGroupService groupService,
         ITokenService tokenService,
         IOptionsSnapshot<NugetAuthenticationOptions> authOptions,
-        WebAuditLog audit)
+        WebAuditLog audit,
+        IStringLocalizer<UiText> text)
     {
         _userService = userService ?? throw new ArgumentNullException(nameof(userService));
         _groupService = groupService ?? throw new ArgumentNullException(nameof(groupService));
         _tokenService = tokenService ?? throw new ArgumentNullException(nameof(tokenService));
         _authOptions = authOptions ?? throw new ArgumentNullException(nameof(authOptions));
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
+        _text = text ?? throw new ArgumentNullException(nameof(text));
     }
 
     public List<User> Users { get; set; } = new();
@@ -100,12 +105,12 @@ public class AccountsModel : PageModel
     private async Task<string> CheckKeepsAdminAccessAsync(Guid userId, CancellationToken cancellationToken)
     {
         if (userId == GetUserId())
-            return "You can't take away your own administrator access. Ask another administrator.";
+            return _text["You can't take away your own administrator access. Ask another administrator."];
 
         var users = await _userService.GetAllUsersAsync(cancellationToken);
         var target = users.FirstOrDefault(u => u.Id == userId);
         if (target != null && IsActiveAdmin(target) && users.Count(IsActiveAdmin) == 1)
-            return $"'{target.Username}' is the last enabled administrator.";
+            return _text["'{0}' is the last enabled administrator.", target.Username];
 
         return null;
     }
@@ -171,7 +176,7 @@ public class AccountsModel : PageModel
             return RedirectToPage("/Index");
 
         if (NewPassword?.Length < MinPasswordLength)
-            ModelState.AddModelError(nameof(NewPassword), $"Password must be at least {MinPasswordLength} characters.");
+            ModelState.AddModelError(nameof(NewPassword), _text["Password must be at least {0} characters.", MinPasswordLength]);
 
         if (!ModelState.IsValid)
         {
@@ -182,7 +187,7 @@ public class AccountsModel : PageModel
         var existing = await _userService.FindByUsernameAsync(NewUsername, cancellationToken);
         if (existing != null)
         {
-            ErrorMessage = $"Username '{NewUsername}' already exists.";
+            ErrorMessage = _text["Username '{0}' already exists.", NewUsername];
             await LoadUsersAndGroupsAsync(cancellationToken);
             return Page();
         }
@@ -197,7 +202,7 @@ public class AccountsModel : PageModel
             cancellationToken);
 
         await _audit.AdminAsync(HttpContext, "account_created", NewUsername, $"web_sign_in={NewCanLoginToUI}");
-        SuccessMessage = $"Account '{NewUsername}' created successfully.";
+        SuccessMessage = _text["Account '{0}' created successfully.", NewUsername];
         await LoadUsersAndGroupsAsync(cancellationToken);
         return Page();
     }
@@ -217,7 +222,7 @@ public class AccountsModel : PageModel
 
         await _userService.SetEnabledAsync(userId, !isEnabled, cancellationToken);
         var username = await AuditAsync(isEnabled ? "account_disabled" : "account_enabled", userId, cancellationToken);
-        ToastMessage = isEnabled ? $"Account '{username}' disabled." : $"Account '{username}' enabled.";
+        ToastMessage = isEnabled ? _text["Account '{0}' disabled.", username] : _text["Account '{0}' enabled.", username];
 
         return RedirectToPage();
     }
@@ -237,7 +242,7 @@ public class AccountsModel : PageModel
 
         await _userService.SetCanLoginToUIAsync(userId, !canLoginToUI, cancellationToken);
         var username = await AuditAsync(canLoginToUI ? "account_web_access_revoked" : "account_web_access_granted", userId, cancellationToken);
-        ToastMessage = canLoginToUI ? $"Web sign-in disabled for '{username}'." : $"Web sign-in allowed for '{username}'.";
+        ToastMessage = canLoginToUI ? _text["Web sign-in disabled for '{0}'.", username] : _text["Web sign-in allowed for '{0}'.", username];
 
         return RedirectToPage();
     }
@@ -255,7 +260,7 @@ public class AccountsModel : PageModel
         var user = await _userService.FindByIdAsync(userId, cancellationToken);
         if (user == null || user.AuthProvider != AuthProvider.Local)
         {
-            ErrorMessage = "Administrator rights can only be changed here for local accounts.";
+            ErrorMessage = _text["Administrator rights can only be changed here for local accounts."];
             await LoadUsersAndGroupsAsync(cancellationToken);
             return Page();
         }
@@ -269,7 +274,7 @@ public class AccountsModel : PageModel
 
         await _userService.SetAdminAsync(userId, !isAdmin, cancellationToken);
         await _audit.AdminAsync(HttpContext, isAdmin ? "account_admin_revoked" : "account_admin_granted", user.Username);
-        ToastMessage = isAdmin ? $"Administrator role removed from '{user.Username}'." : $"'{user.Username}' is now an administrator.";
+        ToastMessage = isAdmin ? _text["Administrator role removed from '{0}'.", user.Username] : _text["'{0}' is now an administrator.", user.Username];
 
         return RedirectToPage();
     }
@@ -294,7 +299,7 @@ public class AccountsModel : PageModel
         {
             var existing = await _userService.FindByUsernameAsync(username, cancellationToken);
             if (existing != null && existing.Id != userId)
-                error = $"Username '{username}' already exists.";
+                error = _text["Username '{0}' already exists.", username];
         }
 
         if (error != null)
@@ -312,7 +317,7 @@ public class AccountsModel : PageModel
 
         await _audit.AdminAsync(HttpContext, "account_updated", username,
             previousUsername == username ? null : $"previous_username={previousUsername}");
-        ToastMessage = $"Account '{username}' updated.";
+        ToastMessage = _text["Account '{0}' updated.", username];
 
         return RedirectToPage();
     }
@@ -320,23 +325,23 @@ public class AccountsModel : PageModel
     // The column lengths of Users.Username, DisplayName and Email.
     private const int MaxAccountFieldLength = 256;
 
-    private static string ValidateAccountEdit(User user, string username, string displayName, string email)
+    private string ValidateAccountEdit(User user, string username, string displayName, string email)
     {
         if (user == null || user.AuthProvider != AuthProvider.Local)
-            return "Only local accounts can be edited here. Single sign-on accounts take their name and email from the sign-in provider.";
+            return _text["Only local accounts can be edited here. Single sign-on accounts take their name and email from the sign-in provider."];
 
         if (string.IsNullOrEmpty(username))
-            return "Username is required.";
+            return _text["Username is required."];
 
         if (username.Length > MaxAccountFieldLength)
-            return $"Username must be at most {MaxAccountFieldLength} characters.";
+            return _text["Username must be at most {0} characters.", MaxAccountFieldLength];
 
         if (displayName?.Length > MaxAccountFieldLength)
-            return $"Display name must be at most {MaxAccountFieldLength} characters.";
+            return _text["Display name must be at most {0} characters.", MaxAccountFieldLength];
 
         if (!string.IsNullOrEmpty(email)
             && (email.Length > MaxAccountFieldLength || !new EmailAddressAttribute().IsValid(email)))
-            return "Enter a valid email address.";
+            return _text["Enter a valid email address."];
 
         return null;
     }
@@ -348,7 +353,7 @@ public class AccountsModel : PageModel
 
         await _userService.ResetFailedLoginCountAsync(userId, cancellationToken);
         var username = await AuditAsync("account_unlocked", userId, cancellationToken);
-        ToastMessage = $"Account '{username}' unlocked.";
+        ToastMessage = _text["Account '{0}' unlocked.", username];
 
         return RedirectToPage();
     }
@@ -361,7 +366,7 @@ public class AccountsModel : PageModel
 
         if (string.IsNullOrEmpty(newPassword) || newPassword.Length < MinPasswordLength)
         {
-            ErrorMessage = $"Password must be at least {MinPasswordLength} characters.";
+            ErrorMessage = _text["Password must be at least {0} characters.", MinPasswordLength];
             await LoadUsersAndGroupsAsync(cancellationToken);
             return Page();
         }
@@ -369,7 +374,7 @@ public class AccountsModel : PageModel
         var user = await _userService.FindByIdAsync(userId, cancellationToken);
         if (user == null || user.AuthProvider != AuthProvider.Local)
         {
-            ErrorMessage = "Passwords can only be reset for local accounts.";
+            ErrorMessage = _text["Passwords can only be reset for local accounts."];
             await LoadUsersAndGroupsAsync(cancellationToken);
             return Page();
         }
@@ -380,7 +385,7 @@ public class AccountsModel : PageModel
         await _userService.ResetFailedLoginCountAsync(userId, cancellationToken);
         await _audit.AdminAsync(HttpContext, "account_password_reset", user.Username);
 
-        SuccessMessage = $"Password of '{user.Username}' reset successfully.";
+        SuccessMessage = _text["Password of '{0}' reset successfully.", user.Username];
         await LoadUsersAndGroupsAsync(cancellationToken);
         return Page();
     }
@@ -394,14 +399,14 @@ public class AccountsModel : PageModel
         var user = await _userService.FindByIdAsync(userId, cancellationToken);
         if (user == null)
         {
-            ErrorMessage = "User not found.";
+            ErrorMessage = _text["User not found."];
             await LoadUsersAndGroupsAsync(cancellationToken);
             return Page();
         }
 
         if (user.IsEnabled)
         {
-            ErrorMessage = "Cannot delete an enabled account. Disable the account first.";
+            ErrorMessage = _text["Cannot delete an enabled account. Disable the account first."];
             await LoadUsersAndGroupsAsync(cancellationToken);
             return Page();
         }
@@ -410,7 +415,7 @@ public class AccountsModel : PageModel
         await _userService.DeleteUserAsync(userId, cancellationToken);
         await _audit.AdminAsync(HttpContext, "account_deleted", username);
 
-        SuccessMessage = $"Account '{username}' has been deleted.";
+        SuccessMessage = _text["Account '{0}' has been deleted.", username];
         await LoadUsersAndGroupsAsync(cancellationToken);
         return Page();
     }
@@ -428,14 +433,14 @@ public class AccountsModel : PageModel
         var user = await _userService.FindByIdAsync(userId, cancellationToken);
         if (user == null || user.AuthProvider != AuthProvider.Local)
         {
-            ErrorMessage = "Tokens can only be created here for local accounts.";
+            ErrorMessage = _text["Tokens can only be created here for local accounts."];
             await LoadUsersAndGroupsAsync(cancellationToken);
             return Page();
         }
 
         if (string.IsNullOrWhiteSpace(tokenName))
         {
-            ErrorMessage = "Token name is required.";
+            ErrorMessage = _text["Token name is required."];
             await LoadUsersAndGroupsAsync(cancellationToken);
             return Page();
         }
@@ -447,7 +452,7 @@ public class AccountsModel : PageModel
                 userId, tokenName.Trim(), DateTime.UtcNow.AddDays(days), cancellationToken);
             NewTokenPlaintext = result.PlaintextToken;
             await _audit.AdminAsync(HttpContext, "account_token_created", user.Username, $"token={result.Token.TokenPrefix} expires={result.Token.ExpiresAtUtc:yyyy-MM-dd}");
-            SuccessMessage = $"Token '{result.Token.Name}' created for '{user.Username}'. Copy it now, it is shown only once.";
+            SuccessMessage = _text["Token '{0}' created for '{1}'. Copy it now, it is shown only once.", result.Token.Name, user.Username];
         }
         catch (ArgumentException ex)
         {

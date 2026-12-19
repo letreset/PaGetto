@@ -1,4 +1,5 @@
 @page
+@using System.Text.Encodings.Web
 @model UploadModel
 @using PaGetto.Core
 @using PaGetto.Core.Configuration
@@ -9,7 +10,7 @@
 @inject IFeedContext FeedContext
 
 @{
-    ViewData["Title"] = "Upload · " + FeedContext.CurrentFeed.Name;
+    ViewData["Title"] = T.GetString("Upload · {0}", FeedContext.CurrentFeed.Name).Value;
 
     var baseUrl = Url.PageLink("/Index");
     var publishUrl = URL.GetPackagePublishResourceUrl();
@@ -19,7 +20,7 @@
     var ssoName = AuthOptions.Value.SingleSignOnName;
     var hasSso = ssoName != null;
     var hasLocal = authMode is AuthenticationMode.Local or AuthenticationMode.Hybrid;
-    var passwordAccounts = AuthOptions.Value.IsLdapEnabled ? $"Local and {AuthOptions.Value.Ldap.DisplayName} accounts" : "Local accounts";
+    var passwordAccounts = AuthOptions.Value.IsLdapEnabled ? T.GetString("Local and {0} accounts", AuthOptions.Value.Ldap.DisplayName).Value : T.GetString("Local accounts").Value;
     var requiresAuth = authMode != AuthenticationMode.Legacy;
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
 }
@@ -27,19 +28,19 @@
 @if (requiresAuth && !isAuthenticated)
 {
     // Generic on purpose: anonymous visitors must not learn feed or package names.
-    ViewData["Title"] = "Sign in required";
+    ViewData["Title"] = T.GetString("Sign in required").Value;
     <div class="bgt-message">
-        <h2>Sign in required</h2>
-        <p>You need to sign in to view upload instructions.</p>
-        <a asp-page="/Login" class="btn btn-primary">Sign in</a>
+        <h2>@T["Sign in required"]</h2>
+        <p>@T["You need to sign in to view upload instructions."]</p>
+        <a asp-page="/Login" class="btn btn-primary">@T["Sign in"]</a>
     </div>
     return;
 }
 
 <div class="bgt-narrow bgt-stack">
     <div>
-        <h1>Upload</h1>
-        <p class="bgt-lead">Upload a package from your browser, or push it with a client using the service index below.</p>
+        <h1>@T["Upload"]</h1>
+        <p class="bgt-lead">@T["Upload a package from your browser, or push it with a client using the service index below."]</p>
     </div>
 
     @if (Model.IsReadOnly)
@@ -47,8 +48,8 @@
         <div class="bgt-callout">
             <icon name="info" size="18" />
             <div>
-                <div class="bgt-callout-title">Read-only feed</div>
-                <div class="bgt-callout-body"><p>@FeedContext.CurrentFeed.Name doesn't accept new packages.</p></div>
+                <div class="bgt-callout-title">@T["Read-only feed"]</div>
+                <div class="bgt-callout-body"><p>@T["{0} doesn't accept new packages.", FeedContext.CurrentFeed.Name]</p></div>
             </div>
         </div>
     }
@@ -63,20 +64,20 @@
              data-max-size="@Model.MaxPackageSizeMiB.ToSizeLimit()"
              data-api-key-required="@(Model.ApiKeyRequired ? "true" : "false")"
              x-data="pagettoUploader($el)">
-            <h2 class="bgt-card-head m-0">Upload from browser</h2>
+            <h2 class="bgt-card-head m-0">@T["Upload from browser"]</h2>
             <div class="bgt-card-body bgt-stack">
                 <label class="bgt-drop" x-bind:class="{ 'bgt-drop-active': dragging }"
                        @@dragover.prevent="dragging = true" @@dragleave.prevent="dragging = false" @@drop.prevent="drop($event)">
                     <input type="file" class="visually-hidden" accept=".nupkg,.snupkg" multiple @@change="pick($event)" />
                     <icon name="arrow-up" size="20" />
-                    <span>Drop .nupkg or .snupkg files here, or <span class="bgt-drop-link">browse</span></span>
-                    <span class="bgt-drop-hint">Up to @Model.MaxPackageSizeMiB.ToSizeLimit() per file</span>
+                    <span>@T["Drop .nupkg or .snupkg files here, or <span class=\"bgt-drop-link\">browse</span>"]</span>
+                    <span class="bgt-drop-hint">@T["Up to {0} per file", Model.MaxPackageSizeMiB.ToSizeLimit()]</span>
                 </label>
 
                 @if (Model.ApiKeyRequired)
                 {
                     <div>
-                        <label class="form-label" for="upload-api-key">API key</label>
+                        <label class="form-label" for="upload-api-key">@T["API key"]</label>
                         <input id="upload-api-key" type="password" class="form-control" autocomplete="off" x-model="apiKey" />
                     </div>
                 }
@@ -89,9 +90,9 @@
                                     <span><strong x-text="item.metadata.id"></strong> <span class="bgt-version" x-text="item.metadata.version"></span></span>
                                 </template>
                                 <template x-if="!item.metadata"><strong x-text="item.name"></strong></template>
-                                <span class="bgt-pill" x-show="item.kind === 'symbol'">Symbols</span>
+                                <span class="bgt-pill" x-show="item.kind === 'symbol'">@T["Symbols"]</span>
                             </div>
-                            <button type="button" class="bgt-upload-remove" title="Remove" aria-label="Remove" x-show="item.state !== 'uploading'" @@click="remove(item)">
+                            <button type="button" class="bgt-upload-remove" title="@T["Remove"]" aria-label="@T["Remove"]" x-show="item.state !== 'uploading'" @@click="remove(item)">
                                 <icon name="x" size="13" />
                             </button>
                         </div>
@@ -99,17 +100,17 @@
 
                         <template x-if="item.metadata && item.state !== 'published'">
                             <dl class="bgt-upload-meta">
-                                <template x-if="item.metadata.authors"><div><dt>Authors</dt><dd x-text="item.metadata.authors"></dd></div></template>
-                                <template x-if="item.metadata.license"><div><dt>License</dt><dd x-text="item.metadata.license"></dd></div></template>
-                                <template x-if="item.metadata.description"><div><dt>Description</dt><dd class="bgt-upload-clamp" x-text="item.metadata.description"></dd></div></template>
+                                <template x-if="item.metadata.authors"><div><dt>@T["Authors"]</dt><dd x-text="item.metadata.authors"></dd></div></template>
+                                <template x-if="item.metadata.license"><div><dt>@T["License"]</dt><dd x-text="item.metadata.license"></dd></div></template>
+                                <template x-if="item.metadata.description"><div><dt>@T["Description"]</dt><dd class="bgt-upload-clamp" x-text="item.metadata.description"></dd></div></template>
                                 <template x-if="item.metadata.dependencyGroups.length > 0">
                                     <div>
-                                        <dt>Dependencies</dt>
+                                        <dt>@T["Dependencies"]</dt>
                                         <dd>
                                             <template x-for="group in item.metadata.dependencyGroups" :key="group.framework">
                                                 <div class="bgt-upload-deps">
                                                     <span class="bgt-fw" x-text="group.framework"></span>
-                                                    <span x-text="group.items.length === 0 ? 'No dependencies' : group.items.map(d => d.id + (d.range ? ' ' + d.range : '')).join(', ')"></span>
+                                                    <span x-text="group.items.length === 0 ? '@JavaScriptEncoder.Default.Encode(T.GetString("No dependencies").Value)' : group.items.map(d => d.id + (d.range ? ' ' + d.range : '')).join(', ')"></span>
                                                 </div>
                                             </template>
                                         </dd>
@@ -123,27 +124,27 @@
                         </div>
                         <div class="bgt-upload-note" x-show="item.note" x-bind:class="'bgt-upload-note-' + item.noteLevel">
                             <span x-text="item.note"></span>
-                            <template x-if="item.url"><a x-bind:href="item.url">View package</a></template>
+                            <template x-if="item.url"><a x-bind:href="item.url">@T["View package"]</a></template>
                         </div>
                     </div>
                 </template>
 
                 <div class="bgt-form-actions" x-show="items.length > 0">
                     <button type="button" class="btn btn-primary" x-bind:disabled="!canUpload" @@click="upload()">
-                        <span x-text="busy ? 'Uploading…' : 'Upload'"></span>
+                        <span x-text="busy ? '@JavaScriptEncoder.Default.Encode(T.GetString("Uploading…").Value)' : '@JavaScriptEncoder.Default.Encode(T.GetString("Upload").Value)'"></span>
                     </button>
-                    <button type="button" class="btn btn-outline-secondary" x-show="hasFinished && !busy" @@click="clearFinished()">Clear finished</button>
+                    <button type="button" class="btn btn-outline-secondary" x-show="hasFinished && !busy" @@click="clearFinished()">@T["Clear finished"]</button>
                 </div>
             </div>
         </div>
     }
 
     <div class="bgt-card bgt-card-body" style="padding: 16px">
-        <div class="form-label" style="margin-bottom: 8px">Service index · @FeedContext.CurrentFeed.Name</div>
+        <div class="form-label" style="margin-bottom: 8px">@T["Service index · {0}", FeedContext.CurrentFeed.Name]</div>
         <div class="bgt-cmd bgt-cmd-value">
             <code id="feed-service-index-url">@serviceIndexUrl</code>
-            <button type="button" class="bgt-cmd-btn" title="Copy feed URL" data-copy-target="#feed-service-index-url">
-                <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+            <button type="button" class="bgt-cmd-btn" title="@T["Copy feed URL"]" data-copy-target="#feed-service-index-url">
+                <icon name="copy" size="13" /><span class="bgt-copy-label">@T["Copy"]</span>
             </button>
         </div>
     </div>
@@ -153,20 +154,20 @@
         <div class="bgt-callout">
             <icon name="lock" size="18" />
             <div>
-                <div class="bgt-callout-title">Authentication required</div>
+                <div class="bgt-callout-title">@T["Authentication required"]</div>
                 <div class="bgt-callout-body">
                     @if (hasSso && hasLocal)
                     {
-                        <p>@ssoName users: sign in to the web UI to generate a personal access token (PAT), then use it as the API key.</p>
-                        <p>@passwordAccounts: use your username and password with basic authentication.</p>
+                        <p>@T["{0} users: sign in to the web UI to generate a personal access token (PAT), then use it as the API key.", ssoName]</p>
+                        <p>@T["{0}: use your username and password with basic authentication.", passwordAccounts]</p>
                     }
                     else if (hasSso)
                     {
-                        <p>Sign in with your @ssoName account to generate a personal access token (PAT), then use it as the API key when pushing packages.</p>
+                        <p>@T["Sign in with your {0} account to generate a personal access token (PAT), then use it as the API key when pushing packages.", ssoName]</p>
                     }
                     else
                     {
-                        <p>Use your local account username and password with basic authentication when pushing packages.</p>
+                        <p>@T["Use your local account username and password with basic authentication when pushing packages."]</p>
                     }
                 </div>
             </div>
@@ -174,7 +175,7 @@
     }
 
     <div class="bgt-card bgt-card-clip bgt-cmd-card" x-data="{ tabs: tabs, active: tabs[0] }">
-        <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="Client">
+        <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="@T["Client"]">
             <template x-for="tab in tabs" :key="tab.name">
                 <button type="button" class="bgt-tab" role="tab" x-bind:class="{ active: active.name === tab.name }"
                         x-bind:aria-selected="active.name === tab.name" x-text="tab.name" @@click="active = tab"></button>
@@ -183,12 +184,12 @@
         <div class="bgt-cmd">
             <code x-text="active.content.join('\n')"></code>
             <button type="button" class="bgt-cmd-btn" @@click="window.pagetto.copy(active.content.join('\n'), $el)">
-                <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+                <icon name="copy" size="13" /><span class="bgt-copy-label">@T["Copy"]</span>
             </button>
         </div>
         <div class="bgt-card-foot">
-            For more information, see the
-            <a target="_blank" rel="noopener noreferrer" x-bind:href="active.documentation" x-text="`${active.name} documentation ↗`"></a>
+            @T["For more information, see the"]
+            <a target="_blank" rel="noopener noreferrer" x-bind:href="active.documentation" x-text="'@JavaScriptEncoder.Default.Encode(T.GetString("{0} documentation ↗", "{0}").Value)'.replace('{0}', active.name)"></a>
         </div>
     </div>
 </div>

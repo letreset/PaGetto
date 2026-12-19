@@ -10,8 +10,8 @@
 @if (targets.Count > 0)
 {
     <div class="bgt-card bgt-side-card">
-        <div class="bgt-card-label">Promote</div>
-        <p class="mb-2">Copy or move this version to another feed, with its content unchanged.</p>
-        <a class="btn btn-secondary btn-sm" asp-page="/Promote" asp-route-id="@Model.Id" asp-route-version="@Model.Version">Promote @Model.Version</a>
+        <div class="bgt-card-label">@T["Promote"]</div>
+        <p class="mb-2">@T["Copy or move this version to another feed, with its content unchanged."]</p>
+        <a class="btn btn-secondary btn-sm" asp-page="/Promote" asp-route-id="@Model.Id" asp-route-version="@Model.Version">@T["Promote {0}", Model.Version]</a>
     </div>
 }

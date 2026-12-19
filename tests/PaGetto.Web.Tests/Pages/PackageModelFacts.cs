@@ -17,6 +17,7 @@ using PaGetto.Core.Search;
 using PaGetto.Core.Vulnerabilities;
 using PaGetto.Web.Audit;
 using PaGetto.Web.Tests.Audit;
+using PaGetto.Web.Tests.Localization;
 using PaGetto.Web.Pages;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -77,7 +78,8 @@ public class PackageModelFacts
             TestWebAuditLog.Create(_auditLogger.Object),
             authOptions.Object,
             _time.Object,
-            new Mock<IVulnerabilityService>().Object);
+            new Mock<IVulnerabilityService>().Object,
+            new EnglishUiText());
 
         _search
             .Setup(s => s.FindDependentsAsync(It.IsAny<Guid>(), "testpackage", _cancellation))
@@ -578,7 +580,7 @@ public class PackageModelFacts
 
         var target = new PackageModel(
             _packages.Object, _content.Object, _search.Object, _url.Object,
-            _feedContext.Object, permissions.Object, new Mock<IPackageDeletionService>().Object, _feedSettings.Object, TestWebAuditLog.Create(_auditLogger.Object), authOptions.Object, _time.Object, new Mock<IVulnerabilityService>().Object);
+            _feedContext.Object, permissions.Object, new Mock<IPackageDeletionService>().Object, _feedSettings.Object, TestWebAuditLog.Create(_auditLogger.Object), authOptions.Object, _time.Object, new Mock<IVulnerabilityService>().Object, new EnglishUiText());
 
         var principal = new ClaimsPrincipal(new ClaimsIdentity(
             new[] { new Claim(ClaimTypes.NameIdentifier, Guid.NewGuid().ToString()) }, "TestAuth"));
@@ -692,7 +694,7 @@ public class PackageModelFacts
         var deletion = new Mock<IPackageDeletionService>();
         var target = new PackageModel(
             _packages.Object, _content.Object, _search.Object, _url.Object,
-            _feedContext.Object, permissions.Object, deletion.Object, _feedSettings.Object, TestWebAuditLog.Create(_auditLogger.Object), authOptions.Object, _time.Object, new Mock<IVulnerabilityService>().Object);
+            _feedContext.Object, permissions.Object, deletion.Object, _feedSettings.Object, TestWebAuditLog.Create(_auditLogger.Object), authOptions.Object, _time.Object, new Mock<IVulnerabilityService>().Object, new EnglishUiText());
 
         var principal = new ClaimsPrincipal(new ClaimsIdentity(
             new[] { new Claim(ClaimTypes.NameIdentifier, Guid.NewGuid().ToString()) }, "TestAuth"));

@@ -12,9 +12,11 @@ using PaGetto.Core.Feeds;
 using PaGetto.Core.Replication;
 using PaGetto.Core.Retention;
 using PaGetto.Web.Audit;
+using PaGetto.Web.Localization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 
 namespace PaGetto.Web.Pages.Admin;
@@ -29,6 +31,7 @@ public class FeedSettingsModel : PageModel
     private readonly RetentionCleaner _retention;
     private readonly FeedReplicator _replicator;
     private readonly ReplicationTrigger _replicationTrigger;
+    private readonly IStringLocalizer<UiText> _text;
 
     public FeedSettingsModel(
         IFeedService feedService,
@@ -38,7 +41,8 @@ public class FeedSettingsModel : PageModel
         IFeedStorageUsageService storageUsage,
         RetentionCleaner retention,
         FeedReplicator replicator,
-        ReplicationTrigger replicationTrigger)
+        ReplicationTrigger replicationTrigger,
+        IStringLocalizer<UiText> text)
     {
         _feedService = feedService ?? throw new ArgumentNullException(nameof(feedService));
         _userService = userService ?? throw new ArgumentNullException(nameof(userService));
@@ -47,6 +51,7 @@ public class FeedSettingsModel : PageModel
         _retention = retention ?? throw new ArgumentNullException(nameof(retention));
         _replicator = replicator ?? throw new ArgumentNullException(nameof(replicator));
         _replicationTrigger = replicationTrigger ?? throw new ArgumentNullException(nameof(replicationTrigger));
+        _text = text ?? throw new ArgumentNullException(nameof(text));
         GlobalOptions = options?.Value ?? throw new ArgumentNullException(nameof(options));
     }
 
@@ -353,19 +358,19 @@ public class FeedSettingsModel : PageModel
         }
     }
 
-    private static bool TryValidateMirror(MirrorInput input, int position, out string error)
+    private bool TryValidateMirror(MirrorInput input, int position, out string error)
     {
         if (!Uri.TryCreate(input.PackageSource?.Trim(), UriKind.Absolute, out var uri)
             || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
         {
-            error = $"Mirror {position}: the package source must be an absolute http(s) URL.";
+            error = _text["Mirror {0}: the package source must be an absolute http(s) URL.", position];
             return false;
         }
 
         if (!string.IsNullOrWhiteSpace(input.AuthCustomHeaders)
             && !TryValidateCustomHeaders(input.AuthCustomHeaders.Trim(), out var headersError))
         {
-            error = $"Mirror {position}: {headersError}";
+            error = _text["Mirror {0}: {1}", position, headersError];
             return false;
         }
 
@@ -479,7 +484,7 @@ public class FeedSettingsModel : PageModel
         "Connection", "Upgrade", "Proxy-Authorization", "Set-Cookie"
     };
 
-    private static bool TryValidateCustomHeaders(string json, out string error)
+    private bool TryValidateCustomHeaders(string json, out string error)
     {
         Dictionary<string, string> headers;
         try
@@ -488,13 +493,13 @@ public class FeedSettingsModel : PageModel
         }
         catch (JsonException)
         {
-            error = "Custom headers must be valid JSON (e.g. {\"X-My-Header\": \"value\"}).";
+            error = _text["Custom headers must be valid JSON (e.g. {0}).", "{\"X-My-Header\": \"value\"}"];
             return false;
         }
 
         if (headers == null)
         {
-            error = "Custom headers must be a JSON object.";
+            error = _text["Custom headers must be a JSON object."];
             return false;
         }
 
@@ -502,7 +507,7 @@ public class FeedSettingsModel : PageModel
         {
             if (_blockedHeaderNames.Contains(name))
             {
-                error = $"Custom headers may not include the security-sensitive header '{name}'.";
+                error = _text["Custom headers may not include the security-sensitive header '{0}'.", name];
                 return false;
             }
         }
@@ -550,7 +555,7 @@ public class FeedSettingsModel : PageModel
 
         if (string.IsNullOrWhiteSpace(Name) || Name.Length > 256)
         {
-            ErrorMessage = "Name is required and must be at most 256 characters.";
+            ErrorMessage = _text["Name is required and must be at most 256 characters."];
             return Page();
         }
 
@@ -571,7 +576,7 @@ public class FeedSettingsModel : PageModel
         var target = GroupCandidates.FirstOrDefault(f => f.Id == Feed.PushTargetFeedId)?.Slug ?? "none";
         await _audit.AdminAsync(HttpContext, "feed_settings_updated", Feed.Slug, $"members={GroupMemberIds.Distinct().Count()} push_target={target}");
 
-        SuccessMessage = "Settings saved.";
+        SuccessMessage = _text["Settings saved."];
         return Page();
     }
 
@@ -590,7 +595,7 @@ public class FeedSettingsModel : PageModel
 
         if (string.IsNullOrWhiteSpace(Name) || Name.Length > 256)
         {
-            ErrorMessage = "Name is required and must be at most 256 characters.";
+            ErrorMessage = _text["Name is required and must be at most 256 characters."];
             PopulateFromFeed(Feed);
             return Page();
         }
@@ -598,7 +603,7 @@ public class FeedSettingsModel : PageModel
         ValidateNumbers();
         if (!ModelState.IsValid)
         {
-            ErrorMessage = "Some settings are invalid, nothing was saved. See the messages next to the fields.";
+            ErrorMessage = _text["Some settings are invalid, nothing was saved. See the messages next to the fields."];
             SetSecretIndicators(Feed);
             return Page();
         }
@@ -663,7 +668,7 @@ public class FeedSettingsModel : PageModel
 
         await _audit.AdminAsync(HttpContext, "feed_settings_updated", Feed.Slug, $"mirrors={Feed.Mirrors.Count} replication={Feed.ReplicationMode?.ToString() ?? "none"}");
 
-        SuccessMessage = "Settings saved.";
+        SuccessMessage = _text["Settings saved."];
         PopulateFromFeed(Feed);
         return Page();
     }
@@ -686,7 +691,7 @@ public class FeedSettingsModel : PageModel
         ValidateNumbers();
         if (!ModelState.IsValid)
         {
-            ErrorMessage = "Some settings are invalid, nothing was previewed. See the messages next to the fields.";
+            ErrorMessage = _text["Some settings are invalid, nothing was previewed. See the messages next to the fields."];
             return Page();
         }
 
@@ -716,51 +721,51 @@ public class FeedSettingsModel : PageModel
     private void ValidateNumbers()
     {
         ValidateOverride(UseGlobalMaxSize, nameof(MaxPackageSizeMiB), MaxPackageSizeMiB, 1,
-            "The max package size must be at least 1 MiB.");
+            _text["The max package size must be at least 1 MiB."]);
         ValidateOverride(UseGlobalStorageQuota, nameof(StorageQuotaMiB), StorageQuotaMiB, 0,
-            "The storage quota must be 0 (no quota) or more MiB.");
+            _text["The storage quota must be 0 (no quota) or more MiB."]);
         ValidateOverride(UseGlobalRetentionMajor, nameof(RetentionMaxMajorVersions), RetentionMaxMajorVersions, 0,
-            "The number of major versions to keep must be 0 or more.");
+            _text["The number of major versions to keep must be 0 or more."]);
         ValidateOverride(UseGlobalRetentionMinor, nameof(RetentionMaxMinorVersions), RetentionMaxMinorVersions, 0,
-            "The number of minor versions to keep must be 0 or more.");
+            _text["The number of minor versions to keep must be 0 or more."]);
         ValidateOverride(UseGlobalRetentionPatch, nameof(RetentionMaxPatchVersions), RetentionMaxPatchVersions, 0,
-            "The number of patch versions to keep must be 0 or more.");
+            _text["The number of patch versions to keep must be 0 or more."]);
         ValidateOverride(UseGlobalRetentionPrerelease, nameof(RetentionMaxPrereleaseVersions), RetentionMaxPrereleaseVersions, 0,
-            "The number of prerelease versions to keep must be 0 or more.");
+            _text["The number of prerelease versions to keep must be 0 or more."]);
         ValidateOverride(UseGlobalListingCache, nameof(UpstreamListingCacheSeconds), UpstreamListingCacheSeconds, 0,
-            "The upstream listing cache duration must be 0 or more seconds.");
+            _text["The upstream listing cache duration must be 0 or more seconds."]);
         ValidateOverride(UseGlobalIndexCache, nameof(UpstreamIndexCacheSeconds), UpstreamIndexCacheSeconds, 0,
-            "The upstream index cache duration must be 0 or more seconds.");
+            _text["The upstream index cache duration must be 0 or more seconds."]);
         ValidateOverride(UseGlobalMirrorCacheRetention, nameof(MirrorCacheRetentionDays), MirrorCacheRetentionDays, 0,
-            "The days to keep unused mirrored versions must be 0 or more.");
+            _text["The days to keep unused mirrored versions must be 0 or more."]);
 
         if (!string.IsNullOrWhiteSpace(WebhookUrl)
             && (!Uri.TryCreate(WebhookUrl.Trim(), UriKind.Absolute, out var webhookUri)
                 || (webhookUri.Scheme != Uri.UriSchemeHttps && webhookUri.Scheme != Uri.UriSchemeHttp)))
         {
-            ModelState.AddModelError(nameof(WebhookUrl), "The webhook URL must be an absolute http or https URL.");
+            ModelState.AddModelError(nameof(WebhookUrl), _text["The webhook URL must be an absolute http or https URL."]);
         }
 
         ValidateOverride(ReplicationMode == null, nameof(ReplicationIntervalMinutes), ReplicationIntervalMinutes, 1,
-            "The interval must be at least 1 minute, or empty for the default.");
+            _text["The interval must be at least 1 minute, or empty for the default."]);
         if (ReplicationMode != null
             && (!Uri.TryCreate(ReplicationUrl?.Trim(), UriKind.Absolute, out var replicationUri)
                 || (replicationUri.Scheme != Uri.UriSchemeHttps && replicationUri.Scheme != Uri.UriSchemeHttp)
                 || replicationUri.Query.Length + replicationUri.Fragment.Length > 0))
         {
-            ModelState.AddModelError(nameof(ReplicationUrl), "The other feed's URL must be an absolute http or https URL.");
+            ModelState.AddModelError(nameof(ReplicationUrl), _text["The other feed's URL must be an absolute http or https URL."]);
         }
 
         for (var i = 0; i < Mirrors.Count; i++)
         {
             ValidateOverride(false, $"{nameof(Mirrors)}[{i}].{nameof(MirrorInput.DownloadTimeoutSeconds)}", Mirrors[i].DownloadTimeoutSeconds, 1,
-                $"Mirror {i + 1}: the download timeout must be at least 1 second, or empty for the default.");
+                _text["Mirror {0}: the download timeout must be at least 1 second, or empty for the default.", i + 1]);
 
             if (Mirrors[i].MaxRetries is < 0 or > MirrorOptions.MaxRetriesLimit)
             {
                 ModelState.AddModelError(
                     $"{nameof(Mirrors)}[{i}].{nameof(MirrorInput.MaxRetries)}",
-                    $"Mirror {i + 1}: the retries must be 0 to {MirrorOptions.MaxRetriesLimit}, or empty for the default.");
+                    _text["Mirror {0}: the retries must be 0 to {1}, or empty for the default.", i + 1, MirrorOptions.MaxRetriesLimit]);
             }
         }
     }

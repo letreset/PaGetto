@@ -40,13 +40,13 @@
     {
         new
         {
-            name = "Remote",
+            name = T.GetString("Remote").Value,
             content = remoteCommands.ToArray(),
             documentation = "https://docs.conan.io/2/reference/commands/remote.html",
         },
         new
         {
-            name = "Install",
+            name = T.GetString("Install").Value,
             content = new[]
             {
                 "# conanfile.txt",
@@ -63,7 +63,7 @@
         },
         new
         {
-            name = "Upload",
+            name = T.GetString("Upload").Value,
             content = new[]
             {
                 "conan create .",
@@ -81,16 +81,16 @@
 
 <div class="bgt-narrow bgt-stack">
     <div>
-        <h1>Connect</h1>
-        <p class="bgt-lead">Use this feed as a Conan 2 remote for C and C++ packages.</p>
+        <h1>@T["Connect"]</h1>
+        <p class="bgt-lead">@T["Use this feed as a Conan 2 remote for C and C++ packages."]</p>
     </div>
 
     <div class="bgt-card bgt-card-body" style="padding: 16px">
-        <div class="form-label" style="margin-bottom: 8px">Remote URL · @FeedContext.CurrentFeed.Name</div>
+        <div class="form-label" style="margin-bottom: 8px">@T["Remote URL · {0}", FeedContext.CurrentFeed.Name]</div>
         <div class="bgt-cmd bgt-cmd-value">
             <code id="feed-remote-url">@remoteUrl</code>
-            <button type="button" class="bgt-cmd-btn" title="Copy remote URL" data-copy-target="#feed-remote-url">
-                <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+            <button type="button" class="bgt-cmd-btn" title="@T["Copy remote URL"]" data-copy-target="#feed-remote-url">
+                <icon name="copy" size="13" /><span class="bgt-copy-label">@T["Copy"]</span>
             </button>
         </div>
     </div>
@@ -100,11 +100,11 @@
         <div class="bgt-callout">
             <icon name="lock" size="18" />
             <div>
-                <div class="bgt-callout-title">Authentication required</div>
+                <div class="bgt-callout-title">@T["Authentication required"]</div>
                 <div class="bgt-callout-body">
-                    <p>Conan signs in with your username and a personal access token (PAT) as the password, and keeps the token for this remote. Use your token in place of YOUR_TOKEN below. Accounts without web sign-in get their token from an administrator.</p>
+                    <p>@T["Conan signs in with your username and a personal access token (PAT) as the password, and keeps the token for this remote. Use your token in place of YOUR_TOKEN below. Accounts without web sign-in get their token from an administrator."]</p>
                 </div>
-                <a asp-page="/Account/Tokens" class="d-inline-block mt-2 fw-medium">Create a personal access token &rarr;</a>
+                <a asp-page="/Account/Tokens" class="d-inline-block mt-2 fw-medium">@T["Create a personal access token &rarr;"]</a>
             </div>
         </div>
     }
@@ -114,14 +114,14 @@
         <div class="bgt-callout">
             <icon name="info" size="18" />
             <div>
-                <div class="bgt-callout-title">This feed has no mirror</div>
-                <div class="bgt-callout-body"><p>It only serves recipes and binaries uploaded to it. Dependencies from ConanCenter still come from the conancenter remote; an administrator can add https://center2.conan.io as a mirror to get them through this feed.</p></div>
+                <div class="bgt-callout-title">@T["This feed has no mirror"]</div>
+                <div class="bgt-callout-body"><p>@T["It only serves recipes and binaries uploaded to it. Dependencies from ConanCenter still come from the conancenter remote; an administrator can add https://center2.conan.io as a mirror to get them through this feed."]</p></div>
             </div>
         </div>
     }
 
     <div class="bgt-card bgt-card-clip bgt-cmd-card" x-data="{ tabs: tabs, active: tabs[0] }">
-        <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="Client">
+        <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="@T["Client"]">
             <template x-for="tab in tabs" :key="tab.name">
                 <button type="button" class="bgt-tab" role="tab" x-bind:class="{ active: active.name === tab.name }"
                         x-bind:aria-selected="active.name === tab.name" x-text="tab.name" @@click="active = tab"></button>
@@ -130,12 +130,11 @@
         <div class="bgt-cmd">
             <code x-text="active.content.join('\n')"></code>
             <button type="button" class="bgt-cmd-btn" @@click="window.pagetto.copy(active.content.join('\n'), $el)">
-                <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+                <icon name="copy" size="13" /><span class="bgt-copy-label">@T["Copy"]</span>
             </button>
         </div>
         <div class="bgt-card-foot">
-            For more information, see the
-            <a target="_blank" rel="noopener noreferrer" x-bind:href="active.documentation">documentation &#x2197;</a>
+            @T["For more information, see the <a target=\"_blank\" rel=\"noopener noreferrer\" x-bind:href=\"active.documentation\">documentation &#x2197;</a>"]
         </div>
     </div>
 </div>

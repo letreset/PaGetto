@@ -16,7 +16,7 @@
 @inject PaGetto.Core.Feeds.IFeedContext FeedContext
 
 @{
-    ViewData["Title"] = "Stats · " + Model.FeedName;
+    ViewData["Title"] = T.GetString("Stats · {0}", Model.FeedName).Value;
     var requiresAuth = AuthOptions.Value.Mode != AuthenticationMode.Legacy;
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
 }
@@ -24,11 +24,11 @@
 @if (requiresAuth && !isAuthenticated)
 {
     // Generic on purpose: anonymous visitors must not learn feed or package names.
-    ViewData["Title"] = "Sign in required";
+    ViewData["Title"] = T.GetString("Sign in required").Value;
     <div class="bgt-message">
-        <h2>Sign in required</h2>
-        <p>You need to sign in to view statistics.</p>
-        <a asp-page="/Login" class="btn btn-primary">Sign in</a>
+        <h2>@T["Sign in required"]</h2>
+        <p>@T["You need to sign in to view statistics."]</p>
+        <a asp-page="/Login" class="btn btn-primary">@T["Sign in"]</a>
     </div>
     return;
 }
@@ -40,47 +40,47 @@
 }
 
 <div class="bgt-page-head-title" style="margin-bottom: 20px">
-    <h1>Statistics</h1>
+    <h1>@T["Statistics"]</h1>
     <span class="bgt-chip bgt-chip-lg bgt-chip-outline">@Model.FeedName</span>
 </div>
 
 <div class="bgt-stat-grid">
     <div class="bgt-card bgt-stat">
-        <div class="bgt-stat-label">Packages</div>
+        <div class="bgt-stat-label">@T["Packages"]</div>
         <div class="bgt-stat-value">@Model.PackagesTotal.ToString("N0", CultureInfo.InvariantCulture)</div>
-        <div class="bgt-stat-sub">@stats.UnlistedVersions.ToString("N0", CultureInfo.InvariantCulture) unlisted @(stats.UnlistedVersions == 1 ? "version" : "versions")</div>
+        <div class="bgt-stat-sub">@(stats.UnlistedVersions == 1 ? T["{0} unlisted version", stats.UnlistedVersions.ToString("N0", CultureInfo.InvariantCulture)] : T["{0} unlisted versions", stats.UnlistedVersions.ToString("N0", CultureInfo.InvariantCulture)])</div>
     </div>
     <div class="bgt-card bgt-stat">
-        <div class="bgt-stat-label">Versions</div>
+        <div class="bgt-stat-label">@T["Versions"]</div>
         <div class="bgt-stat-value">@Model.VersionsTotal.ToString("N0", CultureInfo.InvariantCulture)</div>
-        <div class="bgt-stat-sub">@stats.StableVersions stable · @stats.PrereleaseVersions prerelease</div>
+        <div class="bgt-stat-sub">@T["{0} stable · {1} prerelease", stats.StableVersions, stats.PrereleaseVersions]</div>
     </div>
     <div class="bgt-card bgt-stat">
-        <div class="bgt-stat-label">Total downloads</div>
+        <div class="bgt-stat-label">@T["Total downloads"]</div>
         <div class="bgt-stat-value">@stats.TotalDownloads.ToString("N0", CultureInfo.InvariantCulture)</div>
-        <div class="bgt-stat-sub">All time</div>
+        <div class="bgt-stat-sub">@T["All time"]</div>
     </div>
     <div class="bgt-card bgt-stat">
-        <div class="bgt-stat-label">Stored size</div>
+        <div class="bgt-stat-label">@T["Stored size"]</div>
         <div class="bgt-stat-value">@stats.TotalSizeBytes.ToFileSize()</div>
-        <div class="bgt-stat-sub">Package files</div>
+        <div class="bgt-stat-sub">@T["Package files"]</div>
     </div>
 </div>
 
 <div class="bgt-card bgt-meta-strip">
-    <span><span class="k">Server version</span>@Version.InformationalVersion</span>
+    <span><span class="k">@T["Server version"]</span>@Version.InformationalVersion</span>
     @if (Options.Value.ListConfiguredServices)
     {
-        <span><span class="k">Services</span>@string.Join(", ", StatisticsService.GetKnownServices())</span>
+        <span><span class="k">@T["Services"]</span>@string.Join(", ", StatisticsService.GetKnownServices())</span>
     }
 </div>
 
 <div class="bgt-list-grid">
     <section class="bgt-card bgt-card-clip">
-        <h2 class="bgt-card-head m-0">Most downloaded</h2>
+        <h2 class="bgt-card-head m-0">@T["Most downloaded"]</h2>
         @if (stats.MostDownloaded.Count == 0)
         {
-            <div class="bgt-list-empty">No downloads yet.</div>
+            <div class="bgt-list-empty">@T["No downloads yet."]</div>
         }
         else
         {
@@ -96,10 +96,10 @@
         }
     </section>
     <section class="bgt-card bgt-card-clip">
-        <h2 class="bgt-card-head m-0">Recently published</h2>
+        <h2 class="bgt-card-head m-0">@T["Recently published"]</h2>
         @if (stats.RecentlyPublished.Count == 0)
         {
-            <div class="bgt-list-empty">No packages yet.</div>
+            <div class="bgt-list-empty">@T["No packages yet."]</div>
         }
         else
         {

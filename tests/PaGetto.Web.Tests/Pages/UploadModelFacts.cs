@@ -13,6 +13,7 @@ using PaGetto.Core.Feeds;
 using PaGetto.Core.Indexing;
 using PaGetto.Web.Audit;
 using PaGetto.Web.Tests.Audit;
+using PaGetto.Web.Tests.Localization;
 using PaGetto.Web.Pages;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -410,6 +411,7 @@ public class UploadModelFacts
                 SymbolIndexer.Object,
                 Packages.Object,
                 TestWebAuditLog.Create(AuditLogger.Object),
+                new EnglishUiText(),
                 Mock.Of<ILogger<UploadModel>>(),
                 new FeedStorageQuota(FeedSettings.Object, Mock.Of<IFeedStorageUsageService>(), Mock.Of<ILogger<FeedStorageQuota>>()))
             {
