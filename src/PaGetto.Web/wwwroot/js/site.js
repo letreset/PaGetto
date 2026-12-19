@@ -110,6 +110,12 @@
         }
     });
 
+    // The language menu returns to the current page.
+    document.addEventListener('submit', function (event) {
+        var input = event.target.querySelector && event.target.querySelector('[data-language-return]');
+        if (input) input.value = location.pathname + location.search;
+    });
+
     function updateThemeToggles() {
         var dark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
         var label = dark ? pagetto.t('Switch to light mode') : pagetto.t('Switch to dark mode');
