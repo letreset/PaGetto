@@ -70,7 +70,7 @@ const sidebars: SidebarsConfig = {
     {
       type: 'category',
       label: 'Advanced',
-      items: ['Advanced/debugging', 'Advanced/test-environment'],
+      items: ['Advanced/debugging', 'Advanced/test-environment', 'Advanced/translations'],
     },
     {
       type: 'category',
