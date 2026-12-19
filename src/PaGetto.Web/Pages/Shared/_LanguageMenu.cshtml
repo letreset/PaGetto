@@ -7,7 +7,6 @@
 @{
     var current = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
     var rootBase = FeedResolutionMiddleware.GetRootPathBase(Context).Value ?? string.Empty;
-    var returnUrl = $"{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}";
 }
 
 <div class="dropdown flex-shrink-0">
@@ -16,7 +15,8 @@
     </button>
     <form class="dropdown-menu dropdown-menu-end" action="@rootBase/Language" method="post">
         @Html.AntiForgeryToken()
-        <input type="hidden" name="returnUrl" value="@returnUrl" />
+        @* site.js fills in the page to return to: the page must not repeat its path, which can name a package or feed a visitor may not see. *@
+        <input type="hidden" name="returnUrl" data-language-return />
         @foreach (var language in UiLanguages.All)
         {
             var isActive = language.Name == current;
