@@ -20,7 +20,9 @@ The top bar shows these items for the current feed:
 
 A **Docs** link opens this documentation. Signed-in users also get a user menu with **My Tokens** and **Sign out**, and administrators find the **Accounts**, **Groups** and **Feeds** admin pages there.
 
-The button next to the user menu switches between the light and the dark theme. Until you pick one, the UI follows the system setting; your choice is remembered per browser. On screens narrower than 760 px, the links and the user menu move into a menu behind the menu button.
+The button next to the user menu switches between the light and the dark theme. Until you pick one, the UI follows the system setting; your choice is remembered per browser.
+
+The globe button next to it picks the language of the UI: English or Turkish. Until you pick one, the UI follows your browser's language, and English is shown for a language without a translation; your choice is remembered per browser. Only the text is translated: dates, numbers, package names and commands look the same in every language. [Translating the web UI](Advanced/translations.md) explains how to add a language. On screens narrower than 760 px, the links and the user menu move into a menu behind the menu button.
 
 In the `Local`, `Entra`, `Oidc`, `Saml` and `Hybrid` modes, a signed-in user who opens the root URL lands on the first feed, in the order set on **Admin > Feeds**, that they can pull from. A feed they can't pull from returns `404 Not Found`, the same as a feed that doesn't exist.
 
