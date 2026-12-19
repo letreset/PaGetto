@@ -14,13 +14,13 @@
     {
         new
         {
-            name = "Sign in",
+            name = T.GetString("Sign in").Value,
             content = new[] { $"dart pub token add {hostedUrl}" },
             documentation = "https://dart.dev/tools/pub/cmd/pub-token",
         },
         new
         {
-            name = "Use a package",
+            name = T.GetString("Use a package").Value,
             content = new[]
             {
                 "# pubspec.yaml",
@@ -33,7 +33,7 @@
         },
         new
         {
-            name = "Publish",
+            name = T.GetString("Publish").Value,
             content = new[]
             {
                 "# pubspec.yaml of the package",
@@ -46,7 +46,7 @@
         },
         new
         {
-            name = "All packages",
+            name = T.GetString("All packages").Value,
             content = new[]
             {
                 "# Fetch every package through this feed instead of pub.dev",
@@ -59,16 +59,16 @@
 
 <div class="bgt-narrow bgt-stack">
     <div>
-        <h1>Connect</h1>
-        <p class="bgt-lead">Use this feed as a hosted package repository with <code>dart pub</code> and <code>flutter pub</code>.</p>
+        <h1>@T["Connect"]</h1>
+        <p class="bgt-lead">@T["Use this feed as a hosted package repository with <code>dart pub</code> and <code>flutter pub</code>."]</p>
     </div>
 
     <div class="bgt-card bgt-card-body" style="padding: 16px">
-        <div class="form-label" style="margin-bottom: 8px">Hosted URL · @FeedContext.CurrentFeed.Name</div>
+        <div class="form-label" style="margin-bottom: 8px">@T["Hosted URL · {0}", FeedContext.CurrentFeed.Name]</div>
         <div class="bgt-cmd bgt-cmd-value">
             <code id="feed-hosted-url">@hostedUrl</code>
-            <button type="button" class="bgt-cmd-btn" title="Copy feed URL" data-copy-target="#feed-hosted-url">
-                <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+            <button type="button" class="bgt-cmd-btn" title="@T["Copy feed URL"]" data-copy-target="#feed-hosted-url">
+                <icon name="copy" size="13" /><span class="bgt-copy-label">@T["Copy"]</span>
             </button>
         </div>
     </div>
@@ -78,12 +78,12 @@
         <div class="bgt-callout">
             <icon name="lock" size="18" />
             <div>
-                <div class="bgt-callout-title">Authentication required</div>
+                <div class="bgt-callout-title">@T["Authentication required"]</div>
                 <div class="bgt-callout-body">
-                    <p>Create a personal access token (PAT), then run the Sign in command below and paste the token when asked. Accounts without web sign-in get their token from an administrator.</p>
-                    <p>The pub client only sends tokens over HTTPS (or to localhost).</p>
+                    <p>@T["Create a personal access token (PAT), then run the Sign in command below and paste the token when asked. Accounts without web sign-in get their token from an administrator."]</p>
+                    <p>@T["The pub client only sends tokens over HTTPS (or to localhost)."]</p>
                 </div>
-                <a asp-page="/Account/Tokens" class="d-inline-block mt-2 fw-medium">Create a personal access token &rarr;</a>
+                <a asp-page="/Account/Tokens" class="d-inline-block mt-2 fw-medium">@T["Create a personal access token &rarr;"]</a>
             </div>
         </div>
     }
@@ -93,14 +93,14 @@
         <div class="bgt-callout">
             <icon name="info" size="18" />
             <div>
-                <div class="bgt-callout-title">This feed has no mirror</div>
-                <div class="bgt-callout-body"><p>It only serves packages published to it, so "All packages" works once an administrator adds a mirror such as https://pub.dev.</p></div>
+                <div class="bgt-callout-title">@T["This feed has no mirror"]</div>
+                <div class="bgt-callout-body"><p>@T["It only serves packages published to it, so \"All packages\" works once an administrator adds a mirror such as https://pub.dev."]</p></div>
             </div>
         </div>
     }
 
     <div class="bgt-card bgt-card-clip bgt-cmd-card" x-data="{ tabs: tabs, active: tabs[0] }">
-        <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="Task">
+        <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="@T["Task"]">
             <template x-for="tab in tabs" :key="tab.name">
                 <button type="button" class="bgt-tab" role="tab" x-bind:class="{ active: active.name === tab.name }"
                         x-bind:aria-selected="active.name === tab.name" x-text="tab.name" @@click="active = tab"></button>
@@ -109,12 +109,11 @@
         <div class="bgt-cmd">
             <code x-text="active.content.join('\n')"></code>
             <button type="button" class="bgt-cmd-btn" @@click="window.pagetto.copy(active.content.join('\n'), $el)">
-                <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+                <icon name="copy" size="13" /><span class="bgt-copy-label">@T["Copy"]</span>
             </button>
         </div>
         <div class="bgt-card-foot">
-            For more information, see the
-            <a target="_blank" rel="noopener noreferrer" x-bind:href="active.documentation">Dart documentation &#x2197;</a>
+            @T["For more information, see the <a target=\"_blank\" rel=\"noopener noreferrer\" x-bind:href=\"active.documentation\">Dart documentation &#x2197;</a>"]
         </div>
     </div>
 </div>

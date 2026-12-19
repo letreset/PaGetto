@@ -10,7 +10,7 @@
 @inject IFeedContext FeedContext
 
 @{
-    ViewData["Title"] = "Connect · " + FeedContext.CurrentFeed.Name;
+    ViewData["Title"] = T.GetString("Connect · {0}", FeedContext.CurrentFeed.Name).Value;
 
     var feedSlug = FeedContext.CurrentFeed.Slug;
 
@@ -18,7 +18,7 @@
     var ssoName = AuthOptions.Value.SingleSignOnName;
     var hasSso = ssoName != null;
     var hasLocal = authMode is AuthenticationMode.Local or AuthenticationMode.Hybrid;
-    var passwordAccounts = AuthOptions.Value.IsLdapEnabled ? $"Local and {AuthOptions.Value.Ldap.DisplayName} accounts" : "Local accounts";
+    var passwordAccounts = AuthOptions.Value.IsLdapEnabled ? T.GetString("Local and {0} accounts", AuthOptions.Value.Ldap.DisplayName).Value : T.GetString("Local accounts").Value;
     var requiresAuth = authMode != AuthenticationMode.Legacy;
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
 }
@@ -26,11 +26,11 @@
 @if (requiresAuth && !isAuthenticated)
 {
     // Generic on purpose: anonymous visitors must not learn feed or package names.
-    ViewData["Title"] = "Sign in required";
+    ViewData["Title"] = T.GetString("Sign in required").Value;
     <div class="bgt-message">
-        <h2>Sign in required</h2>
-        <p>You need to sign in to view connection instructions.</p>
-        <a asp-page="/Login" class="btn btn-primary">Sign in</a>
+        <h2>@T["Sign in required"]</h2>
+        <p>@T["You need to sign in to view connection instructions."]</p>
+        <a asp-page="/Login" class="btn btn-primary">@T["Sign in"]</a>
     </div>
     return;
 }
@@ -161,16 +161,16 @@
 
 <div class="bgt-narrow bgt-stack">
     <div>
-        <h1>Connect</h1>
-        <p class="bgt-lead">Add this feed as a NuGet source using the service index below.</p>
+        <h1>@T["Connect"]</h1>
+        <p class="bgt-lead">@T["Add this feed as a NuGet source using the service index below."]</p>
     </div>
 
     <div class="bgt-card bgt-card-body" style="padding: 16px">
-        <div class="form-label" style="margin-bottom: 8px">Service index · @FeedContext.CurrentFeed.Name</div>
+        <div class="form-label" style="margin-bottom: 8px">@T["Service index · {0}", FeedContext.CurrentFeed.Name]</div>
         <div class="bgt-cmd bgt-cmd-value">
             <code id="feed-service-index-url">@serviceIndexUrl</code>
-            <button type="button" class="bgt-cmd-btn" title="Copy feed URL" data-copy-target="#feed-service-index-url">
-                <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+            <button type="button" class="bgt-cmd-btn" title="@T["Copy feed URL"]" data-copy-target="#feed-service-index-url">
+                <icon name="copy" size="13" /><span class="bgt-copy-label">@T["Copy"]</span>
             </button>
         </div>
     </div>
@@ -180,29 +180,29 @@
         <div class="bgt-callout">
             <icon name="lock" size="18" />
             <div>
-                <div class="bgt-callout-title">Authentication required</div>
+                <div class="bgt-callout-title">@T["Authentication required"]</div>
                 <div class="bgt-callout-body">
                     @if (hasSso && hasLocal)
                     {
-                        <p>@ssoName users: sign in to the web UI to generate a personal access token (PAT), then use it as the password / API key below.</p>
-                        <p>@passwordAccounts: use your username with a personal access token (PAT) from My Tokens, or your password. Accounts without web sign-in get their token from an administrator.</p>
+                        <p>@T["{0} users: sign in to the web UI to generate a personal access token (PAT), then use it as the password / API key below.", ssoName]</p>
+                        <p>@T["{0}: use your username with a personal access token (PAT) from My Tokens, or your password. Accounts without web sign-in get their token from an administrator.", passwordAccounts]</p>
                     }
                     else if (hasSso)
                     {
-                        <p>Sign in with your @ssoName account to generate a personal access token (PAT), then use it as the password / API key below.</p>
+                        <p>@T["Sign in with your {0} account to generate a personal access token (PAT), then use it as the password / API key below.", ssoName]</p>
                     }
                     else
                     {
-                        <p>Use your username with a personal access token (PAT) from My Tokens as the password / API key below. Your account password also works. Accounts without web sign-in get their token from an administrator.</p>
+                        <p>@T["Use your username with a personal access token (PAT) from My Tokens as the password / API key below. Your account password also works. Accounts without web sign-in get their token from an administrator."]</p>
                     }
                 </div>
-                <a asp-page="/Account/Tokens" class="d-inline-block mt-2 fw-medium">Create a personal access token &rarr;</a>
+                <a asp-page="/Account/Tokens" class="d-inline-block mt-2 fw-medium">@T["Create a personal access token &rarr;"]</a>
             </div>
         </div>
     }
 
     <div class="bgt-card bgt-card-clip bgt-cmd-card" x-data="{ tabs: tabs, active: tabs[0] }">
-        <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="Client">
+        <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="@T["Client"]">
             <template x-for="tab in tabs" :key="tab.name">
                 <button type="button" class="bgt-tab" role="tab" x-bind:class="{ active: active.name === tab.name }"
                         x-bind:aria-selected="active.name === tab.name" x-text="tab.name" @@click="active = tab"></button>
@@ -211,12 +211,11 @@
         <div class="bgt-cmd">
             <code x-text="active.content.join('\n')"></code>
             <button type="button" class="bgt-cmd-btn" @@click="window.pagetto.copy(active.content.join('\n'), $el)">
-                <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+                <icon name="copy" size="13" /><span class="bgt-copy-label">@T["Copy"]</span>
             </button>
         </div>
         <div class="bgt-card-foot">
-            For more information, see the
-            <a target="_blank" rel="noopener noreferrer" x-bind:href="active.documentation" x-text="`${active.name} documentation ↗`"></a>
+            @T["For more information, see the <a target=\"_blank\" rel=\"noopener noreferrer\" x-bind:href=\"active.documentation\"><span x-text=\"active.name\"></span> documentation ↗</a>"]
         </div>
     </div>
 </div>

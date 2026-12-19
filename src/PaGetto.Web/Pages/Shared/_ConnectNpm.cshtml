@@ -31,7 +31,7 @@
         },
         new
         {
-            name = "Scoped packages",
+            name = T.GetString("Scoped packages").Value,
             content = new[]
             {
                 "# .npmrc: only packages of @my-scope come from this feed",
@@ -65,7 +65,7 @@
         },
         new
         {
-            name = "Publish",
+            name = T.GetString("Publish").Value,
             content = new[]
             {
                 "# in the package's folder",
@@ -81,16 +81,16 @@
 
 <div class="bgt-narrow bgt-stack">
     <div>
-        <h1>Connect</h1>
-        <p class="bgt-lead">Use this feed as an npm registry with <code>npm</code>, Yarn and pnpm.</p>
+        <h1>@T["Connect"]</h1>
+        <p class="bgt-lead">@T["Use this feed as an npm registry with <code>npm</code>, Yarn and pnpm."]</p>
     </div>
 
     <div class="bgt-card bgt-card-body" style="padding: 16px">
-        <div class="form-label" style="margin-bottom: 8px">Registry URL · @FeedContext.CurrentFeed.Name</div>
+        <div class="form-label" style="margin-bottom: 8px">@T["Registry URL · {0}", FeedContext.CurrentFeed.Name]</div>
         <div class="bgt-cmd bgt-cmd-value">
             <code id="feed-registry-url">@registryUrl</code>
-            <button type="button" class="bgt-cmd-btn" title="Copy feed URL" data-copy-target="#feed-registry-url">
-                <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+            <button type="button" class="bgt-cmd-btn" title="@T["Copy feed URL"]" data-copy-target="#feed-registry-url">
+                <icon name="copy" size="13" /><span class="bgt-copy-label">@T["Copy"]</span>
             </button>
         </div>
     </div>
@@ -100,12 +100,12 @@
         <div class="bgt-callout">
             <icon name="lock" size="18" />
             <div>
-                <div class="bgt-callout-title">Authentication required</div>
+                <div class="bgt-callout-title">@T["Authentication required"]</div>
                 <div class="bgt-callout-body">
-                    <p>Create a personal access token (PAT) and put it in place of YOUR_TOKEN below. Accounts without web sign-in get their token from an administrator.</p>
-                    <p>Keep the token out of version control: put it in the .npmrc of your home folder, or write <code>${NPM_TOKEN}</code> and set that environment variable.</p>
+                    <p>@T["Create a personal access token (PAT) and put it in place of YOUR_TOKEN below. Accounts without web sign-in get their token from an administrator."]</p>
+                    <p>@T["Keep the token out of version control: put it in the .npmrc of your home folder, or write <code>{0}</code> and set that environment variable.", "${NPM_TOKEN}"]</p>
                 </div>
-                <a asp-page="/Account/Tokens" class="d-inline-block mt-2 fw-medium">Create a personal access token &rarr;</a>
+                <a asp-page="/Account/Tokens" class="d-inline-block mt-2 fw-medium">@T["Create a personal access token &rarr;"]</a>
             </div>
         </div>
     }
@@ -115,14 +115,14 @@
         <div class="bgt-callout">
             <icon name="info" size="18" />
             <div>
-                <div class="bgt-callout-title">This feed has no mirror</div>
-                <div class="bgt-callout-body"><p>It only serves packages published to it. To install public packages through it as well, an administrator can add a mirror such as https://registry.npmjs.org; otherwise use "Scoped packages".</p></div>
+                <div class="bgt-callout-title">@T["This feed has no mirror"]</div>
+                <div class="bgt-callout-body"><p>@T["It only serves packages published to it. To install public packages through it as well, an administrator can add a mirror such as https://registry.npmjs.org; otherwise use \"Scoped packages\"."]</p></div>
             </div>
         </div>
     }
 
     <div class="bgt-card bgt-card-clip bgt-cmd-card" x-data="{ tabs: tabs, active: tabs[0] }">
-        <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="Task">
+        <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="@T["Task"]">
             <template x-for="tab in tabs" :key="tab.name">
                 <button type="button" class="bgt-tab" role="tab" x-bind:class="{ active: active.name === tab.name }"
                         x-bind:aria-selected="active.name === tab.name" x-text="tab.name" @@click="active = tab"></button>
@@ -131,12 +131,11 @@
         <div class="bgt-cmd">
             <code x-text="active.content.join('\n')"></code>
             <button type="button" class="bgt-cmd-btn" @@click="window.pagetto.copy(active.content.join('\n'), $el)">
-                <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+                <icon name="copy" size="13" /><span class="bgt-copy-label">@T["Copy"]</span>
             </button>
         </div>
         <div class="bgt-card-foot">
-            For more information, see the
-            <a target="_blank" rel="noopener noreferrer" x-bind:href="active.documentation">documentation &#x2197;</a>
+            @T["For more information, see the <a target=\"_blank\" rel=\"noopener noreferrer\" x-bind:href=\"active.documentation\">documentation &#x2197;</a>"]
         </div>
     </div>
 </div>

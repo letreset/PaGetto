@@ -3,6 +3,7 @@
 @using PaGetto.Core.Configuration
 @using PaGetto.Core.Feeds
 @using System.Globalization
+@using System.Text.Encodings.Web
 @using Humanizer
 @using Microsoft.AspNetCore.Html
 @using Microsoft.Extensions.Options
@@ -24,18 +25,18 @@
 @section Head {
     @if (atomFeedUrl != null)
     {
-        <link rel="alternate" type="application/atom+xml" title="@Model.Package.Id versions" href="@atomFeedUrl" />
+        <link rel="alternate" type="application/atom+xml" title="@T["{0} versions", Model.Package.Id]" href="@atomFeedUrl" />
     }
 }
 
 @if (requiresAuth && !isAuthenticated)
 {
     // Generic on purpose: anonymous visitors must not learn feed or package names.
-    ViewData["Title"] = "Sign in required";
+    ViewData["Title"] = T.GetString("Sign in required").Value;
     <div class="bgt-message">
-        <h2>Sign in required</h2>
-        <p>You need to sign in to view package details.</p>
-        <a asp-page="/Login" class="btn btn-primary">Sign in</a>
+        <h2>@T["Sign in required"]</h2>
+        <p>@T["You need to sign in to view package details."]</p>
+        <a asp-page="/Login" class="btn btn-primary">@T["Sign in"]</a>
     </div>
     return;
 }
@@ -43,9 +44,9 @@
 @if (Model.VersionNotFound != null)
 {
     <div class="bgt-message">
-        <h2>Version not found</h2>
-        <p>Package '@Model.Package.Id' has no version '@Model.VersionNotFound' in this feed.</p>
-        <a asp-page="Package" asp-route-id="@Model.Package.Id" asp-route-version="" class="btn btn-secondary">Show the latest version</a>
+        <h2>@T["Version not found"]</h2>
+        <p>@T["Package '{0}' has no version '{1}' in this feed.", Model.Package.Id, Model.VersionNotFound]</p>
+        <a asp-page="Package" asp-route-id="@Model.Package.Id" asp-route-version="" class="btn btn-secondary">@T["Show the latest version"]</a>
     </div>
     return;
 }
@@ -53,10 +54,10 @@
 @if (!Model.Found)
 {
     <div class="bgt-message">
-        <h2>Oops, package not found...</h2>
-        <p>Could not find package '@Model.PackageIdNotFound'.</p>
-        <p>You can try searching on <a href="https://www.nuget.org/packages?q=@Uri.EscapeDataString(Model.PackageIdNotFound)" target="_blank" rel="noopener noreferrer">nuget.org</a>.</p>
-        <p>Think there's a problem? Take a look at the <a href="https://letreset.github.io/PaGetto/docs" target="_blank" rel="noopener noreferrer">documentation</a> or ask for help on the <a href="https://github.com/letreset/PaGetto/issues" target="_blank" rel="noopener noreferrer">GitHub project</a>.</p>
+        <h2>@T["Oops, package not found..."]</h2>
+        <p>@T["Could not find package '{0}'.", Model.PackageIdNotFound]</p>
+        <p>@(T["You can try searching on <a href=\"https://www.nuget.org/packages?q={0}\" target=\"_blank\" rel=\"noopener noreferrer\">nuget.org</a>.", Uri.EscapeDataString(Model.PackageIdNotFound)])</p>
+        <p>@(T["Think there's a problem? Take a look at the <a href=\"https://letreset.github.io/PaGetto/docs\" target=\"_blank\" rel=\"noopener noreferrer\">documentation</a> or ask for help on the <a href=\"https://github.com/letreset/PaGetto/issues\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub project</a>."])</p>
     </div>
     return;
 }
@@ -72,9 +73,13 @@
     var showUsedBy = !Model.IsDotnetTemplate && !Model.IsDotnetTool;
     var dependencyCount = Model.DependencyGroups.SelectMany(g => g.Dependencies).Select(d => d.PackageId).Distinct(StringComparer.OrdinalIgnoreCase).Count();
     var maxDownloads = Math.Max(1, Model.Versions.Where(v => v.IsLocal).Select(v => v.Downloads).DefaultIfEmpty(0).Max());
+
+    // Written into a JavaScript string of an Alpine attribute, so a translation may contain quotes.
+    var showFewerVersions = JavaScriptEncoder.Default.Encode(T.GetString("Show fewer versions").Value);
+    var showAllVersions = JavaScriptEncoder.Default.Encode(T.GetString("Show all {0} versions", Model.Versions.Count).Value);
 }
 
-<nav class="bgt-breadcrumb" aria-label="Breadcrumb">
+<nav class="bgt-breadcrumb" aria-label="@T["Breadcrumb"]">
     <a asp-page="/Index">@FeedContext.CurrentFeed.Name</a><span aria-hidden="true">/</span><span class="current">@package.Id</span>
 </nav>
 
@@ -95,11 +100,11 @@
                         @version
                         @if (isLatest)
                         {
-                            <span class="bgt-badge bgt-badge-ok">latest</span>
+                            <span class="bgt-badge bgt-badge-ok">@T["latest"]</span>
                         }
                         @if (!package.Listed)
                         {
-                            <span class="bgt-badge bgt-badge-warn">unlisted</span>
+                            <span class="bgt-badge bgt-badge-warn">@T["unlisted"]</span>
                         }
                     </span>
                 </div>
@@ -120,7 +125,7 @@
                     <div class="bgt-chips">
                         @foreach (var framework in Model.FrameworkBadges)
                         {
-                            <span class="bgt-fw" title="This package targets @framework. The package is compatible with this framework or higher.">@framework</span>
+                            <span class="bgt-fw" title="@T["This package targets {0}. The package is compatible with this framework or higher.", framework]">@framework</span>
                         }
                     </div>
                 }
@@ -132,15 +137,15 @@
             <ul class="bgt-notes">
                 @if (package.IsPrerelease)
                 {
-                    <li><icon name="info" size="15" />This is a prerelease version of @package.Id.</li>
+                    <li><icon name="info" size="15" />@T["This is a prerelease version of {0}.", package.Id]</li>
                 }
                 @if (!string.IsNullOrEmpty(package.MinClientVersion))
                 {
-                    <li><icon name="info" size="15" />Requires NuGet @package.MinClientVersion or higher.</li>
+                    <li><icon name="info" size="15" />@T["Requires NuGet {0} or higher.", package.MinClientVersion]</li>
                 }
                 @if (package.RequireLicenseAcceptance)
                 {
-                    <li><icon name="info" size="15" />This package requires license acceptance.</li>
+                    <li><icon name="info" size="15" />@T["This package requires license acceptance."]</li>
                 }
             </ul>
         }
@@ -148,7 +153,7 @@
         <partial name="_Vulnerabilities" model="Model.Vulnerabilities" />
 
         <div class="bgt-card bgt-card-clip bgt-cmd-card" x-data="{ tabs: installTabs, active: installTabs[0] }">
-            <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="Install command">
+            <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="@T["Install command"]">
                 <template x-for="tab in tabs" :key="tab.name">
                     <button type="button" class="bgt-tab" role="tab" x-bind:class="{ active: tab.name === active.name }"
                             x-bind:aria-selected="tab.name === active.name" x-text="tab.name" @@click="active = tab"></button>
@@ -157,28 +162,28 @@
             <div class="bgt-cmd">
                 <code x-text="active.content.join('\n')"></code>
                 <button type="button" class="bgt-cmd-btn" @@click="window.pagetto.copy(active.content.join('\n'), $el)">
-                    <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+                    <icon name="copy" size="13" /><span class="bgt-copy-label">@T["Copy"]</span>
                 </button>
             </div>
         </div>
 
         <div class="bgt-card bgt-card-clip" x-data="{ tab: 'readme' }">
-            <div class="bgt-tabs" role="tablist" aria-label="Package details">
-                @{ TabButton("readme", "Readme", null); }
+            <div class="bgt-tabs" role="tablist" aria-label="@T["Package details"]">
+                @{ TabButton("readme", T.GetString("Readme").Value, null); }
                 @if (!string.IsNullOrEmpty(package.ReleaseNotes))
                 {
-                    TabButton("release-notes", "Release notes", null);
+                    TabButton("release-notes", T.GetString("Release notes").Value, null);
                 }
-                @{ TabButton("dependencies", "Dependencies", dependencyCount); }
+                @{ TabButton("dependencies", T.GetString("Dependencies").Value, dependencyCount); }
                 @if (showUsedBy)
                 {
-                    TabButton("used-by", "Used by", Model.UsedBy.Count);
+                    TabButton("used-by", T.GetString("Used by").Value, Model.UsedBy.Count);
                 }
                 @if (Model.Frameworks.Any())
                 {
-                    TabButton("frameworks", "Frameworks", Model.Frameworks.Count);
+                    TabButton("frameworks", T.GetString("Frameworks").Value, Model.Frameworks.Count);
                 }
-                @{ TabButton("versions", "Versions", Model.Versions.Count); }
+                @{ TabButton("versions", T.GetString("Versions").Value, Model.Versions.Count); }
             </div>
 
             <div class="bgt-tab-body" x-show="tab === 'readme'" role="tabpanel">
@@ -202,7 +207,7 @@
             <div class="bgt-tab-body" x-show="tab === 'dependencies'" x-cloak role="tabpanel">
                 @if (!Model.DependencyGroups.Any())
                 {
-                    <p class="text-muted mb-0">This package has no dependencies.</p>
+                    <p class="text-muted mb-0">@T["This package has no dependencies."]</p>
                 }
                 else
                 {
@@ -212,7 +217,7 @@
                             <div class="bgt-dep-group-name">@group.Name</div>
                             @if (!group.Dependencies.Any())
                             {
-                                <div class="bgt-dep text-muted">No dependencies.</div>
+                                <div class="bgt-dep text-muted">@T["No dependencies."]</div>
                             }
                             else
                             {
@@ -234,11 +239,11 @@
                 <div class="bgt-tab-body" x-show="tab === 'used-by'" x-cloak role="tabpanel">
                     @if (!Model.UsedBy.Any())
                     {
-                        <p class="text-muted mb-0">No packages in this feed depend on @package.Id.</p>
+                        <p class="text-muted mb-0">@T["No packages in this feed depend on {0}.", package.Id]</p>
                     }
                     else
                     {
-                        <p class="text-muted" style="font-size: 13px">Showing the top 20 packages that depend on @package.Id.</p>
+                        <p class="text-muted" style="font-size: 13px">@T["Showing the top 20 packages that depend on {0}.", package.Id]</p>
                         <div class="bgt-used-grid">
                             @foreach (var dependent in Model.UsedBy)
                             {
@@ -248,7 +253,7 @@
                                     {
                                         <div class="bgt-used-desc">@dependent.Description</div>
                                     }
-                                    <div class="bgt-used-dl">@dependent.TotalDownloads.ToString("N0", CultureInfo.InvariantCulture) downloads</div>
+                                    <div class="bgt-used-dl">@T["{0} downloads", dependent.TotalDownloads.ToString("N0", CultureInfo.InvariantCulture)]</div>
                                 </div>
                             }
                         </div>
@@ -275,10 +280,10 @@
                     <table class="bgt-table">
                         <thead>
                             <tr>
-                                <th>Version</th>
-                                <th>Downloads</th>
-                                <th>Published</th>
-                                <th><span class="visually-hidden">Actions</span></th>
+                                <th>@T["Version"]</th>
+                                <th>@T["Downloads"]</th>
+                                <th>@T["Published"]</th>
+                                <th><span class="visually-hidden">@T["Actions"]</span></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -295,11 +300,11 @@
                                         <a asp-page="Package" asp-route-version="@rowVersion" class="@(row.Listed ? null : "bgt-unlisted")">@rowVersion</a>
                                         @if (row.Selected)
                                         {
-                                            <span class="bgt-badge bgt-badge-ok ms-2">current</span>
+                                            <span class="bgt-badge bgt-badge-ok ms-2">@T["current"]</span>
                                         }
                                         @if (!row.Listed)
                                         {
-                                            <span class="bgt-badge ms-2">unlisted</span>
+                                            <span class="bgt-badge ms-2">@T["unlisted"]</span>
                                             @if (Model.CanManage && row.IsLocal)
                                             {
                                                 <form method="post" asp-page-handler="Relist"
@@ -307,13 +312,13 @@
                                                       asp-route-version="@rowVersion"
                                                       class="d-inline ms-2">
                                                     @Html.AntiForgeryToken()
-                                                    <button type="submit" class="btn-link-plain" style="font-size: 13px" title="Relist this version">Relist</button>
+                                                    <button type="submit" class="btn-link-plain" style="font-size: 13px" title="@T["Relist this version"]">@T["Relist"]</button>
                                                 </form>
                                             }
                                         }
                                         @if (!row.IsLocal)
                                         {
-                                            <span class="bgt-badge ms-2" title="Available from a mirror, not stored in this feed yet">mirror</span>
+                                            <span class="bgt-badge ms-2" title="@T["Available from a mirror, not stored in this feed yet"]">@T["mirror"]</span>
                                         }
                                     </td>
                                     <td>
@@ -329,7 +334,7 @@
                                     <td class="text-end">
                                         @if (row.IsLocal)
                                         {
-                                            <a href="@UrlGenerator.GetPackageDownloadUrl(package.Id, row.Version)" class="text-muted" style="font-size: 13px">Download</a>
+                                            <a href="@UrlGenerator.GetPackageDownloadUrl(package.Id, row.Version)" class="text-muted" style="font-size: 13px">@T["Download"]</a>
                                         }
                                     </td>
                                 </tr>
@@ -345,7 +350,7 @@
                         {
                             <label class="form-check form-switch">
                                 <input type="checkbox" class="form-check-input" role="switch" x-model="includePrerelease" />
-                                <span class="form-check-label" style="font-size: 13px">Include prerelease</span>
+                                <span class="form-check-label" style="font-size: 13px">@T["Include prerelease"]</span>
                             </label>
                         }
                         else
@@ -356,7 +361,7 @@
                         {
                             @* Hiding prereleases lifts the row cap, so the toggle is only needed with them shown. *@
                             <button type="button" class="btn-link-plain" style="font-size: 13px" x-show="includePrerelease" @@click="showAll = !showAll"
-                                    x-text="showAll ? 'Show fewer versions' : 'Show all @Model.Versions.Count versions'">Show all versions</button>
+                                    x-text="showAll ? '@showFewerVersions' : '@showAllVersions'">@T["Show all versions"]</button>
                         }
                     </div>
                 }
@@ -369,58 +374,58 @@
         <div class="bgt-card bgt-stats3">
             <div>
                 <div class="value">@Model.TotalDownloads.ToString("N0", CultureInfo.InvariantCulture)</div>
-                <div class="label">Total</div>
+                <div class="label">@T["Total"]</div>
             </div>
             <div>
                 <div class="value">@package.Downloads.ToString("N0", CultureInfo.InvariantCulture)</div>
-                <div class="label">This version</div>
+                <div class="label">@T["This version"]</div>
             </div>
             <div>
-                <div class="value">@(Model.DailyDownloadAverage?.ToString("N0", CultureInfo.InvariantCulture) ?? "n/a")</div>
-                <div class="label">Per day</div>
+                <div class="value">@(Model.DailyDownloadAverage?.ToString("N0", CultureInfo.InvariantCulture) ?? T.GetString("n/a").Value)</div>
+                <div class="label">@T["Per day"]</div>
             </div>
         </div>
 
         <div class="bgt-card bgt-side-card">
-            <div class="bgt-card-label">About</div>
+            <div class="bgt-card-label">@T["About"]</div>
             <div class="bgt-kv">
-                <div><span>Updated</span><span>@Html.DisplayDate(Model.LastUpdated, Model.LastUpdated.Humanize(culture: CultureInfo.InvariantCulture))</span></div>
+                <div><span>@T["Updated"]</span><span>@Html.DisplayDate(Model.LastUpdated, Model.LastUpdated.Humanize(culture: CultureInfo.CurrentUICulture))</span></div>
                 @if (!string.IsNullOrEmpty(Model.LicenseUrl))
                 {
-                    <div><span>License</span><a href="@Model.LicenseUrl" rel="noopener noreferrer">@Model.LicenseText</a></div>
+                    <div><span>@T["License"]</span><a href="@Model.LicenseUrl" rel="noopener noreferrer">@Model.LicenseText</a></div>
                 }
                 @if (Model.PackageSize != null)
                 {
-                    <div><span>Size</span><span>@Model.PackageSize</span></div>
+                    <div><span>@T["Size"]</span><span>@Model.PackageSize</span></div>
                 }
                 @if (package.Authors.Any())
                 {
-                    <div><span>Authors</span><span>@string.Join(", ", package.Authors)</span></div>
+                    <div><span>@T["Authors"]</span><span>@string.Join(", ", package.Authors)</span></div>
                 }
             </div>
             <div class="bgt-side-links">
                 @if (!string.IsNullOrEmpty(package.ProjectUrlString))
                 {
-                    <a href="@package.ProjectUrlString" rel="noopener noreferrer">Project website &#x2197;</a>
+                    <a href="@package.ProjectUrlString" rel="noopener noreferrer">@T["Project website &#x2197;"]</a>
                 }
                 @if (!string.IsNullOrEmpty(package.RepositoryUrlString))
                 {
-                    <a href="@package.RepositoryUrlString" rel="noopener noreferrer">Source repository &#x2197;</a>
+                    <a href="@package.RepositoryUrlString" rel="noopener noreferrer">@T["Source repository &#x2197;"]</a>
                 }
-                <a href="@atomFeedUrl" title="Subscribe to new versions. Feed readers sign in with a personal access token.">Atom feed</a>
+                <a href="@atomFeedUrl" title="@T["Subscribe to new versions. Feed readers sign in with a personal access token."]">@T["Atom feed"]</a>
             </div>
             @if (!string.IsNullOrWhiteSpace(package.Copyright))
             {
                 <p class="bgt-copyright">@package.Copyright</p>
             }
-            <a href="@Model.PackageDownloadUrl" class="btn btn-secondary btn-block"><icon name="arrow-down" size="15" />Download .nupkg</a>
-            <a href="@Url.RouteUrl(Routes.SbomRouteName, new { id = package.Id, version = package.Version.ToNormalizedString() })" class="btn btn-secondary btn-block" title="A software bill of materials of this version in CycloneDX JSON"><icon name="arrow-down" size="15" />Download SBOM</a>
+            <a href="@Model.PackageDownloadUrl" class="btn btn-secondary btn-block"><icon name="arrow-down" size="15" />@T["Download .nupkg"]</a>
+            <a href="@Url.RouteUrl(Routes.SbomRouteName, new { id = package.Id, version = package.Version.ToNormalizedString() })" class="btn btn-secondary btn-block" title="@T["A software bill of materials of this version in CycloneDX JSON"]"><icon name="arrow-down" size="15" />@T["Download SBOM"]</a>
         </div>
 
         @if (package.Tags.Any())
         {
             <div class="bgt-card bgt-side-card">
-                <div class="bgt-card-label">Tags</div>
+                <div class="bgt-card-label">@T["Tags"]</div>
                 <div class="bgt-chips">
                     @foreach (var tag in package.Tags)
                     {
@@ -438,29 +443,29 @@
         @if (Model.CanManage && Model.IsStoredLocally)
         {
             var recycleBinDays = FeedSettings.GetRecycleBinRetentionDays();
-            var deleteSentence = recycleBinDays > 0
-                ? $"Deleting moves this version and its files to the recycle bin, where an administrator can restore it for {recycleBinDays} days."
-                : "Deleting permanently removes this version and its files.";
+            var manageText = recycleBinDays > 0
+                ? T["Unlisting hides this version from search but keeps the file. Deleting moves this version and its files to the recycle bin, where an administrator can restore it for {0} days.", recycleBinDays]
+                : T["Unlisting hides this version from search but keeps the file. Deleting permanently removes this version and its files."];
             <div class="bgt-danger-zone">
-                <div class="bgt-card-label mb-1">Manage</div>
-                <p>Unlisting hides this version from search but keeps the file. @deleteSentence</p>
+                <div class="bgt-card-label mb-1">@T["Manage"]</div>
+                <p>@manageText</p>
                 <div class="bgt-actions">
                     @if (package.Listed)
                     {
                         <form method="post" asp-page-handler="Unlist"
                               asp-route-id="@package.Id"
                               asp-route-version="@version"
-                              data-confirm="@($"Unlist {package.Id} {version}? It will be hidden from search and listings. You can relist it later.")">
+                              data-confirm="@T["Unlist {0} {1}? It will be hidden from search and listings. You can relist it later.", package.Id, version]">
                             @Html.AntiForgeryToken()
-                            <button type="submit" class="btn btn-secondary btn-sm">Unlist @version</button>
+                            <button type="submit" class="btn btn-secondary btn-sm">@T["Unlist {0}", version]</button>
                         </form>
                     }
                     <form method="post" asp-page-handler="Delete"
                           asp-route-id="@package.Id"
                           asp-route-version="@version"
-                          data-confirm="@(recycleBinDays > 0 ? $"Delete {package.Id} {version}? It moves to the recycle bin and is purged after {recycleBinDays} days." : $"Permanently delete {package.Id} {version}? This removes the package and its files and cannot be undone.")">
+                          data-confirm="@(recycleBinDays > 0 ? T["Delete {0} {1}? It moves to the recycle bin and is purged after {2} days.", package.Id, version, recycleBinDays] : T["Permanently delete {0} {1}? This removes the package and its files and cannot be undone.", package.Id, version])">
                         @Html.AntiForgeryToken()
-                        <button type="submit" class="btn btn-outline-danger btn-sm">Delete @version</button>
+                        <button type="submit" class="btn btn-outline-danger btn-sm">@T["Delete {0}", version]</button>
                     </form>
                 </div>
             </div>

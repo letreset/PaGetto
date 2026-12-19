@@ -5,18 +5,18 @@
 @inject ApplicationVersion RunningVersion
 @* The model is the active tab: "Accounts", "Groups", "Feeds", "Vulnerabilities", "MaliciousPackages", "Quarantine", "RecycleBin", "Transfer", "BackgroundJobs" or "Audit". *@
 
-<div class="bgt-admin-eyebrow">Administration</div>
-<nav class="bgt-tabs bgt-admin-tabs" aria-label="Administration">
-    <a asp-page="/Admin/Accounts" class="bgt-tab @(Model == "Accounts" ? "active" : null)" aria-current="@(Model == "Accounts" ? "page" : null)">Accounts</a>
-    <a asp-page="/Admin/Groups" class="bgt-tab @(Model == "Groups" ? "active" : null)" aria-current="@(Model == "Groups" ? "page" : null)">Groups &amp; permissions</a>
-    <a asp-page="/Admin/Feeds" class="bgt-tab @(Model == "Feeds" ? "active" : null)" aria-current="@(Model == "Feeds" ? "page" : null)">Feeds</a>
-    <a asp-page="/Admin/Vulnerabilities" class="bgt-tab @(Model == "Vulnerabilities" ? "active" : null)" aria-current="@(Model == "Vulnerabilities" ? "page" : null)">Vulnerabilities</a>
-    <a asp-page="/Admin/MaliciousPackages" class="bgt-tab @(Model == "MaliciousPackages" ? "active" : null)" aria-current="@(Model == "MaliciousPackages" ? "page" : null)">Malicious packages</a>
-    <a asp-page="/Admin/Quarantine" class="bgt-tab @(Model == "Quarantine" ? "active" : null)" aria-current="@(Model == "Quarantine" ? "page" : null)">Quarantine</a>
-    <a asp-page="/Admin/RecycleBin" class="bgt-tab @(Model == "RecycleBin" ? "active" : null)" aria-current="@(Model == "RecycleBin" ? "page" : null)">Recycle bin</a>
-    <a asp-page="/Admin/Transfer" class="bgt-tab @(Model == "Transfer" ? "active" : null)" aria-current="@(Model == "Transfer" ? "page" : null)">Export &amp; import</a>
-    <a asp-page="/Admin/BackgroundJobs" class="bgt-tab @(Model == "BackgroundJobs" ? "active" : null)" aria-current="@(Model == "BackgroundJobs" ? "page" : null)">Background jobs</a>
-    <a asp-page="/Admin/Audit" class="bgt-tab @(Model == "Audit" ? "active" : null)" aria-current="@(Model == "Audit" ? "page" : null)">Audit log</a>
+<div class="bgt-admin-eyebrow">@T["Administration"]</div>
+<nav class="bgt-tabs bgt-admin-tabs" aria-label="@T["Administration"]">
+    <a asp-page="/Admin/Accounts" class="bgt-tab @(Model == "Accounts" ? "active" : null)" aria-current="@(Model == "Accounts" ? "page" : null)">@T["Accounts"]</a>
+    <a asp-page="/Admin/Groups" class="bgt-tab @(Model == "Groups" ? "active" : null)" aria-current="@(Model == "Groups" ? "page" : null)">@T["Groups &amp; permissions"]</a>
+    <a asp-page="/Admin/Feeds" class="bgt-tab @(Model == "Feeds" ? "active" : null)" aria-current="@(Model == "Feeds" ? "page" : null)">@T["Feeds"]</a>
+    <a asp-page="/Admin/Vulnerabilities" class="bgt-tab @(Model == "Vulnerabilities" ? "active" : null)" aria-current="@(Model == "Vulnerabilities" ? "page" : null)">@T["Vulnerabilities"]</a>
+    <a asp-page="/Admin/MaliciousPackages" class="bgt-tab @(Model == "MaliciousPackages" ? "active" : null)" aria-current="@(Model == "MaliciousPackages" ? "page" : null)">@T["Malicious packages"]</a>
+    <a asp-page="/Admin/Quarantine" class="bgt-tab @(Model == "Quarantine" ? "active" : null)" aria-current="@(Model == "Quarantine" ? "page" : null)">@T["Quarantine"]</a>
+    <a asp-page="/Admin/RecycleBin" class="bgt-tab @(Model == "RecycleBin" ? "active" : null)" aria-current="@(Model == "RecycleBin" ? "page" : null)">@T["Recycle bin"]</a>
+    <a asp-page="/Admin/Transfer" class="bgt-tab @(Model == "Transfer" ? "active" : null)" aria-current="@(Model == "Transfer" ? "page" : null)">@T["Export &amp; import"]</a>
+    <a asp-page="/Admin/BackgroundJobs" class="bgt-tab @(Model == "BackgroundJobs" ? "active" : null)" aria-current="@(Model == "BackgroundJobs" ? "page" : null)">@T["Background jobs"]</a>
+    <a asp-page="/Admin/Audit" class="bgt-tab @(Model == "Audit" ? "active" : null)" aria-current="@(Model == "Audit" ? "page" : null)">@T["Audit log"]</a>
 </nav>
 
 @{
@@ -25,7 +25,7 @@
 @if (newerRelease != null)
 {
     <div class="alert alert-info mb-4" role="status">
-        PaGetto <strong>@newerRelease.Version.ToNormalizedString()</strong> is available; this server runs @RunningVersion.Version.
-        <a class="alert-link text-decoration-underline" href="@newerRelease.ReleaseNotesUrl" target="_blank" rel="noopener noreferrer">Release notes</a>
+        @T["PaGetto <strong>{0}</strong> is available; this server runs {1}.", newerRelease.Version.ToNormalizedString(), RunningVersion.Version]
+        <a class="alert-link text-decoration-underline" href="@newerRelease.ReleaseNotesUrl" target="_blank" rel="noopener noreferrer">@T["Release notes"]</a>
     </div>
 }

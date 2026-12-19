@@ -16,78 +16,79 @@
         var isNuGetFeed = Model.Feed?.Type == FeedType.NuGet;
         <div class="bgt-mirror mirror-row">
             <div class="bgt-mirror-head">
-                <span class="bgt-mirror-title mirror-title">Mirror</span>
+                @* The script numbers the rows; the template row gets its number when it is added. *@
+                <span class="bgt-mirror-title mirror-title">@T["Mirror {0}", int.TryParse(index, out var number) ? number + 1 : null]</span>
                 <span class="bgt-mirror-host"></span>
-                <button type="button" class="btn btn-secondary btn-icon btn-xs mirror-up" title="Move up" aria-label="Move up">&uarr;</button>
-                <button type="button" class="btn btn-secondary btn-icon btn-xs mirror-down" title="Move down" aria-label="Move down">&darr;</button>
-                <button type="button" class="btn btn-outline-danger btn-xs mirror-remove">Remove</button>
+                <button type="button" class="btn btn-secondary btn-icon btn-xs mirror-up" title="@T["Move up"]" aria-label="@T["Move up"]">&uarr;</button>
+                <button type="button" class="btn btn-secondary btn-icon btn-xs mirror-down" title="@T["Move down"]" aria-label="@T["Move down"]">&darr;</button>
+                <button type="button" class="btn btn-outline-danger btn-xs mirror-remove">@T["Remove"]</button>
             </div>
             <div class="bgt-mirror-body">
                 <input type="hidden" name="@(prefix).Id" value="@mirror.Id" />
                 <label class="form-check form-switch">
                     <input type="checkbox" class="form-check-input" role="switch" name="@(prefix).Enabled" value="true" checked="@mirror.Enabled" />
-                    <span class="form-check-label">Enabled</span>
+                    <span class="form-check-label">@T["Enabled"]</span>
                 </label>
                 <div>
-                    <label for="@(idPrefix)PackageSource" class="form-label">Package source URL</label>
+                    <label for="@(idPrefix)PackageSource" class="form-label">@T["Package source URL"]</label>
                     <input id="@(idPrefix)PackageSource" name="@(prefix).PackageSource" value="@mirror.PackageSource" type="url" class="form-control mono mirror-source" placeholder="@(Model.Feed?.Type switch { FeedType.Pub => "https://pub.dev", FeedType.Npm => "https://registry.npmjs.org", FeedType.Maven => "https://repo.maven.apache.org/maven2", FeedType.PyPI => "https://pypi.org/simple", FeedType.Cargo => "https://index.crates.io", FeedType.Go => "https://proxy.golang.org", FeedType.RubyGems => "https://rubygems.org", FeedType.Hex => "https://repo.hex.pm", FeedType.Composer => "https://repo.packagist.org", FeedType.CocoaPods => "https://cdn.cocoapods.org", FeedType.Swift => "https://registry.example.com", FeedType.Cran => "https://cloud.r-project.org", FeedType.Vsix => "https://www.vsixgallery.com/feed/", FeedType.VsCode => "https://open-vsx.org/vscode/gallery", FeedType.Ivy => "https://repo.scala-sbt.org/scalasbt/sbt-plugin-releases", FeedType.Oci => "https://registry-1.docker.io", FeedType.Generic => "https://downloads.example.com/releases", FeedType.Conan => "https://center2.conan.io", FeedType.Terraform => "https://registry.opentofu.org", FeedType.Conda => "https://conda.anaconda.org/conda-forge", _ => "https://api.nuget.org/v3/index.json" })" required />
                 </div>
                 <div class="bgt-mirror-fields">
                     <div>
-                        <label for="@(idPrefix)DownloadTimeoutSeconds" class="form-label">Download timeout</label>
+                        <label for="@(idPrefix)DownloadTimeoutSeconds" class="form-label">@T["Download timeout"]</label>
                         <div class="bgt-with-unit">
                             <input id="@(idPrefix)DownloadTimeoutSeconds" name="@(prefix).DownloadTimeoutSeconds" value="@mirror.DownloadTimeoutSeconds" type="number" min="1" class="form-control" style="max-width: 140px" />
-                            <span class="bgt-unit">seconds</span>
+                            <span class="bgt-unit">@T["seconds"]</span>
                         </div>
                         @Html.ValidationMessage(prefix + ".DownloadTimeoutSeconds", new { @class = "text-danger" })
                     </div>
                     <div>
-                        <label for="@(idPrefix)MaxRetries" class="form-label">Retries</label>
+                        <label for="@(idPrefix)MaxRetries" class="form-label">@T["Retries"]</label>
                         <input id="@(idPrefix)MaxRetries" name="@(prefix).MaxRetries" value="@mirror.MaxRetries" type="number" min="0" max="@MirrorOptions.MaxRetriesLimit" placeholder="@MirrorOptions.DefaultMaxRetries" class="form-control" style="max-width: 140px" />
                         @Html.ValidationMessage(prefix + ".MaxRetries", new { @class = "text-danger" })
                     </div>
                     <div>
-                        <label for="@(idPrefix)AuthType" class="form-label">Authentication</label>
+                        <label for="@(idPrefix)AuthType" class="form-label">@T["Authentication"]</label>
                         <select id="@(idPrefix)AuthType" name="@(prefix).AuthType" class="form-select mirror-auth">
-                            <!option value="">None</!option>
+                            <!option value="">@T["None"]</!option>
                             <!option value="@MirrorAuthenticationType.Basic" selected="@(mirror.AuthType == MirrorAuthenticationType.Basic)">Basic</!option>
-                            <!option value="@MirrorAuthenticationType.Bearer" selected="@(mirror.AuthType == MirrorAuthenticationType.Bearer)">Bearer token</!option>
-                            <!option value="@MirrorAuthenticationType.Custom" selected="@(mirror.AuthType == MirrorAuthenticationType.Custom)">Custom headers</!option>
+                            <!option value="@MirrorAuthenticationType.Bearer" selected="@(mirror.AuthType == MirrorAuthenticationType.Bearer)">@T["Bearer token"]</!option>
+                            <!option value="@MirrorAuthenticationType.Custom" selected="@(mirror.AuthType == MirrorAuthenticationType.Custom)">@T["Custom headers"]</!option>
                         </select>
                     </div>
                 </div>
                 @* Only the fields of the chosen authentication type are shown. Hidden fields are still posted, as before. *@
                 <div class="bgt-mirror-fields" data-auth="@MirrorAuthenticationType.Basic" hidden="@(authType != nameof(MirrorAuthenticationType.Basic))">
                     <div>
-                        <label for="@(idPrefix)AuthUsername" class="form-label">Username</label>
+                        <label for="@(idPrefix)AuthUsername" class="form-label">@T["Username"]</label>
                         <input id="@(idPrefix)AuthUsername" name="@(prefix).AuthUsername" value="@mirror.AuthUsername" class="form-control" autocomplete="off" />
                     </div>
                     <div>
-                        <label for="@(idPrefix)AuthPasswordNew" class="form-label">Password</label>
-                        <input id="@(idPrefix)AuthPasswordNew" name="@(prefix).AuthPasswordNew" type="password" class="form-control" autocomplete="new-password" placeholder="Leave blank to keep existing" />
+                        <label for="@(idPrefix)AuthPasswordNew" class="form-label">@T["Password"]</label>
+                        <input id="@(idPrefix)AuthPasswordNew" name="@(prefix).AuthPasswordNew" type="password" class="form-control" autocomplete="new-password" placeholder="@T["Leave blank to keep existing"]" />
                         @if (mirror.HasAuthPassword)
                         {
-                            <div class="form-text">A password is currently set.</div>
+                            <div class="form-text">@T["A password is currently set."]</div>
                         }
                     </div>
                 </div>
                 <div data-auth="@MirrorAuthenticationType.Bearer" hidden="@(authType != nameof(MirrorAuthenticationType.Bearer))">
-                    <label for="@(idPrefix)AuthTokenNew" class="form-label">Bearer token</label>
-                    <input id="@(idPrefix)AuthTokenNew" name="@(prefix).AuthTokenNew" type="password" class="form-control" autocomplete="new-password" placeholder="Leave blank to keep existing" />
+                    <label for="@(idPrefix)AuthTokenNew" class="form-label">@T["Bearer token"]</label>
+                    <input id="@(idPrefix)AuthTokenNew" name="@(prefix).AuthTokenNew" type="password" class="form-control" autocomplete="new-password" placeholder="@T["Leave blank to keep existing"]" />
                     @if (mirror.HasAuthToken)
                     {
-                        <div class="form-text">A token is currently set.</div>
+                        <div class="form-text">@T["A token is currently set."]</div>
                     }
                 </div>
                 <div data-auth="@MirrorAuthenticationType.Custom" hidden="@(authType != nameof(MirrorAuthenticationType.Custom))">
-                    <label for="@(idPrefix)AuthCustomHeaders" class="form-label">Custom headers (JSON)</label>
+                    <label for="@(idPrefix)AuthCustomHeaders" class="form-label">@T["Custom headers (JSON)"]</label>
                     <textarea id="@(idPrefix)AuthCustomHeaders" name="@(prefix).AuthCustomHeaders" class="form-control mono" rows="3" placeholder='{"X-Header": "value"}'>@mirror.AuthCustomHeaders</textarea>
                 </div>
                 @if (isNuGetFeed)
                 {
                     <label class="form-check">
                         <input type="checkbox" class="form-check-input" name="@(prefix).Legacy" value="true" checked="@mirror.Legacy" />
-                        <span class="form-check-label">Use NuGet V2 (legacy) protocol</span>
+                        <span class="form-check-label">@T["Use NuGet V2 (legacy) protocol"]</span>
                     </label>
                 }
             </div>
@@ -100,27 +101,27 @@
         <label class="bgt-inherit">
             <input type="checkbox" class="form-check-input" id="@useGlobalName" name="@useGlobalName" value="true" checked="@useGlobal" data-controls="@controls" />
             <input type="hidden" name="@useGlobalName" value="false" />
-            Use global default <span class="bgt-inherit-value">· @globalLabel</span>
+            @T["Use global default"] <span class="bgt-inherit-value">· @globalLabel</span>
         </label>
     }
 
     string Limit(uint? value)
     {
-        return value?.ToString() ?? "Unlimited";
+        return value?.ToString() ?? T.GetString("Unlimited").Value;
     }
 }
 
 @{
-    ViewData["Title"] = "Feed Settings · " + Model.Feed?.Slug;
+    ViewData["Title"] = T.GetString("Feed Settings · {0}", Model.Feed?.Slug).Value;
 
     var global = Model.GlobalOptions;
     var overwriteLabel = global.AllowPackageOverwrites switch
     {
-        PackageOverwriteAllowed.False => "Disallow",
-        PackageOverwriteAllowed.PrereleaseOnly => "Prerelease only",
-        _ => "Allow all"
+        PackageOverwriteAllowed.False => T.GetString("Disallow").Value,
+        PackageOverwriteAllowed.PrereleaseOnly => T.GetString("Prerelease only").Value,
+        _ => T.GetString("Allow all").Value
     };
-    var deletionLabel = global.PackageDeletionBehavior == PackageDeletionBehavior.HardDelete ? "Hard delete" : "Unlist";
+    var deletionLabel = global.PackageDeletionBehavior == PackageDeletionBehavior.HardDelete ? T.GetString("Hard delete").Value : T.GetString("Unlist").Value;
 
     // The deletion behavior of the NuGet API and the NuGet V2 protocol only exist for NuGet feeds.
     var isNuGet = Model.Feed?.Type == FeedType.NuGet;
@@ -137,16 +138,16 @@
 
 @await Html.PartialAsync("_AdminTabs", "Feeds")
 
-<a asp-page="/Admin/Feeds" class="bgt-back">&larr; All feeds</a>
+<a asp-page="/Admin/Feeds" class="bgt-back">&larr; @T["All feeds"]</a>
 <div class="bgt-page-head-title" style="margin-bottom: 22px">
-    <h1>Feed settings</h1>
+    <h1>@T["Feed settings"]</h1>
     <span class="bgt-slug bgt-slug-lg">@Model.Feed?.Slug</span>
     @if (Model.Feed != null)
     {
         <span class="bgt-badge">@FeedTypeNames.GetDisplayName(Model.Feed.Type)</span>
         if (Model.Feed.IsGroup)
         {
-            <span class="bgt-badge">group</span>
+            <span class="bgt-badge">@T["group"]</span>
         }
     }
 </div>
@@ -157,23 +158,23 @@
 }
 @if (!ViewData.ModelState.IsValid && string.IsNullOrEmpty(Model.ErrorMessage))
 {
-    <div class="alert alert-danger" role="alert">Some settings are not valid. Check the highlighted fields.</div>
+    <div class="alert alert-danger" role="alert">@T["Some settings are not valid. Check the highlighted fields."]</div>
 }
 
 <div class="bgt-settings">
-    <nav class="bgt-settings-nav" aria-label="Sections">
-        <a href="#general">General</a>
+    <nav class="bgt-settings-nav" aria-label="@T["Sections"]">
+        <a href="#general">@T["General"]</a>
         @if (!isGroup)
         {
-        <a href="#package-behavior">Package behavior</a>
-        <a href="#retention">Retention</a>
-        <a href="#mirrors">Mirrors</a>
-        <a href="#webhook">Webhook</a>
-        <a href="#replication">Replication</a>
+        <a href="#package-behavior">@T["Package behavior"]</a>
+        <a href="#retention">@T["Retention"]</a>
+        <a href="#mirrors">@T["Mirrors"]</a>
+        <a href="#webhook">@T["Webhook"]</a>
+        <a href="#replication">@T["Replication"]</a>
         }
         else
         {
-        <a href="#members">Members</a>
+        <a href="#members">@T["Members"]</a>
         }
     </nav>
 
@@ -183,18 +184,18 @@
         <section id="general" class="bgt-card bgt-card-clip">
             <div class="bgt-section-head">
                 <div>
-                    <h2>General</h2>
-                    <p>Name and availability of this feed.</p>
+                    <h2>@T["General"]</h2>
+                    <p>@T["Name and availability of this feed."]</p>
                 </div>
             </div>
             <div class="bgt-setting">
-                <div class="bgt-setting-label"><label asp-for="Name">Display name</label></div>
+                <div class="bgt-setting-label"><label asp-for="Name">@T["Display name"]</label></div>
                 <div class="bgt-setting-control">
                     <input asp-for="Name" class="form-control" required maxlength="256" />
                 </div>
             </div>
             <div class="bgt-setting">
-                <div class="bgt-setting-label"><label asp-for="Description">Description</label></div>
+                <div class="bgt-setting-label"><label asp-for="Description">@T["Description"]</label></div>
                 <div class="bgt-setting-control">
                     <textarea asp-for="Description" class="form-control" rows="3" maxlength="4000"></textarea>
                 </div>
@@ -203,17 +204,17 @@
             {
             <div class="bgt-setting">
                 <div class="bgt-setting-label">
-                    <span class="title">Read-only mode</span>
-                    <div class="bgt-setting-help">Packages cannot be pushed to this feed.</div>
+                    <span class="title">@T["Read-only mode"]</span>
+                    <div class="bgt-setting-help">@T["Packages cannot be pushed to this feed."]</div>
                 </div>
                 <div class="bgt-setting-control">
                     <label class="form-check form-switch">
                         @* Rendered by hand: asp-for renders a bool? as a text input, which a switch can't toggle. *@
                         <input type="checkbox" class="form-check-input" role="switch" id="@nameof(Model.IsReadOnlyMode)" name="@nameof(Model.IsReadOnlyMode)" value="true" checked="@(Model.IsReadOnlyMode == true)" data-global-value="@(global.IsReadOnlyMode ? "true" : "false")" />
-                        <span class="form-check-label">Read-only</span>
+                        <span class="form-check-label">@T["Read-only"]</span>
                     </label>
                     <input type="hidden" name="@nameof(Model.IsReadOnlyMode)" value="false" />
-                    @{ Inherit(nameof(Model.UseGlobalReadOnly), Model.UseGlobalReadOnly, nameof(Model.IsReadOnlyMode), global.IsReadOnlyMode ? "Enabled" : "Disabled"); }
+                    @{ Inherit(nameof(Model.UseGlobalReadOnly), Model.UseGlobalReadOnly, nameof(Model.IsReadOnlyMode), global.IsReadOnlyMode ? T.GetString("Enabled").Value : T.GetString("Disabled").Value); }
                 </div>
             </div>
             }
@@ -224,20 +225,20 @@
         <section id="package-behavior" class="bgt-card bgt-card-clip">
             <div class="bgt-section-head">
                 <div>
-                    <h2>Package behavior</h2>
-                    <p>What happens when a package is pushed again or deleted, how large it can be, and how much storage the feed may use.</p>
+                    <h2>@T["Package behavior"]</h2>
+                    <p>@T["What happens when a package is pushed again or deleted, how large it can be, and how much storage the feed may use."]</p>
                 </div>
             </div>
             <div class="bgt-setting">
                 <div class="bgt-setting-label">
-                    <label asp-for="AllowPackageOverwrites">Package overwrite policy</label>
-                    <div class="bgt-setting-help">Whether pushing an existing version replaces it.@(Model.Feed?.Type switch { FeedType.Maven or FeedType.Ivy => " Files of SNAPSHOT versions are always replaced.", FeedType.Composer => " Development versions such as dev-main are always replaced.", FeedType.Cran => " R has no prerelease versions, so only Allow all replaces a version.", FeedType.Vsix => " Extensions have no prerelease versions, so only Allow all replaces a version.", _ => null })</div>
+                    <label asp-for="AllowPackageOverwrites">@T["Package overwrite policy"]</label>
+                    <div class="bgt-setting-help">@(Model.Feed?.Type switch { FeedType.Maven or FeedType.Ivy => T["Whether pushing an existing version replaces it. Files of SNAPSHOT versions are always replaced."], FeedType.Composer => T["Whether pushing an existing version replaces it. Development versions such as dev-main are always replaced."], FeedType.Cran => T["Whether pushing an existing version replaces it. R has no prerelease versions, so only Allow all replaces a version."], FeedType.Vsix => T["Whether pushing an existing version replaces it. Extensions have no prerelease versions, so only Allow all replaces a version."], _ => T["Whether pushing an existing version replaces it."] })</div>
                 </div>
                 <div class="bgt-setting-control">
                     <select asp-for="AllowPackageOverwrites" class="form-select" data-global-value="@global.AllowPackageOverwrites">
-                        <option value="@PackageOverwriteAllowed.False">Disallow (recommended)</option>
-                        <option value="@PackageOverwriteAllowed.PrereleaseOnly">Prerelease only</option>
-                        <option value="@PackageOverwriteAllowed.True">Allow all</option>
+                        <option value="@PackageOverwriteAllowed.False">@T["Disallow (recommended)"]</option>
+                        <option value="@PackageOverwriteAllowed.PrereleaseOnly">@T["Prerelease only"]</option>
+                        <option value="@PackageOverwriteAllowed.True">@T["Allow all"]</option>
                     </select>
                     @{ Inherit(nameof(Model.UseGlobalOverwrite), Model.UseGlobalOverwrite, nameof(Model.AllowPackageOverwrites), overwriteLabel); }
                 </div>
@@ -246,13 +247,13 @@
             {
             <div class="bgt-setting">
                 <div class="bgt-setting-label">
-                    <label asp-for="PackageDeletionBehavior">Deletion behavior</label>
-                    <div class="bgt-setting-help">Unlist keeps the file; hard delete removes it.</div>
+                    <label asp-for="PackageDeletionBehavior">@T["Deletion behavior"]</label>
+                    <div class="bgt-setting-help">@T["Unlist keeps the file; hard delete removes it."]</div>
                 </div>
                 <div class="bgt-setting-control">
                     <select asp-for="PackageDeletionBehavior" class="form-select" data-global-value="@global.PackageDeletionBehavior">
-                        <option value="@PackageDeletionBehavior.Unlist">Unlist (recommended)</option>
-                        <option value="@PackageDeletionBehavior.HardDelete">Hard delete</option>
+                        <option value="@PackageDeletionBehavior.Unlist">@T["Unlist (recommended)"]</option>
+                        <option value="@PackageDeletionBehavior.HardDelete">@T["Hard delete"]</option>
                     </select>
                     @{ Inherit(nameof(Model.UseGlobalDeletion), Model.UseGlobalDeletion, nameof(Model.PackageDeletionBehavior), deletionLabel); }
                 </div>
@@ -260,10 +261,10 @@
             }
             <div class="bgt-setting">
                 <div class="bgt-setting-label">
-                    <label asp-for="MaxPackageSizeMiB">Max package size</label>
+                    <label asp-for="MaxPackageSizeMiB">@T["Max package size"]</label>
                     @if (Model.Feed?.Type is FeedType.Maven or FeedType.Ivy or FeedType.PyPI or FeedType.RubyGems)
                     {
-                        <div class="bgt-setting-help">Applies to each file of a version.</div>
+                        <div class="bgt-setting-help">@T["Applies to each file of a version."]</div>
                     }
                 </div>
                 <div class="bgt-setting-control">
@@ -277,9 +278,9 @@
             </div>
             <div class="bgt-setting">
                 <div class="bgt-setting-label">
-                    <label asp-for="StorageQuotaMiB">Storage quota</label>
+                    <label asp-for="StorageQuotaMiB">@T["Storage quota"]</label>
                     <div class="bgt-setting-help">
-                        Pushes that would take the feed over it are refused; mirrored versions count but are always stored. 0 means no quota.
+                        @T["Pushes that would take the feed over it are refused; mirrored versions count but are always stored. 0 means no quota."]
                     </div>
                     @{
                         var quotaMiB = Model.Feed?.StorageQuotaMiB ?? global.StorageQuotaMiB;
@@ -287,10 +288,10 @@
                         var usedShare = quotaBytes > 0 ? (double)Model.UsedBytes / quotaBytes : 0;
                     }
                     <div class="bgt-setting-help" id="storage-usage">
-                        Used: @Model.UsedBytes.ToFileSize()@(quotaBytes > 0 ? $" of {quotaMiB.ToSizeLimit()} ({usedShare.ToString("0%", System.Globalization.CultureInfo.InvariantCulture)})" : string.Empty)
+                        @(quotaBytes > 0 ? T["Used: {0} of {1} ({2})", Model.UsedBytes.ToFileSize(), quotaMiB.ToSizeLimit(), usedShare.ToString("0%", System.Globalization.CultureInfo.InvariantCulture)] : T["Used: {0}", Model.UsedBytes.ToFileSize()])
                         @if (quotaBytes > 0 && usedShare >= PaGetto.Core.Feeds.FeedStorageQuota.WarningThreshold)
                         {
-                            <span class="bgt-badge @(usedShare >= 1 ? "bgt-badge-danger" : "bgt-badge-warn")">@(usedShare >= 1 ? "full" : "nearly full")</span>
+                            <span class="bgt-badge @(usedShare >= 1 ? "bgt-badge-danger" : "bgt-badge-warn")">@(usedShare >= 1 ? T["full"] : T["nearly full"])</span>
                         }
                     </div>
                 </div>
@@ -300,7 +301,7 @@
                         <span class="bgt-unit">MiB</span>
                     </div>
                     <span asp-validation-for="StorageQuotaMiB" class="text-danger"></span>
-                    @{ Inherit(nameof(Model.UseGlobalStorageQuota), Model.UseGlobalStorageQuota, nameof(Model.StorageQuotaMiB), global.StorageQuotaMiB == 0 ? "No quota" : global.StorageQuotaMiB + " MiB"); }
+                    @{ Inherit(nameof(Model.UseGlobalStorageQuota), Model.UseGlobalStorageQuota, nameof(Model.StorageQuotaMiB), global.StorageQuotaMiB == 0 ? T.GetString("No quota").Value : global.StorageQuotaMiB + " MiB"); }
                 </div>
             </div>
         </section>
@@ -308,23 +309,21 @@
         <section id="retention" class="bgt-card bgt-card-clip">
             <div class="bgt-section-head">
                 <div>
-                    <h2>Retention</h2>
+                    <h2>@T["Retention"]</h2>
                     @if (isNuGet)
                     {
-                        <p>Older versions beyond these limits are removed when a new version is pushed. Empty means unlimited.</p>
+                        <p>@T["Older versions beyond these limits are removed when a new version is pushed. Empty means unlimited."]</p>
                     }
                     else
                     {
                         <p>
-                            Older versions beyond these limits are removed within an hour. The major, minor and patch
-                            are the first three numbers of a version; a version that doesn't start with a number is kept,
-                            and so is the newest version of each package. Empty means unlimited.
+                            @T["Older versions beyond these limits are removed within an hour. The major, minor and patch are the first three numbers of a version; a version that doesn't start with a number is kept, and so is the newest version of each package. Empty means unlimited."]
                         </p>
                     }
                 </div>
             </div>
             <div class="bgt-setting">
-                <div class="bgt-setting-label"><label asp-for="RetentionMaxMajorVersions">Max major versions to keep</label></div>
+                <div class="bgt-setting-label"><label asp-for="RetentionMaxMajorVersions">@T["Max major versions to keep"]</label></div>
                 <div class="bgt-setting-control">
                     <input asp-for="RetentionMaxMajorVersions" type="number" min="0" class="form-control bgt-num" placeholder="@Limit(retentionDefaults?.MaxMajorVersions)" />
                     <span asp-validation-for="RetentionMaxMajorVersions" class="text-danger"></span>
@@ -332,7 +331,7 @@
                 </div>
             </div>
             <div class="bgt-setting">
-                <div class="bgt-setting-label"><label asp-for="RetentionMaxMinorVersions">Max minor versions per major</label></div>
+                <div class="bgt-setting-label"><label asp-for="RetentionMaxMinorVersions">@T["Max minor versions per major"]</label></div>
                 <div class="bgt-setting-control">
                     <input asp-for="RetentionMaxMinorVersions" type="number" min="0" class="form-control bgt-num" placeholder="@Limit(retentionDefaults?.MaxMinorVersions)" />
                     <span asp-validation-for="RetentionMaxMinorVersions" class="text-danger"></span>
@@ -340,7 +339,7 @@
                 </div>
             </div>
             <div class="bgt-setting">
-                <div class="bgt-setting-label"><label asp-for="RetentionMaxPatchVersions">Max patch versions per minor</label></div>
+                <div class="bgt-setting-label"><label asp-for="RetentionMaxPatchVersions">@T["Max patch versions per minor"]</label></div>
                 <div class="bgt-setting-control">
                     <input asp-for="RetentionMaxPatchVersions" type="number" min="0" class="form-control bgt-num" placeholder="@Limit(retentionDefaults?.MaxPatchVersions)" />
                     <span asp-validation-for="RetentionMaxPatchVersions" class="text-danger"></span>
@@ -348,7 +347,7 @@
                 </div>
             </div>
             <div class="bgt-setting">
-                <div class="bgt-setting-label"><label asp-for="RetentionMaxPrereleaseVersions">Max prerelease versions per patch</label></div>
+                <div class="bgt-setting-label"><label asp-for="RetentionMaxPrereleaseVersions">@T["Max prerelease versions per patch"]</label></div>
                 <div class="bgt-setting-control">
                     <input asp-for="RetentionMaxPrereleaseVersions" type="number" min="0" class="form-control bgt-num" placeholder="@Limit(retentionDefaults?.MaxPrereleaseVersions)" />
                     <span asp-validation-for="RetentionMaxPrereleaseVersions" class="text-danger"></span>
@@ -357,29 +356,28 @@
             </div>
             <div class="bgt-setting">
                 <div class="bgt-setting-label">
-                    <span class="title">Prereleases of older majors</span>
-                    <div class="bgt-setting-help">Delete prereleases whose major version is lower than the latest stable major, e.g. 2.1.0-beta.1 once 3.0.0 exists.</div>
+                    <span class="title">@T["Prereleases of older majors"]</span>
+                    <div class="bgt-setting-help">@T["Delete prereleases whose major version is lower than the latest stable major, e.g. {0} once {1} exists.", "2.1.0-beta.1", "3.0.0"]</div>
                 </div>
                 <div class="bgt-setting-control">
                     <label class="form-check form-switch">
                         @* Rendered by hand like the read-only switch: asp-for renders a bool? as a text input. *@
                         <input type="checkbox" class="form-check-input" role="switch" id="@nameof(Model.RetentionDeletePrereleasesOfOlderMajors)" name="@nameof(Model.RetentionDeletePrereleasesOfOlderMajors)" value="true" checked="@(Model.RetentionDeletePrereleasesOfOlderMajors == true)" data-global-value="@(retentionDefaults?.DeletePrereleasesOfOlderMajors == true ? "true" : "false")" />
-                        <span class="form-check-label">Delete</span>
+                        <span class="form-check-label">@T["Delete"]</span>
                     </label>
                     <input type="hidden" name="@nameof(Model.RetentionDeletePrereleasesOfOlderMajors)" value="false" />
-                    @{ Inherit(nameof(Model.UseGlobalRetentionOlderMajorPrereleases), Model.UseGlobalRetentionOlderMajorPrereleases, nameof(Model.RetentionDeletePrereleasesOfOlderMajors), retentionDefaults?.DeletePrereleasesOfOlderMajors == true ? "Enabled" : "Disabled"); }
+                    @{ Inherit(nameof(Model.UseGlobalRetentionOlderMajorPrereleases), Model.UseGlobalRetentionOlderMajorPrereleases, nameof(Model.RetentionDeletePrereleasesOfOlderMajors), retentionDefaults?.DeletePrereleasesOfOlderMajors == true ? T.GetString("Enabled").Value : T.GetString("Disabled").Value); }
                 </div>
             </div>
             <div class="bgt-setting">
                 <div class="bgt-setting-label">
-                    <span class="title">Preview</span>
+                    <span class="title">@T["Preview"]</span>
                     <div class="bgt-setting-help">
-                        Lists the versions that the next cleanup would remove with the values in this form, these
-                        limits and the unused mirrored versions alike, without saving or removing anything.
+                        @T["Lists the versions that the next cleanup would remove with the values in this form, these limits and the unused mirrored versions alike, without saving or removing anything."]
                     </div>
                 </div>
                 <div class="bgt-setting-control">
-                    <button type="submit" class="btn btn-secondary" asp-page-handler="PreviewRetention" formnovalidate>Preview</button>
+                    <button type="submit" class="btn btn-secondary" asp-page-handler="PreviewRetention" formnovalidate>@T["Preview"]</button>
                 </div>
             </div>
             @if (Model.RetentionPreview is { } preview)
@@ -388,21 +386,21 @@
                     <div style="flex: 1; min-width: 0">
                         @if (preview.Count == 0)
                         {
-                            <p>The next cleanup would remove nothing.</p>
+                            <p>@T["The next cleanup would remove nothing."]</p>
                         }
                         else
                         {
-                            var previewCount = preview.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) + (preview.Count == 1 ? " version" : " versions");
-                            var previewSize = preview.Sum(c => c.Size ?? 0).ToFileSize() + (preview.Any(c => c.Size == null) ? " and versions of unknown size" : string.Empty);
-                            <p>The next cleanup would remove @previewCount, @previewSize.</p>
+                            var previewCount = preview.Count == 1 ? T.GetString("1 version").Value : T.GetString("{0} versions", preview.Count.ToString(System.Globalization.CultureInfo.InvariantCulture)).Value;
+                            var previewSize = preview.Any(c => c.Size == null) ? T.GetString("{0} and versions of unknown size", preview.Sum(c => c.Size ?? 0).ToFileSize()).Value : preview.Sum(c => c.Size ?? 0).ToFileSize();
+                            <p>@T["The next cleanup would remove {0}, {1}.", previewCount, previewSize]</p>
                             <div class="bgt-table-wrap">
                                 <table class="bgt-table">
                                     <thead>
                                         <tr>
-                                            <th>Package</th>
-                                            <th>Version</th>
-                                            <th>Reason</th>
-                                            <th>Size</th>
+                                            <th>@T["Package"]</th>
+                                            <th>@T["Version"]</th>
+                                            <th>@T["Reason"]</th>
+                                            <th>@T["Size"]</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -411,8 +409,8 @@
                                             <tr>
                                                 <td>@candidate.PackageId</td>
                                                 <td>@candidate.Version</td>
-                                                <td>@(candidate.Reason == PaGetto.Core.Retention.RetentionReason.UnusedMirror ? "Unused mirrored version" : "Beyond the limits")</td>
-                                                <td>@(candidate.Size is { } size ? size.ToFileSize() : "Unknown")</td>
+                                                <td>@(candidate.Reason == PaGetto.Core.Retention.RetentionReason.UnusedMirror ? T["Unused mirrored version"] : T["Beyond the limits"])</td>
+                                                <td>@(candidate.Size is { } size ? size.ToFileSize() : T.GetString("Unknown").Value)</td>
                                             </tr>
                                         }
                                     </tbody>
@@ -421,7 +419,7 @@
                         }
                         @if (isNuGet)
                         {
-                            <div class="form-text">The limits of a NuGet feed apply when a version is pushed, so only unused mirrored versions are listed.</div>
+                            <div class="form-text">@T["The limits of a NuGet feed apply when a version is pushed, so only unused mirrored versions are listed."]</div>
                         }
                     </div>
                 </div>
@@ -431,175 +429,126 @@
         <section id="mirrors" class="bgt-card bgt-card-clip">
             <div class="bgt-section-head">
                 <div style="flex: 1; min-width: 0">
-                    <h2>Mirrors</h2>
+                    <h2>@T["Mirrors"]</h2>
                     @if (isNuGet)
                     {
                         <p>
-                            Upstream package sources, queried in order. Version lists from every mirror are merged
-                            (an earlier mirror wins for the same version), and a package is downloaded from the first
-                            mirror that has it.
+                            @T["Upstream package sources, queried in order. Version lists from every mirror are merged (an earlier mirror wins for the same version), and a package is downloaded from the first mirror that has it."]
                         </p>
                     }
                     else if (Model.Feed?.Type == FeedType.Maven)
                     {
                         <p>
-                            Upstream Maven repositories such as https://repo.maven.apache.org/maven2, queried in order.
-                            The first mirror that has a file serves it, and stores it in this feed. Versions published
-                            to this feed come first; snapshots are not mirrored.
+                            @T["Upstream Maven repositories such as https://repo.maven.apache.org/maven2, queried in order. The first mirror that has a file serves it, and stores it in this feed. Versions published to this feed come first; snapshots are not mirrored."]
                         </p>
                     }
                     else if (Model.Feed?.Type == FeedType.PyPI)
                     {
                         <p>
-                            Upstream package indexes such as https://pypi.org/simple, queried in order. The first mirror
-                            that has a project lists all of its files, and a file is stored in this feed on its first
-                            download. Versions published to this feed come first.
+                            @T["Upstream package indexes such as https://pypi.org/simple, queried in order. The first mirror that has a project lists all of its files, and a file is stored in this feed on its first download. Versions published to this feed come first."]
                         </p>
                     }
                     else if (Model.Feed?.Type == FeedType.Go)
                     {
                         <p>
-                            Upstream module proxies such as https://proxy.golang.org, queried in order. The first mirror
-                            that lists a module lists all of its versions, and a version is stored in this feed when its
-                            zip is first downloaded. Versions uploaded to this feed come first.
+                            @T["Upstream module proxies such as https://proxy.golang.org, queried in order. The first mirror that lists a module lists all of its versions, and a version is stored in this feed when its zip is first downloaded. Versions uploaded to this feed come first."]
                         </p>
                     }
                     else if (Model.Feed?.Type == FeedType.RubyGems)
                     {
                         <p>
-                            Upstream gem servers with a compact index such as https://rubygems.org, queried in order.
-                            The first mirror that has a gem lists all of its versions, and a gem file is stored in this
-                            feed on its first download. Versions pushed to this feed come first.
+                            @T["Upstream gem servers with a compact index such as https://rubygems.org, queried in order. The first mirror that has a gem lists all of its versions, and a gem file is stored in this feed on its first download. Versions pushed to this feed come first."]
                         </p>
                     }
                     else if (Model.Feed?.Type == FeedType.Composer)
                     {
                         <p>
-                            Upstream Composer repositories such as https://repo.packagist.org, queried in order. The first
-                            mirror that has a package lists all of its versions, and a tagged version is stored in this feed
-                            when its zip is first downloaded. Branches are passed through. Versions uploaded to this feed come first.
+                            @T["Upstream Composer repositories such as https://repo.packagist.org, queried in order. The first mirror that has a package lists all of its versions, and a tagged version is stored in this feed when its zip is first downloaded. Branches are passed through. Versions uploaded to this feed come first."]
                         </p>
                     }
                     else if (Model.Feed?.Type == FeedType.CocoaPods)
                     {
                         <p>
-                            Upstream spec repositories in the CDN format such as https://cdn.cocoapods.org, queried in order. The
-                            first mirror that lists a pod lists all of its versions, and a podspec is stored in this feed on its
-                            first download. The sources stay where the podspecs point. Versions published to this feed come first.
+                            @T["Upstream spec repositories in the CDN format such as https://cdn.cocoapods.org, queried in order. The first mirror that lists a pod lists all of its versions, and a podspec is stored in this feed on its first download. The sources stay where the podspecs point. Versions published to this feed come first."]
                         </p>
                     }
                     else if (Model.Feed?.Type == FeedType.Ivy)
                     {
                         <p>
-                            Upstream Ivy repositories in the layout of sbt, such as https://repo.scala-sbt.org/scalasbt/sbt-plugin-releases,
-                            queried in order. The first mirror whose directory listing has a module lists its revisions, and a file is
-                            stored in this feed on its first download, after it is checked against the mirror's SHA-1. Snapshots are not
-                            mirrored. Revisions published to this feed come first.
+                            @T["Upstream Ivy repositories in the layout of sbt, such as https://repo.scala-sbt.org/scalasbt/sbt-plugin-releases, queried in order. The first mirror whose directory listing has a module lists its revisions, and a file is stored in this feed on its first download, after it is checked against the mirror's SHA-1. Snapshots are not mirrored. Revisions published to this feed come first."]
                         </p>
                     }
                     else if (Model.Feed?.Type == FeedType.Vsix)
                     {
                         <p>
-                            The Atom feeds of other private galleries, such as https://www.vsixgallery.com/feed/ or the gallery of
-                            another VSIX feed, queried in order. The first mirror whose feed has an extension offers it, and its VSIX
-                            file is stored in this feed on its first download. A gallery lists one version of each extension, so only
-                            that version is mirrored. Versions uploaded to this feed come first.
+                            @T["The Atom feeds of other private galleries, such as https://www.vsixgallery.com/feed/ or the gallery of another VSIX feed, queried in order. The first mirror whose feed has an extension offers it, and its VSIX file is stored in this feed on its first download. A gallery lists one version of each extension, so only that version is mirrored. Versions uploaded to this feed come first."]
                         </p>
                     }
                     else if (Model.Feed?.Type == FeedType.VsCode)
                     {
                         <p>
-                            Other extension galleries, by the URL that product.json calls serviceUrl, such as
-                            https://open-vsx.org/vscode/gallery or the gallery of another VS Code feed, queried in order. The first mirror that
-                            has an extension offers all its versions, and each VSIX file is stored in this feed on its first download. Searches
-                            ask the first mirror that answers. Extensions uploaded to this feed are never looked up on the mirrors.
+                            @T["Other extension galleries, by the URL that product.json calls serviceUrl, such as https://open-vsx.org/vscode/gallery or the gallery of another VS Code feed, queried in order. The first mirror that has an extension offers all its versions, and each VSIX file is stored in this feed on its first download. Searches ask the first mirror that answers. Extensions uploaded to this feed are never looked up on the mirrors."]
                         </p>
                     }
                     else if (Model.Feed?.Type == FeedType.Cran)
                     {
                         <p>
-                            Upstream CRAN-like repositories such as https://cloud.r-project.org, queried in order. The first mirror
-                            whose index has a package serves it, older versions come from its archive, and a version is stored in
-                            this feed on its first download, after its source package is checked against the mirror's MD5. Only
-                            source packages are mirrored. Versions uploaded to this feed come first.
+                            @T["Upstream CRAN-like repositories such as https://cloud.r-project.org, queried in order. The first mirror whose index has a package serves it, older versions come from its archive, and a version is stored in this feed on its first download, after its source package is checked against the mirror's MD5. Only source packages are mirrored. Versions uploaded to this feed come first."]
                         </p>
                     }
                     else if (Model.Feed?.Type == FeedType.Swift)
                     {
                         <p>
-                            Upstream Swift package registries, queried in order. The first mirror that has a package lists all of
-                            its releases, and a release is stored in this feed on its first download, after its source archive is
-                            checked against the mirror's checksum. Versions published to this feed come first.
+                            @T["Upstream Swift package registries, queried in order. The first mirror that has a package lists all of its releases, and a release is stored in this feed on its first download, after its source archive is checked against the mirror's checksum. Versions published to this feed come first."]
                         </p>
                     }
                     else if (Model.Feed?.Type == FeedType.Oci)
                     {
                         <p>
-                            Upstream registries such as https://registry-1.docker.io or https://ghcr.io, queried in order; a path
-                            in the URL (https://ghcr.io/my-org) goes before the repository name. A manifest is stored in this feed
-                            on its first pull and a layer on its first download. A tag stored from a mirror is checked against the
-                            mirror once per upstream listing cache duration; tags pushed to this feed stay.
+                            @T["Upstream registries such as https://registry-1.docker.io or https://ghcr.io, queried in order; a path in the URL (https://ghcr.io/my-org) goes before the repository name. A manifest is stored in this feed on its first pull and a layer on its first download. A tag stored from a mirror is checked against the mirror once per upstream listing cache duration; tags pushed to this feed stay."]
                         </p>
                     }
                     else if (Model.Feed?.Type == FeedType.Generic)
                     {
                         <p>
-                            Other HTTP locations, such as https://downloads.example.com/releases or the files URL of another generic
-                            feed, queried in order. A file this feed doesn't have is downloaded from the first mirror that has it at
-                            the same path below the URL, checked against the mirror's .sha1 when it has one, and stored in this feed.
-                            Listings only show stored files. Files uploaded to this feed come first.
+                            @T["Other HTTP locations, such as https://downloads.example.com/releases or the files URL of another generic feed, queried in order. A file this feed doesn't have is downloaded from the first mirror that has it at the same path below the URL, checked against the mirror's .sha1 when it has one, and stored in this feed. Listings only show stored files. Files uploaded to this feed come first."]
                         </p>
                     }
                     else if (Model.Feed?.Type == FeedType.Conda)
                     {
                         <p>
-                            Conda channels such as https://conda.anaconda.org/conda-forge, or the channel URL of another conda feed. Each mirror's
-                            index of a subdir is read whole and merged into this feed's index; of the mirrors, the first that has a package file
-                            serves it. A package file is stored on its first download, checked against the mirror's checksum, with the mirror's
-                            index entry. The mirrors' packages of a name with a version uploaded to this feed are not served.
+                            @T["Conda channels such as https://conda.anaconda.org/conda-forge, or the channel URL of another conda feed. Each mirror's index of a subdir is read whole and merged into this feed's index; of the mirrors, the first that has a package file serves it. A package file is stored on its first download, checked against the mirror's checksum, with the mirror's index entry. The mirrors' packages of a name with a version uploaded to this feed are not served."]
                         </p>
                     }
                     else if (Model.Feed?.Type == FeedType.Terraform)
                     {
                         <p>
-                            Terraform and OpenTofu registries such as https://registry.terraform.io or https://registry.opentofu.org, or the URL of
-                            another Terraform feed, found through their discovery document and queried in order. The first mirror that has a module
-                            or provider lists its versions. A provider version is stored with its checksums and signature when it is first asked for,
-                            and each platform's package on its first download. A module version is stored on its first download when the mirror
-                            points at an archive or a GitHub repository, else the client is sent where the mirror points. A module or provider
-                            with a version uploaded to this feed is never looked up on the mirrors.
+                            @T["Terraform and OpenTofu registries such as https://registry.terraform.io or https://registry.opentofu.org, or the URL of another Terraform feed, found through their discovery document and queried in order. The first mirror that has a module or provider lists its versions. A provider version is stored with its checksums and signature when it is first asked for, and each platform's package on its first download. A module version is stored on its first download when the mirror points at an archive or a GitHub repository, else the client is sent where the mirror points. A module or provider with a version uploaded to this feed is never looked up on the mirrors."]
                         </p>
                     }
                     else if (Model.Feed?.Type == FeedType.Conan)
                     {
                         <p>
-                            Conan 2 remotes such as ConanCenter (https://center2.conan.io) or the remote URL of another Conan feed,
-                            queried in order. The first mirror that has a recipe lists its revisions, and a recipe or binary revision is
-                            stored in this feed with all its files on its first download. A recipe version uploaded to this feed hides
-                            the mirrors' revisions of that version.
+                            @T["Conan 2 remotes such as ConanCenter (https://center2.conan.io) or the remote URL of another Conan feed, queried in order. The first mirror that has a recipe lists its revisions, and a recipe or binary revision is stored in this feed with all its files on its first download. A recipe version uploaded to this feed hides the mirrors' revisions of that version."]
                         </p>
                     }
                     else if (Model.Feed?.Type == FeedType.Hex)
                     {
                         <p>
-                            Upstream Hex repositories such as https://repo.hex.pm, queried in order. The first mirror that has a
-                            package lists all of its versions, and a tarball is stored in this feed on its first download. This feed
-                            signs the registry with its own key. Versions published to this feed come first.
+                            @T["Upstream Hex repositories such as https://repo.hex.pm, queried in order. The first mirror that has a package lists all of its versions, and a tarball is stored in this feed on its first download. This feed signs the registry with its own key. Versions published to this feed come first."]
                         </p>
                     }
                     else
                     {
                         <p>
-                            Upstream @(Model.Feed?.Type switch { FeedType.Npm => "npm registries such as https://registry.npmjs.org", FeedType.Cargo => "sparse registries such as https://index.crates.io", _ => "pub servers such as https://pub.dev" }),
-                            queried in order. The first mirror that has a package serves all of its versions. Versions
-                            published to this feed come first.
+                            @(Model.Feed?.Type switch { FeedType.Npm => T["Upstream npm registries such as https://registry.npmjs.org, queried in order. The first mirror that has a package serves all of its versions. Versions published to this feed come first."], FeedType.Cargo => T["Upstream sparse registries such as https://index.crates.io, queried in order. The first mirror that has a package serves all of its versions. Versions published to this feed come first."], _ => T["Upstream pub servers such as https://pub.dev, queried in order. The first mirror that has a package serves all of its versions. Versions published to this feed come first."] })
                         </p>
                     }
                 </div>
-                <button type="button" class="btn btn-secondary btn-sm" id="mirror-add"><icon name="plus" size="13" />Add mirror</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="mirror-add"><icon name="plus" size="13" />@T["Add mirror"]</button>
             </div>
             <div class="bgt-mirrors">
-                <div id="mirror-empty" class="bgt-mirror-empty" hidden="@(Model.Mirrors.Count > 0)">No mirrors. This feed only serves packages pushed to it.</div>
+                <div id="mirror-empty" class="bgt-mirror-empty" hidden="@(Model.Mirrors.Count > 0)">@T["No mirrors. This feed only serves packages pushed to it."]</div>
                 <div id="mirror-list" class="d-flex flex-column gap-3">
                     @for (var i = 0; i < Model.Mirrors.Count; i++)
                     {
@@ -614,19 +563,18 @@
 
             <div class="bgt-setting">
                 <div class="bgt-setting-label">
-                    <label asp-for="UpstreamListingCacheSeconds">Upstream listing cache</label>
+                    <label asp-for="UpstreamListingCacheSeconds">@T["Upstream listing cache"]</label>
                     <div class="bgt-setting-help">
-                        How long the mirrors' version lists are reused before asking the upstreams again.
-                        New upstream versions show up after at most this delay. 0 turns the cache off.
+                        @T["How long the mirrors' version lists are reused before asking the upstreams again. New upstream versions show up after at most this delay. 0 turns the cache off."]
                     </div>
                 </div>
                 <div class="bgt-setting-control">
                     <div class="bgt-with-unit">
                         <input asp-for="UpstreamListingCacheSeconds" type="number" min="0" class="form-control bgt-num" placeholder="@global.UpstreamListingCacheSeconds" />
-                        <span class="bgt-unit">seconds</span>
+                        <span class="bgt-unit">@T["seconds"]</span>
                     </div>
                     <span asp-validation-for="UpstreamListingCacheSeconds" class="text-danger"></span>
-                    @{ Inherit(nameof(Model.UseGlobalListingCache), Model.UseGlobalListingCache, nameof(Model.UpstreamListingCacheSeconds), global.UpstreamListingCacheSeconds + " seconds"); }
+                    @{ Inherit(nameof(Model.UseGlobalListingCache), Model.UseGlobalListingCache, nameof(Model.UpstreamListingCacheSeconds), T.GetString("{0} seconds", global.UpstreamListingCacheSeconds).Value); }
                 </div>
             </div>
 
@@ -634,38 +582,36 @@
             {
                 <div class="bgt-setting">
                     <div class="bgt-setting-label">
-                        <label asp-for="UpstreamIndexCacheSeconds">Upstream index cache</label>
+                        <label asp-for="UpstreamIndexCacheSeconds">@T["Upstream index cache"]</label>
                         <div class="bgt-setting-help">
-                            How long each mirror's whole index (@(Model.Feed.Type switch { FeedType.RubyGems => "/versions", FeedType.Cran => "PACKAGES.gz", FeedType.Vsix => "the gallery feed", FeedType.Conda => "repodata.json of each subdir", _ => "the index shards" })) and this feed's index built from it
-                            are reused before asking the upstreams again. Empty uses the upstream listing cache. 0 turns the cache off.
+                            @(T["How long each mirror's whole index ({0}) and this feed's index built from it are reused before asking the upstreams again. Empty uses the upstream listing cache. 0 turns the cache off.", Model.Feed.Type switch { FeedType.RubyGems => "/versions", FeedType.Cran => "PACKAGES.gz", FeedType.Vsix => T.GetString("the gallery feed").Value, FeedType.Conda => T.GetString("{0} of each subdir", "repodata.json").Value, _ => T.GetString("the index shards").Value }])
                         </div>
                     </div>
                     <div class="bgt-setting-control">
                         <div class="bgt-with-unit">
                             <input asp-for="UpstreamIndexCacheSeconds" type="number" min="0" class="form-control bgt-num" placeholder="@(global.UpstreamIndexCacheSeconds ?? global.UpstreamListingCacheSeconds)" />
-                            <span class="bgt-unit">seconds</span>
+                            <span class="bgt-unit">@T["seconds"]</span>
                         </div>
                         <span asp-validation-for="UpstreamIndexCacheSeconds" class="text-danger"></span>
-                        @{ Inherit(nameof(Model.UseGlobalIndexCache), Model.UseGlobalIndexCache, nameof(Model.UpstreamIndexCacheSeconds), global.UpstreamIndexCacheSeconds is { } indexSeconds ? indexSeconds + " seconds" : "Same as the listing cache"); }
+                        @{ Inherit(nameof(Model.UseGlobalIndexCache), Model.UseGlobalIndexCache, nameof(Model.UpstreamIndexCacheSeconds), global.UpstreamIndexCacheSeconds is { } indexSeconds ? T.GetString("{0} seconds", indexSeconds).Value : T.GetString("Same as the listing cache").Value); }
                     </div>
                 </div>
             }
 
             <div class="bgt-setting">
                 <div class="bgt-setting-label">
-                    <label asp-for="MirrorCacheRetentionDays">Unused mirrored versions</label>
+                    <label asp-for="MirrorCacheRetentionDays">@T["Unused mirrored versions"]</label>
                     <div class="bgt-setting-help">
-                        Versions stored from a mirror that aren't downloaded for this many days are removed, and
-                        mirrored again when they are next requested. 0 keeps them.
+                        @T["Versions stored from a mirror that aren't downloaded for this many days are removed, and mirrored again when they are next requested. 0 keeps them."]
                     </div>
                 </div>
                 <div class="bgt-setting-control">
                     <div class="bgt-with-unit">
                         <input asp-for="MirrorCacheRetentionDays" type="number" min="0" class="form-control bgt-num" placeholder="@global.MirrorCacheRetentionDays" />
-                        <span class="bgt-unit">days</span>
+                        <span class="bgt-unit">@T["days"]</span>
                     </div>
                     <span asp-validation-for="MirrorCacheRetentionDays" class="text-danger"></span>
-                    @{ Inherit(nameof(Model.UseGlobalMirrorCacheRetention), Model.UseGlobalMirrorCacheRetention, nameof(Model.MirrorCacheRetentionDays), global.MirrorCacheRetentionDays == 0 ? "Keep" : global.MirrorCacheRetentionDays + " days"); }
+                    @{ Inherit(nameof(Model.UseGlobalMirrorCacheRetention), Model.UseGlobalMirrorCacheRetention, nameof(Model.MirrorCacheRetentionDays), global.MirrorCacheRetentionDays == 0 ? T.GetString("Keep").Value : T.GetString("{0} days", global.MirrorCacheRetentionDays).Value); }
                 </div>
             </div>
 
@@ -673,55 +619,51 @@
             {
                 <div class="bgt-setting">
                     <div class="bgt-setting-label">
-                        <span class="title">Block malicious packages</span>
+                        <span class="title">@T["Block malicious packages"]</span>
                         <div class="bgt-setting-help">
-                            Versions that the OpenSSF malicious packages data lists are not mirrored, and stored mirrored
-                            copies are not served. Versions published to this feed are never blocked.
+                            @T["Versions that the OpenSSF malicious packages data lists are not mirrored, and stored mirrored copies are not served. Versions published to this feed are never blocked."]
                         </div>
                     </div>
                     <div class="bgt-setting-control">
                         <label class="form-check form-switch">
                             @* Rendered by hand: asp-for renders a bool? as a text input, which a switch can't toggle. *@
                             <input type="checkbox" class="form-check-input" role="switch" id="@nameof(Model.BlockMaliciousPackages)" name="@nameof(Model.BlockMaliciousPackages)" value="true" checked="@(Model.BlockMaliciousPackages ?? global.MaliciousPackages.Enabled)" data-global-value="@(global.MaliciousPackages.Enabled ? "true" : "false")" />
-                            <span class="form-check-label">Block</span>
+                            <span class="form-check-label">@T["Block"]</span>
                         </label>
                         <input type="hidden" name="@nameof(Model.BlockMaliciousPackages)" value="false" />
-                        @{ Inherit(nameof(Model.UseGlobalBlockMaliciousPackages), Model.UseGlobalBlockMaliciousPackages, nameof(Model.BlockMaliciousPackages), global.MaliciousPackages.Enabled ? "Enabled" : "Disabled"); }
+                        @{ Inherit(nameof(Model.UseGlobalBlockMaliciousPackages), Model.UseGlobalBlockMaliciousPackages, nameof(Model.BlockMaliciousPackages), global.MaliciousPackages.Enabled ? T.GetString("Enabled").Value : T.GetString("Disabled").Value); }
                     </div>
                 </div>
 
                 <div class="bgt-setting">
                     <div class="bgt-setting-label">
-                        <label asp-for="QuarantineSeverity">Quarantine vulnerable versions</label>
+                        <label asp-for="QuarantineSeverity">@T["Quarantine vulnerable versions"]</label>
                         <div class="bgt-setting-help">
-                            Versions with a known vulnerability of this severity or higher are kept in quarantine:
-                            stored, but neither served nor listed until an administrator releases them. New versions
-                            wait in quarantine for their first vulnerability scan.
+                            @T["Versions with a known vulnerability of this severity or higher are kept in quarantine: stored, but neither served nor listed until an administrator releases them. New versions wait in quarantine for their first vulnerability scan."]
                         </div>
                     </div>
                     <div class="bgt-setting-control">
                         <select asp-for="QuarantineSeverity" class="form-select">
-                            <option value="">Off</option>
-                            <option value="Critical">Critical</option>
-                            <option value="High">High or above</option>
-                            <option value="Moderate">Moderate or above</option>
-                            <option value="Low">Any severity</option>
+                            <option value="">@T["Off"]</option>
+                            <option value="Critical">@T["Critical"]</option>
+                            <option value="High">@T["High or above"]</option>
+                            <option value="Moderate">@T["Moderate or above"]</option>
+                            <option value="Low">@T["Any severity"]</option>
                         </select>
                     </div>
                 </div>
 
                 <div class="bgt-setting">
                     <div class="bgt-setting-label">
-                        <span class="title">Quarantine malicious packages</span>
+                        <span class="title">@T["Quarantine malicious packages"]</span>
                         <div class="bgt-setting-help">
-                            New versions that the malicious packages data lists are kept in quarantine, including
-                            versions published to this feed.
+                            @T["New versions that the malicious packages data lists are kept in quarantine, including versions published to this feed."]
                         </div>
                     </div>
                     <div class="bgt-setting-control">
                         <label class="form-check form-switch">
                             <input asp-for="QuarantineMaliciousPackages" class="form-check-input" role="switch" />
-                            <span class="form-check-label">Quarantine</span>
+                            <span class="form-check-label">@T["Quarantine"]</span>
                         </label>
                     </div>
                 </div>
@@ -731,15 +673,14 @@
         <section id="webhook" class="bgt-card bgt-card-clip">
             <div class="bgt-section-head">
                 <div>
-                    <h2>Webhook</h2>
+                    <h2>@T["Webhook"]</h2>
                     <p>
-                        A URL that is sent a JSON POST for every package published, unlisted, relisted or deleted
-                        in this feed, in the background. Packages stored from a mirror are not reported.
+                        @T["A URL that is sent a JSON POST for every package published, unlisted, relisted or deleted in this feed, in the background. Packages stored from a mirror are not reported."]
                     </p>
                 </div>
             </div>
             <div class="bgt-setting">
-                <div class="bgt-setting-label"><label asp-for="WebhookUrl">URL</label></div>
+                <div class="bgt-setting-label"><label asp-for="WebhookUrl">@T["URL"]</label></div>
                 <div class="bgt-setting-control">
                     <input asp-for="WebhookUrl" type="url" class="form-control mono" maxlength="4000" placeholder="https://ci.example.com/hooks/packages" />
                     <span asp-validation-for="WebhookUrl" class="text-danger"></span>
@@ -747,16 +688,16 @@
             </div>
             <div class="bgt-setting">
                 <div class="bgt-setting-label">
-                    <label asp-for="WebhookSecretNew">Secret</label>
-                    <div class="bgt-setting-help">Signs each body: <code>X-PaGetto-Signature: sha256=</code> and the HMAC-SHA256 of the body in hex.</div>
+                    <label asp-for="WebhookSecretNew">@T["Secret"]</label>
+                    <div class="bgt-setting-help">@T["Signs each body: <code>X-PaGetto-Signature: sha256=</code> and the HMAC-SHA256 of the body in hex."]</div>
                 </div>
                 <div class="bgt-setting-control">
-                    <input asp-for="WebhookSecretNew" type="password" class="form-control" maxlength="256" autocomplete="new-password" placeholder="@(Model.HasWebhookSecret ? "Leave blank to keep existing" : "Optional")" />
+                    <input asp-for="WebhookSecretNew" type="password" class="form-control" maxlength="256" autocomplete="new-password" placeholder="@(Model.HasWebhookSecret ? T["Leave blank to keep existing"] : T["Optional"])" />
                     @if (Model.HasWebhookSecret)
                     {
                         <label class="form-check mt-2">
                             <input asp-for="RemoveWebhookSecret" type="checkbox" class="form-check-input" />
-                            <span class="form-check-label">Remove the secret</span>
+                            <span class="form-check-label">@T["Remove the secret"]</span>
                         </label>
                     }
                 </div>
@@ -766,44 +707,43 @@
         <section id="replication" class="bgt-card bgt-card-clip">
             <div class="bgt-section-head">
                 <div>
-                    <h2>Replication</h2>
+                    <h2>@T["Replication"]</h2>
                     <p>
-                        Keeps this feed and a feed of the same type on another PaGetto server in sync: versions are copied
-                        as stored, and unlisted, relisted and deleted with the source. Packages only one of them has stay.
+                        @T["Keeps this feed and a feed of the same type on another PaGetto server in sync: versions are copied as stored, and unlisted, relisted and deleted with the source. Packages only one of them has stay."]
                     </p>
                 </div>
             </div>
             @if (Model.Feed.ReplicationMode != null)
             {
                 <div class="bgt-setting">
-                    <div class="bgt-setting-label"><span class="title">Last replication</span></div>
+                    <div class="bgt-setting-label"><span class="title">@T["Last replication"]</span></div>
                     <div class="bgt-setting-control" id="replication-status">
                         @if (Model.Feed.ReplicationLastRunUtc is DateTime lastRun)
                         {
-                            <span class="@(Model.Feed.ReplicationLastFailed ? "text-danger" : null)">@(Model.Feed.ReplicationLastFailed ? "Failed" : "Succeeded")</span>
+                            <span class="@(Model.Feed.ReplicationLastFailed ? "text-danger" : null)">@(Model.Feed.ReplicationLastFailed ? T["Failed"] : T["Succeeded"])</span>
                             @Html.DisplayDate(lastRun, lastRun.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture))
                             <div class="bgt-setting-help text-break">@Model.Feed.ReplicationLastResult</div>
                         }
                         else
                         {
-                            <span>Not yet. It starts in a moment; reload the page to see the result.</span>
+                            <span>@T["Not yet. It starts in a moment; reload the page to see the result."]</span>
                         }
                     </div>
                 </div>
             }
             <div class="bgt-setting">
-                <div class="bgt-setting-label"><label asp-for="ReplicationMode">Direction</label></div>
+                <div class="bgt-setting-label"><label asp-for="ReplicationMode">@T["Direction"]</label></div>
                 <div class="bgt-setting-control">
                     <select asp-for="ReplicationMode" class="form-select">
-                        <option value="">Not replicated</option>
-                        <option value="@ReplicationMode.Pull">Pull: this feed follows the other one</option>
-                        <option value="@ReplicationMode.Push">Push: this feed's changes are sent to the other one</option>
+                        <option value="">@T["Not replicated"]</option>
+                        <option value="@ReplicationMode.Pull">@T["Pull: this feed follows the other one"]</option>
+                        <option value="@ReplicationMode.Push">@T["Push: this feed's changes are sent to the other one"]</option>
                     </select>
                 </div>
             </div>
             <div class="bgt-setting">
                 <div class="bgt-setting-label">
-                    <label asp-for="ReplicationUrl">The other feed's URL</label>
+                    <label asp-for="ReplicationUrl">@T["The other feed's URL"]</label>
                 </div>
                 <div class="bgt-setting-control">
                     <input asp-for="ReplicationUrl" type="url" class="form-control mono" maxlength="1000" placeholder="https://packages.example.com/feeds/@Model.Feed.Slug" />
@@ -812,63 +752,61 @@
             </div>
             <div class="bgt-setting">
                 <div class="bgt-setting-label">
-                    <label asp-for="ReplicationTokenNew">Token</label>
+                    <label asp-for="ReplicationTokenNew">@T["Token"]</label>
                     <div class="bgt-setting-help">
-                        A personal access token (or an API key) of the other server. Pull needs the pull permission on its
-                        feed, push needs pull, push and delete.
+                        @T["A personal access token (or an API key) of the other server. Pull needs the pull permission on its feed, push needs pull, push and delete."]
                     </div>
                 </div>
                 <div class="bgt-setting-control">
-                    <input asp-for="ReplicationTokenNew" type="password" class="form-control" maxlength="1000" autocomplete="new-password" placeholder="@(Model.HasReplicationToken ? "Leave blank to keep existing" : "Optional")" />
+                    <input asp-for="ReplicationTokenNew" type="password" class="form-control" maxlength="1000" autocomplete="new-password" placeholder="@(Model.HasReplicationToken ? T["Leave blank to keep existing"] : T["Optional"])" />
                 </div>
             </div>
             <div class="bgt-setting">
                 <div class="bgt-setting-label">
-                    <label asp-for="ReplicationUsername">Username</label>
-                    <div class="bgt-setting-help">Only to sign in with a username and the token as its password.</div>
+                    <label asp-for="ReplicationUsername">@T["Username"]</label>
+                    <div class="bgt-setting-help">@T["Only to sign in with a username and the token as its password."]</div>
                 </div>
                 <div class="bgt-setting-control">
-                    <input asp-for="ReplicationUsername" class="form-control" maxlength="256" autocomplete="off" placeholder="Optional" />
+                    <input asp-for="ReplicationUsername" class="form-control" maxlength="256" autocomplete="off" placeholder="@T["Optional"]" />
                 </div>
             </div>
             <div class="bgt-setting">
                 <div class="bgt-setting-label">
-                    <label asp-for="ReplicationIntervalMinutes">Full comparison every</label>
-                    <div class="bgt-setting-help">Besides the replications that changes start.</div>
+                    <label asp-for="ReplicationIntervalMinutes">@T["Full comparison every"]</label>
+                    <div class="bgt-setting-help">@T["Besides the replications that changes start."]</div>
                 </div>
                 <div class="bgt-setting-control">
                     <div class="bgt-with-unit">
                         <input asp-for="ReplicationIntervalMinutes" type="number" min="1" class="form-control bgt-num" placeholder="@PaGetto.Core.Replication.FeedReplicator.DefaultIntervalMinutes" />
-                        <span class="bgt-unit">minutes</span>
+                        <span class="bgt-unit">@T["minutes"]</span>
                     </div>
                     <span asp-validation-for="ReplicationIntervalMinutes" class="text-danger"></span>
                 </div>
             </div>
             <div class="bgt-setting">
                 <div class="bgt-setting-label">
-                    <label asp-for="ReplicationWebhookSecretNew">Webhook secret (pull)</label>
+                    <label asp-for="ReplicationWebhookSecretNew">@T["Webhook secret (pull)"]</label>
                     <div class="bgt-setting-help">
-                        Lets the other feed's webhook start a replication. Set the same secret there, with the URL of this
-                        feed followed by <code>/api/v1/replication/notify</code>.
+                        @T["Lets the other feed's webhook start a replication. Set the same secret there, with the URL of this feed followed by <code>/api/v1/replication/notify</code>."]
                     </div>
                 </div>
                 <div class="bgt-setting-control">
-                    <input asp-for="ReplicationWebhookSecretNew" type="password" class="form-control" maxlength="256" autocomplete="new-password" placeholder="@(Model.HasReplicationWebhookSecret ? "Leave blank to keep existing" : "Optional")" />
+                    <input asp-for="ReplicationWebhookSecretNew" type="password" class="form-control" maxlength="256" autocomplete="new-password" placeholder="@(Model.HasReplicationWebhookSecret ? T["Leave blank to keep existing"] : T["Optional"])" />
                 </div>
             </div>
             @if (Model.Feed.ReplicationMode != null)
             {
                 <div class="bgt-setting">
                     <div class="bgt-setting-label">
-                        <span class="title">Copy everything again</span>
+                        <span class="title">@T["Copy everything again"]</span>
                         <div class="bgt-setting-help">
-                            A version deleted from the target stays deleted until it changes at the source. This copies those too, once.
+                            @T["A version deleted from the target stays deleted until it changes at the source. This copies those too, once."]
                         </div>
                     </div>
                     <div class="bgt-setting-control">
                         <label class="form-check">
                             <input asp-for="ReplicateEverything" type="checkbox" class="form-check-input" />
-                            <span class="form-check-label">With the next replication</span>
+                            <span class="form-check-label">@T["With the next replication"]</span>
                         </label>
                     </div>
                 </div>
@@ -880,13 +818,9 @@
         <section id="members" class="bgt-card bgt-card-clip">
             <div class="bgt-section-head">
                 <div style="flex: 1; min-width: 0">
-                    <h2>Members</h2>
+                    <h2>@T["Members"]</h2>
                     <p>
-                        The feeds this group serves, read in order. Version lists of every member are merged
-                        (an earlier member wins for the same version), a download comes from the first member
-                        that has the version, and a search covers every member. A user sees only the members
-                        they may pull from. Versions fetched from a mirror are stored in the first member that
-                        has mirrors.
+                        @T["The feeds this group serves, read in order. Version lists of every member are merged (an earlier member wins for the same version), a download comes from the first member that has the version, and a search covers every member. A user sees only the members they may pull from. Versions fetched from a mirror are stored in the first member that has mirrors."]
                     </p>
                 </div>
             </div>
@@ -898,57 +832,57 @@
                         if (member == null) continue;
                         <div class="bgt-mirror member-row" data-id="@member.Id">
                             <div class="bgt-mirror-head">
-                                <span class="bgt-mirror-title member-title">Member</span>
+                                <span class="bgt-mirror-title member-title">@T["Member"]</span>
                                 <span class="bgt-slug">@member.Slug</span>
                                 <span class="bgt-mirror-host">@member.Name</span>
-                                <button type="button" class="btn btn-secondary btn-icon btn-xs member-up" title="Move up" aria-label="Move up">&uarr;</button>
-                                <button type="button" class="btn btn-secondary btn-icon btn-xs member-down" title="Move down" aria-label="Move down">&darr;</button>
-                                <button type="button" class="btn btn-outline-danger btn-xs member-remove">Remove</button>
+                                <button type="button" class="btn btn-secondary btn-icon btn-xs member-up" title="@T["Move up"]" aria-label="@T["Move up"]">&uarr;</button>
+                                <button type="button" class="btn btn-secondary btn-icon btn-xs member-down" title="@T["Move down"]" aria-label="@T["Move down"]">&darr;</button>
+                                <button type="button" class="btn btn-outline-danger btn-xs member-remove">@T["Remove"]</button>
                             </div>
                             <input type="hidden" name="@nameof(Model.GroupMemberIds)" value="@member.Id" />
                         </div>
                     }
                 </div>
-                <div id="member-empty" class="bgt-mirror-empty" hidden="@(Model.GroupMemberIds.Count > 0)">No members. The group serves nothing.</div>
+                <div id="member-empty" class="bgt-mirror-empty" hidden="@(Model.GroupMemberIds.Count > 0)">@T["No members. The group serves nothing."]</div>
                 <div class="d-flex gap-2 mt-2" style="max-width: 520px">
-                    <label for="member-add-select" class="visually-hidden">Feed to add</label>
+                    <label for="member-add-select" class="visually-hidden">@T["Feed to add"]</label>
                     <select id="member-add-select" class="form-select">
                         @foreach (var candidate in Model.GroupCandidates)
                         {
                             <!option value="@candidate.Id" data-slug="@candidate.Slug" data-name="@candidate.Name">@candidate.Slug · @candidate.Name</!option>
                         }
                     </select>
-                    <button type="button" class="btn btn-secondary" id="member-add">Add member</button>
+                    <button type="button" class="btn btn-secondary" id="member-add">@T["Add member"]</button>
                 </div>
                 @if (Model.GroupCandidates.Count == 0)
                 {
-                    <p class="bgt-setting-help mt-2">There is no other @FeedTypeNames.GetDisplayName(Model.Feed.Type) feed to add.</p>
+                    <p class="bgt-setting-help mt-2">@T["There is no other {0} feed to add.", FeedTypeNames.GetDisplayName(Model.Feed.Type)]</p>
                 }
             </div>
             <div class="bgt-setting">
                 <div class="bgt-setting-label">
-                    <label asp-for="PushTargetFeedId">Push target</label>
-                    <div class="bgt-setting-help">Packages pushed to the group go to this member. Without one, the group is read-only.</div>
+                    <label asp-for="PushTargetFeedId">@T["Push target"]</label>
+                    <div class="bgt-setting-help">@T["Packages pushed to the group go to this member. Without one, the group is read-only."]</div>
                 </div>
                 <div class="bgt-setting-control">
                     <select asp-for="PushTargetFeedId" class="form-select">
-                        <!option value="">None (read-only)</!option>
+                        <!option value="">@T["None (read-only)"]</!option>
                         @foreach (var candidate in Model.GroupCandidates)
                         {
                             <!option value="@candidate.Id" selected="@(candidate.Id == Model.PushTargetFeedId)">@candidate.Slug</!option>
                         }
                     </select>
-                    <div class="form-text">It must be a member of the group.</div>
+                    <div class="form-text">@T["It must be a member of the group."]</div>
                 </div>
             </div>
         </section>
         }
 
         @* Hidden until the first change. A save that failed validation comes back with the posted, still unsaved values, so it starts visible. *@
-        <div class="bgt-savebar @(hasUnsavedInput ? "show" : null)" id="save-bar" role="region" aria-label="Unsaved changes">
-            <span class="bgt-savebar-status dirty">You have unsaved changes</span>
-            <a asp-page="/Admin/Feeds" class="btn btn-secondary">Cancel</a>
-            <button type="submit" class="btn btn-primary"><span class="bgt-desktop-only">Save settings</span><span class="bgt-mobile-only">Save</span></button>
+        <div class="bgt-savebar @(hasUnsavedInput ? "show" : null)" id="save-bar" role="region" aria-label="@T["Unsaved changes"]">
+            <span class="bgt-savebar-status dirty">@T["You have unsaved changes"]</span>
+            <a asp-page="/Admin/Feeds" class="btn btn-secondary">@T["Cancel"]</a>
+            <button type="submit" class="btn btn-primary"><span class="bgt-desktop-only">@T["Save settings"]</span><span class="bgt-mobile-only">@T["Save"]</span></button>
         </div>
     </form>
 </div>
@@ -960,6 +894,14 @@
 
 @section Scripts {
 <script>
+var feedSettingsText = {
+    mirror: @Json.Serialize(T.GetString("Mirror {0}").Value),
+    member: @Json.Serialize(T.GetString("Member {0}").Value),
+    moveUp: @Json.Serialize(T.GetString("Move up").Value),
+    moveDown: @Json.Serialize(T.GetString("Move down").Value),
+    remove: @Json.Serialize(T.GetString("Remove").Value)
+};
+
 (function () {
     // While "Use global default" is checked, the control is disabled and shows the global value.
     // Its own value is kept aside and comes back when the box is unchecked.
@@ -1021,7 +963,7 @@
     function renumber() {
         var rows = list.querySelectorAll('.mirror-row');
         rows.forEach(function (row, index) {
-            row.querySelector('.mirror-title').textContent = 'Mirror ' + (index + 1);
+            row.querySelector('.mirror-title').textContent = feedSettingsText.mirror.replace('{0}', index + 1);
             row.querySelectorAll('[name], [id], label[for]').forEach(function (el) {
                 ['name', 'id', 'for'].forEach(function (attr) {
                     var value = el.getAttribute(attr);
@@ -1091,7 +1033,7 @@
             var ids = [];
             rows.forEach(function (row, index) {
                 ids.push(row.dataset.id);
-                row.querySelector('.member-title').textContent = 'Member ' + (index + 1);
+                row.querySelector('.member-title').textContent = feedSettingsText.member.replace('{0}', index + 1);
                 row.querySelector('.member-up').disabled = index === 0;
                 row.querySelector('.member-down').disabled = index === rows.length - 1;
             });
@@ -1118,6 +1060,13 @@
                 + '<button type="button" class="btn btn-secondary btn-icon btn-xs member-down" title="Move down" aria-label="Move down">&darr;</button>'
                 + '<button type="button" class="btn btn-outline-danger btn-xs member-remove">Remove</button>'
                 + '</div><input type="hidden" name="GroupMemberIds" />';
+            ['up', 'down'].forEach(function (direction) {
+                var button = row.querySelector('.member-' + direction);
+                var label = direction === 'up' ? feedSettingsText.moveUp : feedSettingsText.moveDown;
+                button.title = label;
+                button.setAttribute('aria-label', label);
+            });
+            row.querySelector('.member-remove').textContent = feedSettingsText.remove;
             row.querySelector('.bgt-slug').textContent = option.dataset.slug;
             row.querySelector('.bgt-mirror-host').textContent = option.dataset.name;
             row.querySelector('input').value = option.value;

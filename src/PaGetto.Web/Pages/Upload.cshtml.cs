@@ -12,9 +12,11 @@ using PaGetto.Core.Indexing;
 using PaGetto.Web.Audit;
 using PaGetto.Web.Authentication;
 using PaGetto.Web.Extensions;
+using PaGetto.Web.Localization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using NuGet.Packaging;
@@ -41,6 +43,7 @@ public partial class UploadModel : PageModel
     private readonly ISymbolIndexingService _symbolIndexer;
     private readonly IPackageDatabase _packages;
     private readonly WebAuditLog _audit;
+    private readonly IStringLocalizer<UiText> _text;
     private readonly ILogger<UploadModel> _logger;
     private readonly FeedStorageQuota _quota;
 
@@ -54,6 +57,7 @@ public partial class UploadModel : PageModel
         ISymbolIndexingService symbolIndexer,
         IPackageDatabase packages,
         WebAuditLog audit,
+        IStringLocalizer<UiText> text,
         ILogger<UploadModel> logger,
         FeedStorageQuota quota)
     {
@@ -66,6 +70,7 @@ public partial class UploadModel : PageModel
         _symbolIndexer = symbolIndexer ?? throw new ArgumentNullException(nameof(symbolIndexer));
         _packages = packages ?? throw new ArgumentNullException(nameof(packages));
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
+        _text = text ?? throw new ArgumentNullException(nameof(text));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _quota = quota ?? throw new ArgumentNullException(nameof(quota));
     }
@@ -139,7 +144,7 @@ public partial class UploadModel : PageModel
         {
             using var uploadStream = await Request.GetUploadStreamOrNullAsync(MaxUploadBytes(), cancellationToken);
             if (uploadStream == null)
-                return await AuditedAsync(StatusCodes.Status400BadRequest, "package_upload_invalid_package", "invalid", "The file is not a valid package.");
+                return await AuditedAsync(StatusCodes.Status400BadRequest, "package_upload_invalid_package", "invalid", _text["The file is not a valid package."]);
 
             var identity = TryReadPackageIdentity(uploadStream);
             var packageId = identity?.Id;
@@ -151,11 +156,11 @@ public partial class UploadModel : PageModel
             return result switch
             {
                 PackageIndexingResult.Success => await AuditedAsync(
-                    StatusCodes.Status201Created, "package_upload_succeeded", "published", "Published.", packageId, packageVersion),
+                    StatusCodes.Status201Created, "package_upload_succeeded", "published", _text["Published."], packageId, packageVersion),
                 PackageIndexingResult.PackageAlreadyExists => await AuditedAsync(
-                    StatusCodes.Status409Conflict, "package_upload_already_exists", "exists", "This version already exists in the feed.", packageId, packageVersion),
+                    StatusCodes.Status409Conflict, "package_upload_already_exists", "exists", _text["This version already exists in the feed."], packageId, packageVersion),
                 _ => await AuditedAsync(
-                    StatusCodes.Status400BadRequest, "package_upload_invalid_package", "invalid", "The file is not a valid package.", packageId, packageVersion),
+                    StatusCodes.Status400BadRequest, "package_upload_invalid_package", "invalid", _text["The file is not a valid package."], packageId, packageVersion),
             };
         }
         catch (ArtifactFileTooLargeException)
@@ -165,7 +170,7 @@ public partial class UploadModel : PageModel
         catch (Exception e)
         {
             LogUploadException(e);
-            return Outcome(StatusCodes.Status500InternalServerError, "error", "The upload failed on the server.");
+            return Outcome(StatusCodes.Status500InternalServerError, "error", _text["The upload failed on the server."]);
         }
     }
 
@@ -178,7 +183,7 @@ public partial class UploadModel : PageModel
         {
             using var uploadStream = await Request.GetUploadStreamOrNullAsync(MaxUploadBytes(), cancellationToken);
             if (uploadStream == null)
-                return await AuditedAsync(StatusCodes.Status400BadRequest, "symbol_upload_invalid_package", "invalid", "The file is not a valid symbol package.");
+                return await AuditedAsync(StatusCodes.Status400BadRequest, "symbol_upload_invalid_package", "invalid", _text["The file is not a valid symbol package."]);
 
             var identity = TryReadPackageIdentity(uploadStream);
             var packageId = identity?.Id;
@@ -190,11 +195,11 @@ public partial class UploadModel : PageModel
             return result switch
             {
                 SymbolIndexingResult.Success => await AuditedAsync(
-                    StatusCodes.Status201Created, "symbol_upload_succeeded", "published", "Published.", packageId, packageVersion),
+                    StatusCodes.Status201Created, "symbol_upload_succeeded", "published", _text["Published."], packageId, packageVersion),
                 SymbolIndexingResult.PackageNotFound => await AuditedAsync(
-                    StatusCodes.Status404NotFound, "symbol_upload_package_not_found", "not_found", "Upload the package before its symbols.", packageId, packageVersion),
+                    StatusCodes.Status404NotFound, "symbol_upload_package_not_found", "not_found", _text["Upload the package before its symbols."], packageId, packageVersion),
                 _ => await AuditedAsync(
-                    StatusCodes.Status400BadRequest, "symbol_upload_invalid_package", "invalid", "The file is not a valid symbol package.", packageId, packageVersion),
+                    StatusCodes.Status400BadRequest, "symbol_upload_invalid_package", "invalid", _text["The file is not a valid symbol package."], packageId, packageVersion),
             };
         }
         catch (ArtifactFileTooLargeException)
@@ -204,7 +209,7 @@ public partial class UploadModel : PageModel
         catch (Exception e)
         {
             LogUploadException(e);
-            return Outcome(StatusCodes.Status500InternalServerError, "error", "The upload failed on the server.");
+            return Outcome(StatusCodes.Status500InternalServerError, "error", _text["The upload failed on the server."]);
         }
     }
 
@@ -239,19 +244,19 @@ public partial class UploadModel : PageModel
         if (authMode == AuthenticationMode.Legacy)
         {
             if (!await _authentication.AuthenticateAsync(Request.GetApiKey(), cancellationToken))
-                return await AuditedAsync(StatusCodes.Status401Unauthorized, $"{kind}_upload_unauthorized", "unauthorized", "The API key is missing or wrong.");
+                return await AuditedAsync(StatusCodes.Status401Unauthorized, $"{kind}_upload_unauthorized", "unauthorized", _text["The API key is missing or wrong."]);
         }
         else if (FeedAccessGuard.RequiresSignIn(HttpContext, authMode))
         {
-            return await AuditedAsync(StatusCodes.Status401Unauthorized, $"{kind}_upload_unauthorized", "unauthorized", "Sign in to upload packages.");
+            return await AuditedAsync(StatusCodes.Status401Unauthorized, $"{kind}_upload_unauthorized", "unauthorized", _text["Sign in to upload packages."]);
         }
         else if (!await FeedAccessGuard.CanPushToCurrentFeedAsync(HttpContext, _feedContext, _permissions, authMode, cancellationToken))
         {
-            return await AuditedAsync(StatusCodes.Status403Forbidden, $"{kind}_upload_unauthorized", "unauthorized", "You can't push to this feed.");
+            return await AuditedAsync(StatusCodes.Status403Forbidden, $"{kind}_upload_unauthorized", "unauthorized", _text["You can't push to this feed."]);
         }
 
         if (_feedSettings.GetIsReadOnlyMode(_feedContext.CurrentFeed))
-            return await AuditedAsync(StatusCodes.Status403Forbidden, $"{kind}_upload_read_only", "read_only", "This feed is read-only.");
+            return await AuditedAsync(StatusCodes.Status403Forbidden, $"{kind}_upload_read_only", "read_only", _text["This feed is read-only."]);
 
         return null;
     }
@@ -263,7 +268,7 @@ public partial class UploadModel : PageModel
 
     private string TooLargeMessage()
     {
-        return $"The file is larger than this feed's {_feedSettings.GetMaxPackageSizeMiB(_feedContext.CurrentFeed).ToSizeLimit()} limit.";
+        return _text["The file is larger than this feed's {0} limit.", _feedSettings.GetMaxPackageSizeMiB(_feedContext.CurrentFeed).ToSizeLimit()];
     }
 
     private async Task<JsonResult> AuditedAsync(int statusCode, string eventName, string outcome, string message, string packageId = null, string packageVersion = null)

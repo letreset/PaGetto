@@ -4,7 +4,7 @@
 @using PaGetto.Web.Helper
 
 @{
-    ViewData["Title"] = "Feed Management";
+    ViewData["Title"] = T.GetString("Feed Management").Value;
 
     // Keep the create form open when its last submission failed.
     var createFailed = !ViewData.ModelState.IsValid || (Model.NewSlug != null && Model.ErrorMessage != null);
@@ -16,11 +16,11 @@
 <div x-data="{ createOpen: @Json.Serialize(createFailed) }">
     <div class="bgt-page-head">
         <div>
-            <h1>Feeds</h1>
-            <p class="bgt-lead">Drag to reorder. The order drives the feed menu, and signed-in users land on the first feed they can access.</p>
+            <h1>@T["Feeds"]</h1>
+            <p class="bgt-lead">@T["Drag to reorder. The order drives the feed menu, and signed-in users land on the first feed they can access."]</p>
         </div>
         <button type="button" class="btn btn-primary" @@click="createOpen = !createOpen" x-bind:aria-expanded="createOpen" aria-controls="create-feed">
-            <icon name="plus" size="15" />New feed
+            <icon name="plus" size="15" />@T["New feed"]
         </button>
     </div>
 
@@ -30,49 +30,48 @@
     }
 
     <div id="create-feed" class="bgt-card bgt-card-body mb-3" x-show="createOpen" @(createFailed ? null : "x-cloak")>
-        <h2 class="bgt-card-title">Create feed</h2>
+        <h2 class="bgt-card-title">@T["Create feed"]</h2>
         <form method="post" asp-page-handler="Create">
             @Html.AntiForgeryToken()
             <div class="bgt-form-grid" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr))">
                 <div>
-                    <label asp-for="NewSlug" class="form-label">Slug</label>
+                    <label asp-for="NewSlug" class="form-label">@T["Slug"]</label>
                     @* Lowercases and drops characters a slug can't have while typing; the server validates again. *@
-                    <input asp-for="NewSlug" class="form-control mono" placeholder="e.g. team-frontend" autocomplete="off"
+                    <input asp-for="NewSlug" class="form-control mono" placeholder="@T["e.g. {0}", "team-frontend"]" autocomplete="off"
                            oninput="var p = this.selectionStart - (this.value.length - this.value.replace(/[^a-zA-Z0-9-]/g, '').length); var v = this.value.toLowerCase().replace(/[^a-z0-9-]/g, ''); if (v !== this.value) { this.value = v; this.setSelectionRange(p, p); }" />
-                    <div class="form-text">Lowercase letters, numbers and hyphens. Can't be changed later.</div>
+                    <div class="form-text">@T["Lowercase letters, numbers and hyphens. Can't be changed later."]</div>
                     <span asp-validation-for="NewSlug" class="text-danger"></span>
                 </div>
                 <div>
-                    <label asp-for="NewType" class="form-label">Type</label>
+                    <label asp-for="NewType" class="form-label">@T["Type"]</label>
                     <select asp-for="NewType" class="form-select">
                         @foreach (var type in Enum.GetValues<FeedType>())
                         {
                             <option value="@type">@FeedTypeNames.GetDisplayName(type)</option>
                         }
                     </select>
-                    <div class="form-text">The kind of packages the feed serves. Can't be changed later.</div>
+                    <div class="form-text">@T["The kind of packages the feed serves. Can't be changed later."]</div>
                 </div>
                 <div>
-                    <label asp-for="NewName" class="form-label">Display name</label>
+                    <label asp-for="NewName" class="form-label">@T["Display name"]</label>
                     <input asp-for="NewName" class="form-control" autocomplete="off" />
                     <span asp-validation-for="NewName" class="text-danger"></span>
                 </div>
                 <div>
-                    <label asp-for="NewDescription" class="form-label">Description</label>
+                    <label asp-for="NewDescription" class="form-label">@T["Description"]</label>
                     <input asp-for="NewDescription" class="form-control" autocomplete="off" />
                 </div>
             </div>
             <label class="form-check mt-3">
                 <input asp-for="NewIsGroup" type="checkbox" class="form-check-input" />
-                <span class="form-check-label">Group feed</span>
+                <span class="form-check-label">@T["Group feed"]</span>
             </label>
             <div class="form-text">
-                A group serves the packages of other feeds of its type, in an order you choose on its settings page.
-                It stores nothing itself. Can't be changed later.
+                @T["A group serves the packages of other feeds of its type, in an order you choose on its settings page. It stores nothing itself. Can't be changed later."]
             </div>
             <div class="bgt-form-actions">
-                <button type="button" class="btn btn-secondary" @@click="createOpen = false">Cancel</button>
-                <button type="submit" class="btn btn-primary">Create feed</button>
+                <button type="button" class="btn btn-secondary" @@click="createOpen = false">@T["Cancel"]</button>
+                <button type="submit" class="btn btn-primary">@T["Create feed"]</button>
             </div>
         </form>
     </div>
@@ -81,14 +80,14 @@
 <div class="bgt-card bgt-card-clip">
     @if (Model.Feeds.Count == 0)
     {
-        <div class="bgt-empty-row">No feeds found.</div>
+        <div class="bgt-empty-row">@T["No feeds found."]</div>
     }
     else
     {
         <div class="bgt-cols-head bgt-desktop-only" style="padding-left: 52px" aria-hidden="true">
-            <span style="flex: 1 1 280px">Feed</span>
-            <span style="flex: 0 0 140px">Storage</span>
-            <span style="flex: 0 0 100px">Created</span>
+            <span style="flex: 1 1 280px">@T["Feed"]</span>
+            <span style="flex: 0 0 140px">@T["Storage"]</span>
+            <span style="flex: 0 0 100px">@T["Created"]</span>
             <span style="flex: 0 0 170px"></span>
         </div>
         <div id="feed-list">
@@ -99,7 +98,7 @@
                 <div class="bgt-feed-item" data-feed-id="@feed.Id">
                     <div class="bgt-feed-row">
                         <div class="bgt-feed-main">
-                            <span class="bgt-grip" title="Drag to reorder" aria-hidden="true"><icon name="grip" size="14" /></span>
+                            <span class="bgt-grip" title="@T["Drag to reorder"]" aria-hidden="true"><icon name="grip" size="14" /></span>
                             <div style="min-width: 0">
                                 <div class="d-flex align-items-center gap-2 flex-wrap">
                                     <span class="bgt-feed-name">@feed.Name</span>
@@ -107,11 +106,11 @@
                                     <span class="bgt-badge">@FeedTypeNames.GetDisplayName(feed.Type)</span>
                                     @if (feed.IsGroup)
                                     {
-                                        <span class="bgt-badge">group</span>
+                                        <span class="bgt-badge">@T["group"]</span>
                                     }
                                     @if (isDefault)
                                     {
-                                        <span class="bgt-badge bgt-badge-solid">default</span>
+                                        <span class="bgt-badge bgt-badge-solid">@T["default"]</span>
                                     }
                                 </div>
                                 @if (!string.IsNullOrEmpty(feed.Description))
@@ -128,7 +127,7 @@
                         <span class="bgt-feed-storage" data-feed-storage="@feed.Slug">
                             @if (feed.IsGroup)
                             {
-                                <span class="text-muted" title="A group feed stores nothing itself">n/a</span>
+                                <span class="text-muted" title="@T["A group feed stores nothing itself"]">@T["n/a"]</span>
                             }
                             else
                             {
@@ -138,25 +137,25 @@
                                     <span class="text-muted"> / @quotaMiB.ToSizeLimit()</span>
                                     @if (usedShare >= PaGetto.Core.Feeds.FeedStorageQuota.WarningThreshold)
                                     {
-                                        <span class="bgt-badge @(usedShare >= 1 ? "bgt-badge-danger" : "bgt-badge-warn")" title="@usedShare.ToString("0%", System.Globalization.CultureInfo.InvariantCulture) of the storage quota">@(usedShare >= 1 ? "full" : "nearly full")</span>
+                                        <span class="bgt-badge @(usedShare >= 1 ? "bgt-badge-danger" : "bgt-badge-warn")" title="@T["{0} of the storage quota", usedShare.ToString("0%", System.Globalization.CultureInfo.InvariantCulture)]">@(usedShare >= 1 ? T["full"] : T["nearly full"])</span>
                                     }
                                 }
                             }
                         </span>
                         <span class="bgt-feed-created">@Html.DisplayDate(feed.CreatedAtUtc)</span>
                         <div class="bgt-feed-actions">
-                            <a asp-page="/Admin/FeedSettings" asp-route-slug="@feed.Slug" class="btn btn-secondary btn-sm">Settings</a>
+                            <a asp-page="/Admin/FeedSettings" asp-route-slug="@feed.Slug" class="btn btn-secondary btn-sm">@T["Settings"]</a>
                             <button type="button" class="btn btn-secondary btn-icon" data-copy="@clientUrl"
-                                    title="Copy feed URL" aria-label="Copy the URL of @feed.Name">
-                                <icon name="link" size="14" /><span class="bgt-copy-label visually-hidden">Copy</span>
+                                    title="@T["Copy feed URL"]" aria-label="@T["Copy the URL of {0}", feed.Name]">
+                                <icon name="link" size="14" /><span class="bgt-copy-label visually-hidden">@T["Copy"]</span>
                             </button>
                             @if (!isDefault)
                             {
                                 <form method="post" asp-page-handler="Delete"
-                                      data-confirm="@($"Are you sure you want to delete feed '{feed.Slug}'? All packages in this feed will be removed.")">
+                                      data-confirm="@T["Are you sure you want to delete feed '{0}'? All packages in this feed will be removed.", feed.Slug]">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="feedId" value="@feed.Id" />
-                                    <button type="submit" class="btn btn-outline-danger btn-icon" title="Delete feed" aria-label="Delete feed @feed.Name">
+                                    <button type="submit" class="btn btn-outline-danger btn-icon" title="@T["Delete feed"]" aria-label="@T["Delete feed {0}", feed.Name]">
                                         <icon name="trash" size="14" />
                                     </button>
                                 </form>

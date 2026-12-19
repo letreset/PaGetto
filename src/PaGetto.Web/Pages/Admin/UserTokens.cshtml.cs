@@ -9,9 +9,11 @@ using PaGetto.Core.Entities;
 using PaGetto.Core.Feeds;
 using PaGetto.Core.Extensions;
 using PaGetto.Web.Audit;
+using PaGetto.Web.Localization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Localization;
 
 namespace PaGetto.Web.Pages.Admin;
 
@@ -26,14 +28,16 @@ public class UserTokensModel : PageModel
     private readonly IFeedService _feedService;
     private readonly SystemTime _systemTime;
     private readonly WebAuditLog _audit;
+    private readonly IStringLocalizer<UiText> _text;
 
-    public UserTokensModel(IUserService userService, ITokenService tokenService, IFeedService feedService, SystemTime systemTime, WebAuditLog audit)
+    public UserTokensModel(IUserService userService, ITokenService tokenService, IFeedService feedService, SystemTime systemTime, WebAuditLog audit, IStringLocalizer<UiText> text)
     {
         _userService = userService ?? throw new ArgumentNullException(nameof(userService));
         _tokenService = tokenService ?? throw new ArgumentNullException(nameof(tokenService));
         _feedService = feedService ?? throw new ArgumentNullException(nameof(feedService));
         _systemTime = systemTime ?? throw new ArgumentNullException(nameof(systemTime));
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
+        _text = text ?? throw new ArgumentNullException(nameof(text));
     }
 
     public User TargetUser { get; private set; }
@@ -73,13 +77,13 @@ public class UserTokensModel : PageModel
         var token = Tokens.FirstOrDefault(t => t.Id == tokenId);
         if (token == null || token.IsRevoked)
         {
-            ErrorMessage = "Token not found.";
+            ErrorMessage = _text["Token not found."];
             return Page();
         }
 
         await _tokenService.RevokeTokenAsync(token.Id, cancellationToken);
         await _audit.AdminAsync(HttpContext, "token_revoked", TargetUser.Username, $"token={token.Name} prefix={token.TokenPrefix}");
-        SuccessMessage = $"Token '{token.Name}' revoked.";
+        SuccessMessage = _text["Token '{0}' revoked.", token.Name];
 
         await LoadAsync(userId, cancellationToken);
         return Page();
@@ -96,7 +100,7 @@ public class UserTokensModel : PageModel
         var active = Tokens.Where(IsActive).ToList();
         if (active.Count == 0)
         {
-            ErrorMessage = $"'{TargetUser.Username}' has no active tokens.";
+            ErrorMessage = _text["'{0}' has no active tokens.", TargetUser.Username];
             return Page();
         }
 
@@ -106,7 +110,7 @@ public class UserTokensModel : PageModel
         }
 
         await _audit.AdminAsync(HttpContext, "tokens_revoked_all", TargetUser.Username, $"count={active.Count}");
-        SuccessMessage = active.Count == 1 ? "1 token revoked." : $"{active.Count} tokens revoked.";
+        SuccessMessage = active.Count == 1 ? _text["1 token revoked."] : _text["{0} tokens revoked.", active.Count];
 
         await LoadAsync(userId, cancellationToken);
         return Page();

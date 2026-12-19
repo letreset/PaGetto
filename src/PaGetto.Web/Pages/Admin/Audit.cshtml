@@ -3,27 +3,28 @@
 @model PaGetto.Web.Pages.Admin.AuditModel
 
 @{
-    ViewData["Title"] = "Audit log";
+    ViewData["Title"] = T.GetString("Audit log").Value;
 }
 
 @await Html.PartialAsync("_AdminTabs", "Audit")
 
 <div class="bgt-page-head">
     <div>
-        <h1>Audit log</h1>
+        <h1>@T["Audit log"]</h1>
         <p class="bgt-lead">
-            @Model.TotalCount.ToString("N0", CultureInfo.InvariantCulture) @(Model.TotalCount == 1 ? "event" : "events"):
-            successful changes in the web UI and the NuGet API, newest first.
+            @(Model.TotalCount == 1
+                ? T["{0} event: successful changes in the web UI and the NuGet API, newest first.", Model.TotalCount.ToString("N0", CultureInfo.InvariantCulture)]
+                : T["{0} events: successful changes in the web UI and the NuGet API, newest first.", Model.TotalCount.ToString("N0", CultureInfo.InvariantCulture)])
         </p>
     </div>
 </div>
 
-<form method="get" class="bgt-card bgt-card-body mb-3" aria-label="Filter the audit log">
+<form method="get" class="bgt-card bgt-card-body mb-3" aria-label="@T["Filter the audit log"]">
     <div class="bgt-form-grid" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr))">
         <div>
-            <label for="audit-event" class="form-label">Event</label>
+            <label for="audit-event" class="form-label">@T["Event"]</label>
             <select id="audit-event" name="event" class="form-select">
-                <option value="">Any event</option>
+                <option value="">@T["Any event"]</option>
                 @foreach (var name in Model.EventNames)
                 {
                     <option value="@name" selected="@(name == Model.Event)">@name</option>
@@ -31,13 +32,13 @@
             </select>
         </div>
         <div>
-            <label for="audit-actor" class="form-label">Actor</label>
+            <label for="audit-actor" class="form-label">@T["Actor"]</label>
             <input id="audit-actor" name="actor" value="@Model.Actor" class="form-control" autocomplete="off" />
         </div>
         <div>
-            <label for="audit-feed" class="form-label">Feed</label>
+            <label for="audit-feed" class="form-label">@T["Feed"]</label>
             <select id="audit-feed" name="feed" class="form-select">
-                <option value="">Any feed</option>
+                <option value="">@T["Any feed"]</option>
                 @foreach (var feed in Model.Feeds)
                 {
                     <option value="@feed.Slug" selected="@(feed.Slug == Model.Feed)">@feed.Name</option>
@@ -45,28 +46,28 @@
             </select>
         </div>
         <div>
-            <label for="audit-target" class="form-label">Target or package</label>
+            <label for="audit-target" class="form-label">@T["Target or package"]</label>
             <input id="audit-target" name="target" value="@Model.Target" class="form-control" autocomplete="off" />
         </div>
         <div>
-            <label for="audit-from" class="form-label">From (UTC)</label>
+            <label for="audit-from" class="form-label">@T["From (UTC)"]</label>
             <input id="audit-from" name="from" type="date" value="@Model.From?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" class="form-control" />
         </div>
         <div>
-            <label for="audit-to" class="form-label">To (UTC)</label>
+            <label for="audit-to" class="form-label">@T["To (UTC)"]</label>
             <input id="audit-to" name="to" type="date" value="@Model.To?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" class="form-control" />
         </div>
     </div>
     <div class="bgt-form-actions">
-        <a asp-page="/Admin/Audit" class="btn btn-secondary">Clear</a>
-        <button type="submit" class="btn btn-primary">Filter</button>
+        <a asp-page="/Admin/Audit" class="btn btn-secondary">@T["Clear"]</a>
+        <button type="submit" class="btn btn-primary">@T["Filter"]</button>
     </div>
 </form>
 
 <div class="bgt-card">
     @if (Model.Events.Count == 0)
     {
-        <div class="bgt-empty-row">@(Model.PageIndex > 1 ? $"Page {Model.PageIndex} is past the last page." : "No audit events found.")</div>
+        <div class="bgt-empty-row">@(Model.PageIndex > 1 ? T["Page {0} is past the last page.", Model.PageIndex] : T["No audit events found."])</div>
     }
     else
     {
@@ -74,12 +75,12 @@
             <table class="bgt-audit-table">
                 <thead>
                     <tr>
-                        <th scope="col">Time (UTC)</th>
-                        <th scope="col">Event</th>
-                        <th scope="col">Actor</th>
-                        <th scope="col">Target</th>
-                        <th scope="col">Detail</th>
-                        <th scope="col">IP</th>
+                        <th scope="col">@T["Time (UTC)"]</th>
+                        <th scope="col">@T["Event"]</th>
+                        <th scope="col">@T["Actor"]</th>
+                        <th scope="col">@T["Target"]</th>
+                        <th scope="col">@T["Detail"]</th>
+                        <th scope="col">@T["IP"]</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -116,25 +117,25 @@
 
 @if (Model.TotalPages > 1)
 {
-    <nav class="bgt-pager" aria-label="Audit log page navigation">
+    <nav class="bgt-pager" aria-label="@T["Audit log page navigation"]">
         @if (Model.PageIndex <= 1)
         {
-            <span class="disabled" aria-disabled="true">&larr; Prev</span>
+            <span class="disabled" aria-disabled="true">@T["&larr; Prev"]</span>
         }
         else
         {
-            <a href="@PageLink(Model.PageIndex - 1)" rel="prev">&larr; Prev</a>
+            <a href="@PageLink(Model.PageIndex - 1)" rel="prev">@T["&larr; Prev"]</a>
         }
 
-        <span class="num current" aria-current="page">Page @Model.PageIndex of @Model.TotalPages</span>
+        <span class="num current" aria-current="page">@T["Page {0} of {1}", Model.PageIndex, Model.TotalPages]</span>
 
         @if (Model.PageIndex >= Model.TotalPages)
         {
-            <span class="disabled" aria-disabled="true">Next &rarr;</span>
+            <span class="disabled" aria-disabled="true">@T["Next &rarr;"]</span>
         }
         else
         {
-            <a href="@PageLink(Model.PageIndex + 1)" rel="next">Next &rarr;</a>
+            <a href="@PageLink(Model.PageIndex + 1)" rel="next">@T["Next &rarr;"]</a>
         }
     </nav>
 }

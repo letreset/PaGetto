@@ -22,7 +22,7 @@
     {
         new
         {
-            name = "Upload",
+            name = T.GetString("Upload").Value,
             content = new[]
             {
                 "# The VSIX file the VSIX project of the Visual Studio SDK builds",
@@ -57,16 +57,16 @@
 
 <div class="bgt-narrow bgt-stack">
     <div>
-        <h1>Connect</h1>
-        <p class="bgt-lead">Add this feed to Visual Studio as a private extension gallery.</p>
+        <h1>@T["Connect"]</h1>
+        <p class="bgt-lead">@T["Add this feed to Visual Studio as a private extension gallery."]</p>
     </div>
 
     <div class="bgt-card bgt-card-body" style="padding: 16px">
-        <div class="form-label" style="margin-bottom: 8px">Gallery URL · @feed.Name@(authMode == AuthenticationMode.Legacy ? null : " · replace YOUR_TOKEN with a personal access token")</div>
+        <div class="form-label" style="margin-bottom: 8px">@T["Gallery URL · {0}", feed.Name]@(authMode == AuthenticationMode.Legacy ? null : " · ")@(authMode == AuthenticationMode.Legacy ? null : T["replace YOUR_TOKEN with a personal access token"])</div>
         <div class="bgt-cmd bgt-cmd-value">
             <code id="feed-gallery-url">@galleryUrl</code>
-            <button type="button" class="bgt-cmd-btn" title="Copy feed URL" data-copy-target="#feed-gallery-url">
-                <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+            <button type="button" class="bgt-cmd-btn" title="@T["Copy feed URL"]" data-copy-target="#feed-gallery-url">
+                <icon name="copy" size="13" /><span class="bgt-copy-label">@T["Copy"]</span>
             </button>
         </div>
     </div>
@@ -74,9 +74,9 @@
     <div class="bgt-callout">
         <icon name="info" size="18" />
         <div>
-            <div class="bgt-callout-title">Add the gallery to Visual Studio</div>
+            <div class="bgt-callout-title">@T["Add the gallery to Visual Studio"]</div>
             <div class="bgt-callout-body">
-                <p>In Tools &gt; Options &gt; Environment &gt; Extensions, add an entry under Additional Extension Galleries with a name such as @feed.Name and the gallery URL above, then apply. Its extensions appear in Extensions &gt; Manage Extensions, and Visual Studio offers the updates of installed extensions that come from it.</p>
+                <p>@T["In Tools &gt; Options &gt; Environment &gt; Extensions, add an entry under Additional Extension Galleries with a name such as {0} and the gallery URL above, then apply. Its extensions appear in Extensions &gt; Manage Extensions, and Visual Studio offers the updates of installed extensions that come from it.", feed.Name]</p>
             </div>
         </div>
     </div>
@@ -86,18 +86,18 @@
         <div class="bgt-callout">
             <icon name="lock" size="18" />
             <div>
-                <div class="bgt-callout-title">Authentication required</div>
+                <div class="bgt-callout-title">@T["Authentication required"]</div>
                 <div class="bgt-callout-body">
-                    <p>Visual Studio can't sign in to an extension gallery: it only sends your Windows credentials. So the gallery URL above has a personal access token (PAT) in its path, which reads the gallery, its files and images, and nothing else. The token is stored in Visual Studio's settings and may appear in the logs of servers and proxies, so use the token of an account that can only pull from this feed, and give it an expiry.</p>
-                    <p>Uploads send the username @FeedAuthenticationService.TokenUsername (or your username) and a token as the password. Accounts without web sign-in get their token from an administrator.</p>
+                    <p>@T["Visual Studio can't sign in to an extension gallery: it only sends your Windows credentials. So the gallery URL above has a personal access token (PAT) in its path, which reads the gallery, its files and images, and nothing else. The token is stored in Visual Studio's settings and may appear in the logs of servers and proxies, so use the token of an account that can only pull from this feed, and give it an expiry."]</p>
+                    <p>@T["Uploads send the username {0} (or your username) and a token as the password. Accounts without web sign-in get their token from an administrator.", FeedAuthenticationService.TokenUsername]</p>
                 </div>
-                <a asp-page="/Account/Tokens" class="d-inline-block mt-2 fw-medium">Create a personal access token &rarr;</a>
+                <a asp-page="/Account/Tokens" class="d-inline-block mt-2 fw-medium">@T["Create a personal access token &rarr;"]</a>
             </div>
         </div>
     }
 
     <div class="bgt-card bgt-card-clip bgt-cmd-card" x-data="{ tabs: tabs, active: tabs[0] }">
-        <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="Client">
+        <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="@T["Client"]">
             <template x-for="tab in tabs" :key="tab.name">
                 <button type="button" class="bgt-tab" role="tab" x-bind:class="{ active: active.name === tab.name }"
                         x-bind:aria-selected="active.name === tab.name" x-text="tab.name" @@click="active = tab"></button>
@@ -106,12 +106,11 @@
         <div class="bgt-cmd">
             <code x-text="active.content.join('\n')"></code>
             <button type="button" class="bgt-cmd-btn" @@click="window.pagetto.copy(active.content.join('\n'), $el)">
-                <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+                <icon name="copy" size="13" /><span class="bgt-copy-label">@T["Copy"]</span>
             </button>
         </div>
         <div class="bgt-card-foot">
-            For more information, see the
-            <a target="_blank" rel="noopener noreferrer" x-bind:href="active.documentation">documentation &#x2197;</a>
+            @T["For more information, see the <a target=\"_blank\" rel=\"noopener noreferrer\" x-bind:href=\"active.documentation\">documentation &#x2197;</a>"]
         </div>
     </div>
 </div>

@@ -2,17 +2,17 @@
 @model PaGetto.Web.Pages.Admin.RecycleBinModel
 
 @{
-    ViewData["Title"] = "Recycle bin";
+    ViewData["Title"] = T.GetString("Recycle bin").Value;
 }
 
 @await Html.PartialAsync("_AdminTabs", "RecycleBin")
 
 <div class="bgt-page-head">
     <div>
-        <h1>Recycle bin</h1>
+        <h1>@T["Recycle bin"]</h1>
         <p class="bgt-lead">
-            Versions deleted by a user or a retention rule are kept here with their content, neither served nor listed,
-            until they are restored or purged. Pushing a version that is here replaces it.
+            @T["Versions deleted by a user or a retention rule are kept here with their content, neither served nor listed, until they are restored or purged."]
+            @T["Pushing a version that is here replaces it."]
         </p>
     </div>
 </div>
@@ -20,20 +20,20 @@
 <section class="bgt-card mb-3" aria-labelledby="deleted-versions">
     <div class="bgt-section-head">
         <div>
-            <h2 id="deleted-versions">Deleted versions</h2>
+            <h2 id="deleted-versions">@T["Deleted versions"]</h2>
             @if (Model.RetentionDays > 0)
             {
-                <p>Deleted versions are purged after @Model.RetentionDays days (<code>RecycleBinRetentionDays</code>).</p>
+                <p>@T["Deleted versions are purged after {0} days (<code>RecycleBinRetentionDays</code>).", Model.RetentionDays]</p>
             }
             else
             {
-                <p>The recycle bin is off: deleted versions are removed at once. Set <code>RecycleBinRetentionDays</code> to keep them.</p>
+                <p>@T["The recycle bin is off: deleted versions are removed at once. Set <code>RecycleBinRetentionDays</code> to keep them."]</p>
             }
         </div>
     </div>
     @if (Model.Versions.Count == 0)
     {
-        <div class="bgt-empty-row">The recycle bin is empty.</div>
+        <div class="bgt-empty-row">@T["The recycle bin is empty."]</div>
     }
     else
     {
@@ -41,13 +41,13 @@
             <table class="bgt-audit-table">
                 <thead>
                     <tr>
-                        <th scope="col">Package</th>
-                        <th scope="col">Version</th>
-                        <th scope="col">Feed</th>
-                        <th scope="col">Deleted by</th>
-                        <th scope="col">Deleted</th>
-                        <th scope="col">Purged after</th>
-                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        <th scope="col">@T["Package"]</th>
+                        <th scope="col">@T["Version"]</th>
+                        <th scope="col">@T["Feed"]</th>
+                        <th scope="col">@T["Deleted by"]</th>
+                        <th scope="col">@T["Deleted"]</th>
+                        <th scope="col">@T["Purged after"]</th>
+                        <th scope="col"><span class="visually-hidden">@T["Actions"]</span></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -63,18 +63,18 @@
                             <td>
                                 <div class="d-flex gap-2">
                                     <form method="post" asp-page-handler="Restore" class="m-0"
-                                          data-confirm="@($"Restore {version.Name} {version.Version}? It will be served from feed {version.Feed.Name} again.")">
+                                          data-confirm="@T["Restore {0} {1}? It will be served from feed {2} again.", version.Name, version.Version, version.Feed.Name]">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="isNuGet" value="@(version.IsNuGet ? "true" : "false")" />
                                         <input type="hidden" name="key" value="@version.Key" />
-                                        <button type="submit" class="btn btn-outline-secondary btn-sm" aria-label="Restore @version.Name @version.Version">Restore</button>
+                                        <button type="submit" class="btn btn-outline-secondary btn-sm" aria-label="@T["Restore {0} {1}", version.Name, version.Version]">@T["Restore"]</button>
                                     </form>
                                     <form method="post" asp-page-handler="Purge" class="m-0"
-                                          data-confirm="@($"Purge {version.Name} {version.Version} from feed {version.Feed.Name}? This can't be undone.")">
+                                          data-confirm="@T["Purge {0} {1} from feed {2}? This can't be undone.", version.Name, version.Version, version.Feed.Name]">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="isNuGet" value="@(version.IsNuGet ? "true" : "false")" />
                                         <input type="hidden" name="key" value="@version.Key" />
-                                        <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Purge @version.Name @version.Version">Purge</button>
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="@T["Purge {0} {1}", version.Name, version.Version]">@T["Purge"]</button>
                                     </form>
                                 </div>
                             </td>

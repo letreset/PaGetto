@@ -4,7 +4,7 @@
 @using PaGetto.Web.Helper
 
 @{
-    ViewData["Title"] = $"Tokens of {Model.TargetUser.Username}";
+    ViewData["Title"] = T.GetString("Tokens of {0}", Model.TargetUser.Username).Value;
     var activeCount = Model.Tokens.Count(Model.IsActive);
 }
 
@@ -12,20 +12,20 @@
 
 <div class="bgt-page-head">
     <div>
-        <h1>Tokens of @Model.TargetUser.Username</h1>
+        <h1>@T["Tokens of {0}", Model.TargetUser.Username]</h1>
         <p class="bgt-lead">
-            <a asp-page="/Admin/Accounts">&larr; Accounts</a> ·
-            @activeCount active of @Model.Tokens.Count @(Model.Tokens.Count == 1 ? "token" : "tokens")
+            <a asp-page="/Admin/Accounts">@T["&larr; Accounts"]</a> ·
+            @(Model.Tokens.Count == 1 ? T["{0} active of 1 token", activeCount] : T["{0} active of {1} tokens", activeCount, Model.Tokens.Count])
         </p>
     </div>
     @if (activeCount > 0)
     {
         <form method="post" asp-page-handler="RevokeAll" asp-route-userId="@Model.TargetUser.Id" class="m-0"
               data-confirm="@(activeCount == 1
-                  ? $"Revoke the only active token of '{Model.TargetUser.Username}'? Clients that use it can no longer sign in."
-                  : $"Revoke all {activeCount} active tokens of '{Model.TargetUser.Username}'? Clients that use them can no longer sign in.")">
+                  ? T["Revoke the only active token of '{0}'? Clients that use it can no longer sign in.", Model.TargetUser.Username]
+                  : T["Revoke all {0} active tokens of '{1}'? Clients that use them can no longer sign in.", activeCount, Model.TargetUser.Username])">
             @Html.AntiForgeryToken()
-            <button type="submit" class="btn btn-outline-danger">Revoke all</button>
+            <button type="submit" class="btn btn-outline-danger">@T["Revoke all"]</button>
         </form>
     }
 </div>
@@ -38,7 +38,7 @@
 <div class="bgt-card bgt-card-clip">
     @if (Model.Tokens.Count == 0)
     {
-        <div class="bgt-empty-row">@Model.TargetUser.Username has no personal access tokens.</div>
+        <div class="bgt-empty-row">@T["{0} has no personal access tokens.", Model.TargetUser.Username]</div>
     }
     else
     {
@@ -47,30 +47,30 @@
             var isActive = Model.IsActive(token);
             <div class="bgt-row @(isActive ? null : "inactive")">
                 <div style="flex: 1 1 200px; min-width: 0">
-                    <div class="bgt-token-name">@token.Name <span class="bgt-slug ms-1" title="Token prefix">@token.TokenPrefix…</span></div>
+                    <div class="bgt-token-name">@token.Name <span class="bgt-slug ms-1" title="@T["Token prefix"]">@token.TokenPrefix…</span></div>
                     <div class="bgt-token-sub">
-                        @TokenAccessText.Describe(token, Model.FeedNames) · Created @Html.DisplayDate(token.CreatedAtUtc) · Last used @if (token.LastUsedAtUtc.HasValue) { @Html.DisplayDate(token.LastUsedAtUtc.Value) } else { <text>never</text> }
+                        @(T["{0} · Created {1} · Last used {2}", TokenAccessText.Describe(token, Model.FeedNames, T), Html.DisplayDate(token.CreatedAtUtc), token.LastUsedAtUtc.HasValue ? Html.DisplayDate(token.LastUsedAtUtc.Value) : T["never"]])
                     </div>
                 </div>
                 @if (token.IsRevoked)
                 {
-                    <span class="bgt-pill">Revoked @if (token.RevokedAtUtc is { } revokedAt) { @Html.DisplayDate(revokedAt) }</span>
+                    <span class="bgt-pill">@(token.RevokedAtUtc.HasValue ? T["Revoked {0}", Html.DisplayDate(token.RevokedAtUtc.Value)] : T["Revoked"])</span>
                 }
                 else if (!isActive)
                 {
-                    <span class="bgt-pill bgt-pill-warn">Expired @Html.DisplayDate(token.ExpiresAtUtc)</span>
+                    <span class="bgt-pill bgt-pill-warn">@T["Expired {0}", Html.DisplayDate(token.ExpiresAtUtc)]</span>
                 }
                 else
                 {
-                    <span class="bgt-pill">Expires @Html.DisplayDate(token.ExpiresAtUtc)</span>
+                    <span class="bgt-pill">@T["Expires {0}", Html.DisplayDate(token.ExpiresAtUtc)]</span>
                 }
                 @if (isActive)
                 {
                     <form method="post" asp-page-handler="Revoke" asp-route-userId="@Model.TargetUser.Id" class="m-0"
-                          data-confirm="@($"Revoke the token '{token.Name}' of '{Model.TargetUser.Username}'? Clients that use it can no longer sign in.")">
+                          data-confirm="@T["Revoke the token '{0}' of '{1}'? Clients that use it can no longer sign in.", token.Name, Model.TargetUser.Username]">
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="tokenId" value="@token.Id" />
-                        <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Revoke the token @token.Name">Revoke</button>
+                        <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="@T["Revoke the token {0}", token.Name]">@T["Revoke"]</button>
                     </form>
                 }
             </div>

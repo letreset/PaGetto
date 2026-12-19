@@ -10,12 +10,14 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Localization;
 using PaGetto.Core.Authentication;
 using PaGetto.Core.Entities;
 using PaGetto.Core.Extensions;
 using PaGetto.Core.Feeds;
 using PaGetto.Core.Transfer;
 using PaGetto.Web.Audit;
+using PaGetto.Web.Localization;
 
 namespace PaGetto.Web.Pages.Admin;
 
@@ -34,14 +36,16 @@ public class TransferModel : PageModel
     private readonly IUserService _users;
     private readonly WebAuditLog _audit;
     private readonly SystemTime _time;
+    private readonly IStringLocalizer<UiText> _text;
 
-    public TransferModel(BundleService bundles, IFeedService feeds, IUserService users, WebAuditLog audit, SystemTime time)
+    public TransferModel(BundleService bundles, IFeedService feeds, IUserService users, WebAuditLog audit, SystemTime time, IStringLocalizer<UiText> text)
     {
         _bundles = bundles ?? throw new ArgumentNullException(nameof(bundles));
         _feeds = feeds ?? throw new ArgumentNullException(nameof(feeds));
         _users = users ?? throw new ArgumentNullException(nameof(users));
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
         _time = time ?? throw new ArgumentNullException(nameof(time));
+        _text = text ?? throw new ArgumentNullException(nameof(text));
     }
 
     /// <summary>
@@ -97,7 +101,7 @@ public class TransferModel : PageModel
 
         if (ModelState.GetFieldValidationState(nameof(ChangedSince)) == Microsoft.AspNetCore.Mvc.ModelBinding.ModelValidationState.Invalid)
         {
-            ErrorMessage = "The date is not valid.";
+            ErrorMessage = _text["The date is not valid."];
             return Page();
         }
 
@@ -117,7 +121,7 @@ public class TransferModel : PageModel
             if (versions == 0)
             {
                 await file.DisposeAsync();
-                ErrorMessage = "No version matches, so there is nothing to export.";
+                ErrorMessage = _text["No version matches, so there is nothing to export."];
                 return Page();
             }
 
@@ -152,7 +156,7 @@ public class TransferModel : PageModel
 
         if (Bundle == null)
         {
-            ErrorMessage = "Choose a bundle to import.";
+            ErrorMessage = _text["Choose a bundle to import."];
             return Page();
         }
 

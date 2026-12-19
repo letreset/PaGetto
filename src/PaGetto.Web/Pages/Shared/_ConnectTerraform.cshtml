@@ -57,13 +57,13 @@
     {
         new
         {
-            name = "CLI configuration",
+            name = T.GetString("CLI configuration").Value,
             content = cliConfig.ToArray(),
             documentation = "https://developer.hashicorp.com/terraform/cli/config/config-file",
         },
         new
         {
-            name = "Use",
+            name = T.GetString("Use").Value,
             content = new[]
             {
                 "module \"network\" {",
@@ -84,7 +84,7 @@
         },
         new
         {
-            name = "Network mirror",
+            name = T.GetString("Network mirror").Value,
             content = new[]
             {
                 "# Install every provider (hashicorp/aws, ...) through this feed",
@@ -98,7 +98,7 @@
         },
         new
         {
-            name = "Upload",
+            name = T.GetString("Upload").Value,
             content = new[]
             {
                 "# A module version: a .tar.gz (or .zip) of the files of the module's folder",
@@ -122,16 +122,16 @@
 
 <div class="bgt-narrow bgt-stack">
     <div>
-        <h1>Connect</h1>
-        <p class="bgt-lead">Use this feed as a Terraform and OpenTofu registry for modules and providers, and as a provider network mirror.</p>
+        <h1>@T["Connect"]</h1>
+        <p class="bgt-lead">@T["Use this feed as a Terraform and OpenTofu registry for modules and providers, and as a provider network mirror."]</p>
     </div>
 
     <div class="bgt-card bgt-card-body" style="padding: 16px">
-        <div class="form-label" style="margin-bottom: 8px">Registry host · @feed.Name</div>
+        <div class="form-label" style="margin-bottom: 8px">@T["Registry host · {0}", feed.Name]</div>
         <div class="bgt-cmd bgt-cmd-value">
             <code id="feed-registry-host">@host</code>
-            <button type="button" class="bgt-cmd-btn" title="Copy registry host" data-copy-target="#feed-registry-host">
-                <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+            <button type="button" class="bgt-cmd-btn" title="@T["Copy registry host"]" data-copy-target="#feed-registry-host">
+                <icon name="copy" size="13" /><span class="bgt-copy-label">@T["Copy"]</span>
             </button>
         </div>
     </div>
@@ -141,13 +141,11 @@
         <div class="bgt-callout">
             <icon name="info" size="18" />
             <div>
-                <div class="bgt-callout-title">This host points at another feed</div>
+                <div class="bgt-callout-title">@T["This host points at another feed"]</div>
                 <div class="bgt-callout-body">
                     <p>
-                        Terraform finds a registry through the host name in a module or provider address, and this server's host points at
-                        @(string.IsNullOrEmpty(configured) ? "no feed, since it has several Terraform feeds" : $"the feed {configured}").
-                        The host block below points it at this feed instead. An administrator chooses the feed of the host with the
-                        TerraformRegistryFeed setting.
+                        @(string.IsNullOrEmpty(configured) ? T["Terraform finds a registry through the host name in a module or provider address, and this server's host points at no feed, since it has several Terraform feeds."] : T["Terraform finds a registry through the host name in a module or provider address, and this server's host points at the feed {0}.", configured])
+                        @T["The host block below points it at this feed instead. An administrator chooses the feed of the host with the TerraformRegistryFeed setting."]
                     </p>
                 </div>
             </div>
@@ -159,11 +157,11 @@
         <div class="bgt-callout">
             <icon name="lock" size="18" />
             <div>
-                <div class="bgt-callout-title">Authentication required</div>
+                <div class="bgt-callout-title">@T["Authentication required"]</div>
                 <div class="bgt-callout-body">
-                    <p>Terraform and OpenTofu send a personal access token (PAT) as the credentials of the host. Use your token in place of YOUR_TOKEN below. Accounts without web sign-in get their token from an administrator.</p>
+                    <p>@T["Terraform and OpenTofu send a personal access token (PAT) as the credentials of the host. Use your token in place of YOUR_TOKEN below. Accounts without web sign-in get their token from an administrator."]</p>
                 </div>
-                <a asp-page="/Account/Tokens" class="d-inline-block mt-2 fw-medium">Create a personal access token &rarr;</a>
+                <a asp-page="/Account/Tokens" class="d-inline-block mt-2 fw-medium">@T["Create a personal access token &rarr;"]</a>
             </div>
         </div>
     }
@@ -173,14 +171,14 @@
         <div class="bgt-callout">
             <icon name="info" size="18" />
             <div>
-                <div class="bgt-callout-title">This feed has no mirror</div>
-                <div class="bgt-callout-body"><p>It only serves modules and providers uploaded to it. An administrator can add https://registry.terraform.io or https://registry.opentofu.org as a mirror to serve and cache the public registry's too, which the network mirror needs.</p></div>
+                <div class="bgt-callout-title">@T["This feed has no mirror"]</div>
+                <div class="bgt-callout-body"><p>@T["It only serves modules and providers uploaded to it. An administrator can add https://registry.terraform.io or https://registry.opentofu.org as a mirror to serve and cache the public registry's too, which the network mirror needs."]</p></div>
             </div>
         </div>
     }
 
     <div class="bgt-card bgt-card-clip bgt-cmd-card" x-data="{ tabs: tabs, active: tabs[0] }">
-        <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="Client">
+        <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="@T["Client"]">
             <template x-for="tab in tabs" :key="tab.name">
                 <button type="button" class="bgt-tab" role="tab" x-bind:class="{ active: active.name === tab.name }"
                         x-bind:aria-selected="active.name === tab.name" x-text="tab.name" @@click="active = tab"></button>
@@ -189,12 +187,11 @@
         <div class="bgt-cmd">
             <code x-text="active.content.join('\n')"></code>
             <button type="button" class="bgt-cmd-btn" @@click="window.pagetto.copy(active.content.join('\n'), $el)">
-                <icon name="copy" size="13" /><span class="bgt-copy-label">Copy</span>
+                <icon name="copy" size="13" /><span class="bgt-copy-label">@T["Copy"]</span>
             </button>
         </div>
         <div class="bgt-card-foot">
-            For more information, see the
-            <a target="_blank" rel="noopener noreferrer" x-bind:href="active.documentation">documentation &#x2197;</a>
+            @T["For more information, see the <a target=\"_blank\" rel=\"noopener noreferrer\" x-bind:href=\"active.documentation\">documentation &#x2197;</a>"]
         </div>
     </div>
 </div>

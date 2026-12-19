@@ -7,6 +7,7 @@ using PaGetto.Core.Authentication;
 using PaGetto.Core.Feeds;
 using PaGetto.Web.Audit;
 using PaGetto.Web.Tests.Audit;
+using PaGetto.Web.Tests.Localization;
 using PaGetto.Web.Pages.Admin;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -83,7 +84,8 @@ public class FeedsModelFacts
                 NullLogger<FeedsModel>.Instance,
                 TestWebAuditLog.Create(),
                 Mock.Of<IFeedStorageUsageService>(),
-                Mock.Of<IFeedSettingsResolver>())
+                Mock.Of<IFeedSettingsResolver>(),
+                new EnglishUiText())
             {
                 PageContext = new PageContext(new ActionContext(
                     new DefaultHttpContext { User = principal },

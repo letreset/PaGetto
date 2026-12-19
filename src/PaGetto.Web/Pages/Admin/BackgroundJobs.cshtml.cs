@@ -8,10 +8,12 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Localization;
 using PaGetto.Core.Authentication;
 using PaGetto.Core.BackgroundJobs;
 using PaGetto.Core.Webhooks;
 using PaGetto.Web.Audit;
+using PaGetto.Web.Localization;
 
 namespace PaGetto.Web.Pages.Admin;
 
@@ -36,19 +38,22 @@ public class BackgroundJobsModel : PageModel
     private readonly WebhookQueue _webhooks;
     private readonly IUserService _userService;
     private readonly WebAuditLog _audit;
+    private readonly IStringLocalizer<UiText> _text;
 
     public BackgroundJobsModel(
         BackgroundJobMonitor jobs,
         WebhookDeliveryFailures failures,
         WebhookQueue webhooks,
         IUserService userService,
-        WebAuditLog audit)
+        WebAuditLog audit,
+        IStringLocalizer<UiText> text)
     {
         _jobs = jobs ?? throw new ArgumentNullException(nameof(jobs));
         _failures = failures ?? throw new ArgumentNullException(nameof(failures));
         _webhooks = webhooks ?? throw new ArgumentNullException(nameof(webhooks));
         _userService = userService ?? throw new ArgumentNullException(nameof(userService));
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
+        _text = text ?? throw new ArgumentNullException(nameof(text));
     }
 
     public IReadOnlyList<BackgroundJobStatus> Jobs { get; private set; } = [];
@@ -93,7 +98,7 @@ public class BackgroundJobsModel : PageModel
         {
             await _audit.AdminAsync(HttpContext, JobStartedEvent, name);
             var title = _jobs.List().First(j => j.Name == name).Title;
-            SuccessMessage = $"{title} starts in a moment.";
+            SuccessMessage = _text["{0} starts in a moment.", title];
         }
 
         Load();
@@ -111,7 +116,7 @@ public class BackgroundJobsModel : PageModel
             var change = failure.Change;
             _webhooks.Enqueue(change);
             await _audit.AdminAsync(HttpContext, WebhookRetriedEvent, change.FeedSlug, $"event={change.Event} package={change.PackageId} version={change.PackageVersion}");
-            SuccessMessage = $"{change.Event} of feed {change.FeedSlug} is sent again.";
+            SuccessMessage = _text["{0} of feed {1} is sent again.", change.Event, change.FeedSlug];
         }
 
         Load();

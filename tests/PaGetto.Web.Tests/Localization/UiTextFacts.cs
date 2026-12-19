@@ -12,8 +12,8 @@ namespace PaGetto.Web.Tests.Localization;
 /// <summary>
 /// Checks the translations of the web UI against the text the source of PaGetto.Web asks for:
 /// <c>T["..."]</c> and <c>T.GetString("...")</c> in the pages, <c>_text["..."]</c> in the page
-/// models, the messages and display names of their attributes, and <c>pagetto.t('...')</c> in the
-/// scripts.
+/// models, <c>text.GetString("...")</c> in helpers, the messages and display names of
+/// attributes, and <c>pagetto.t('...')</c> in the scripts.
 /// </summary>
 public class UiTextFacts
 {
@@ -22,7 +22,7 @@ public class UiTextFacts
     private static readonly Regex[] CSharpPatterns =
     [
         new(@"\b(?:T|_text)\s*\[\s*" + CSharpString),
-        new(@"\b(?:T|_text)\.GetString\(\s*" + CSharpString),
+        new(@"\b(?:T|_?text)\.GetString\(\s*" + CSharpString),
         new(@"^\s*\[.*\bErrorMessage\s*=\s*" + CSharpString, RegexOptions.Multiline),
         new(@"\bDisplay\(\s*Name\s*=\s*" + CSharpString),
     ];
@@ -66,6 +66,19 @@ public class UiTextFacts
         var unused = ReadTranslations(language).Keys.Where(text => !UsedTexts.Value.Contains(text)).Order(StringComparer.Ordinal).ToList();
 
         Assert.True(unused.Count == 0, $"UiText.{language}.resx translates text that is no longer used:\n" + string.Join("\n", unused));
+    }
+
+    [Fact]
+    public void UsesTextsThatDifferInMoreThanCase()
+    {
+        // Resource names are case-insensitive: of two that differ only in case, the build keeps one.
+        var clashes = UsedTexts.Value
+            .GroupBy(text => text, StringComparer.OrdinalIgnoreCase)
+            .Where(group => group.Count() > 1)
+            .Select(group => string.Join(" / ", group))
+            .ToList();
+
+        Assert.True(clashes.Count == 0, "These texts differ only in case, so one can't be translated:\n" + string.Join("\n", clashes));
     }
 
     [Theory]

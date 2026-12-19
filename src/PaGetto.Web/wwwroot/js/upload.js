@@ -151,14 +151,14 @@
         var dependencies = child(metadata, 'dependencies');
         var groups = children(dependencies, 'group').map(function (group) {
             return {
-                framework: group.getAttribute('targetFramework') || 'Any framework',
+                framework: group.getAttribute('targetFramework') || pagetto.t('Any framework'),
                 items: children(group, 'dependency').map(dependency),
             };
         });
 
         // Old nuspecs list dependencies without groups.
         var flat = children(dependencies, 'dependency');
-        if (flat.length > 0) groups.push({ framework: 'Any framework', items: flat.map(dependency) });
+        if (flat.length > 0) groups.push({ framework: pagetto.t('Any framework'), items: flat.map(dependency) });
 
         var license = child(metadata, 'license');
 
@@ -262,9 +262,9 @@
                     // Only changes made through Alpine's proxy of the item re-render the list.
                     var item = this.items[this.items.length - 1];
                     if (!kind) {
-                        this.fail(item, 'Only .nupkg and .snupkg files can be uploaded.');
+                        this.fail(item, pagetto.t('Only .nupkg and .snupkg files can be uploaded.'));
                     } else if (file.size > maxBytes) {
-                        this.fail(item, 'The file is larger than this feed\'s ' + config.maxSize + ' limit.');
+                        this.fail(item, pagetto.t('The file is larger than this feed\'s {0} limit.', config.maxSize));
                     } else {
                         this.preview(item);
                     }
@@ -276,13 +276,13 @@
                     item.metadata = parseNuspec(await readNuspecText(item.file));
                 } catch (e) {
                     this.fail(item, item.kind === 'symbol'
-                        ? 'The file is not a valid symbol package.'
-                        : 'The file is not a valid package: it has no readable .nuspec.');
+                        ? pagetto.t('The file is not a valid symbol package.')
+                        : pagetto.t('The file is not a valid package: it has no readable .nuspec.'));
                     return;
                 }
 
                 if (!item.metadata.id || !item.metadata.version) {
-                    this.fail(item, 'The .nuspec has no id or version.');
+                    this.fail(item, pagetto.t('The .nuspec has no id or version.'));
                     return;
                 }
 
@@ -305,12 +305,12 @@
 
                 if (item.kind === 'package' && result.exists) {
                     if (result.canOverwrite) {
-                        this.note(item, 'warn', 'This version already exists and will be replaced.');
+                        this.note(item, 'warn', pagetto.t('This version already exists and will be replaced.'));
                     } else {
-                        this.fail(item, 'This version already exists in the feed.');
+                        this.fail(item, pagetto.t('This version already exists in the feed.'));
                     }
                 } else if (item.kind === 'symbol' && !result.exists && !this.hasPackageFor(item)) {
-                    this.note(item, 'warn', 'The package for these symbols isn\'t in the feed yet. Upload the .nupkg first.');
+                    this.note(item, 'warn', pagetto.t('The package for these symbols isn\'t in the feed yet. Upload the .nupkg first.'));
                 }
             },
 
@@ -369,16 +369,18 @@
                     if (result.status === 201) {
                         item.state = 'published';
                         item.url = result.body && result.body.url;
-                        this.note(item, 'ok', 'Published.');
+                        this.note(item, 'ok', pagetto.t('Published.'));
                     } else if (result.body && result.body.message) {
                         this.fail(item, result.body.message);
                     } else if (result.status === 413) {
-                        this.fail(item, 'The file is larger than the server accepts.');
+                        this.fail(item, pagetto.t('The file is larger than the server accepts.'));
                     } else if (result.status === 400) {
                         // Antiforgery failures return an empty 400; the session probably expired.
-                        this.fail(item, 'The upload was rejected. Reload the page and try again.');
+                        this.fail(item, pagetto.t('The upload was rejected. Reload the page and try again.'));
                     } else {
-                        this.fail(item, 'The upload failed' + (result.status ? ' (HTTP ' + result.status + ').' : ': the server could not be reached.'));
+                        this.fail(item, result.status
+                            ? pagetto.t('The upload failed (HTTP {0}).', result.status)
+                            : pagetto.t('The upload failed: the server could not be reached.'));
                     }
 
                     // A wrong API key fails every file the same way; stop and let the user fix it.

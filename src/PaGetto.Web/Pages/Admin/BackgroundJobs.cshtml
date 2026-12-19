@@ -4,17 +4,17 @@
 @model PaGetto.Web.Pages.Admin.BackgroundJobsModel
 
 @{
-    ViewData["Title"] = "Background jobs";
+    ViewData["Title"] = T.GetString("Background jobs").Value;
 }
 
 @await Html.PartialAsync("_AdminTabs", "BackgroundJobs")
 
 <div class="bgt-page-head">
     <div>
-        <h1>Background jobs</h1>
+        <h1>@T["Background jobs"]</h1>
         <p class="bgt-lead">
-            The jobs this server runs on its own, with their last run since the server started. Each replica runs its own jobs,
-            so with several replicas this page shows the one that served it.
+            @T["The jobs this server runs on its own, with their last run since the server started."]
+            @T["Each replica runs its own jobs, so with several replicas this page shows the one that served it."]
         </p>
     </div>
 </div>
@@ -22,19 +22,19 @@
 <section class="bgt-card mb-3" aria-labelledby="jobs">
     <div class="bgt-section-head">
         <div>
-            <h2 id="jobs">Jobs</h2>
+            <h2 id="jobs">@T["Jobs"]</h2>
         </div>
     </div>
     <div class="overflow-x-auto position-relative">
         <table class="bgt-audit-table">
             <thead>
                 <tr>
-                    <th scope="col">Job</th>
-                    <th scope="col">Schedule</th>
-                    <th scope="col">Last run</th>
-                    <th scope="col">Duration</th>
-                    <th scope="col">Result</th>
-                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    <th scope="col">@T["Job"]</th>
+                    <th scope="col">@T["Schedule"]</th>
+                    <th scope="col">@T["Last run"]</th>
+                    <th scope="col">@T["Duration"]</th>
+                    <th scope="col">@T["Result"]</th>
+                    <th scope="col"><span class="visually-hidden">@T["Actions"]</span></th>
                 </tr>
             </thead>
             <tbody>
@@ -50,7 +50,7 @@
                             }
                             else
                             {
-                                <span class="text-muted">Not yet</span>
+                                <span class="text-muted">@T["Not yet"]</span>
                             }
                         </td>
                         <td class="text-nowrap">@(job.LastDuration is TimeSpan duration && job.State != BackgroundJobState.Running ? BackgroundJobsModel.FormatDuration(duration) : null)</td>
@@ -58,19 +58,19 @@
                             @switch (job.State)
                             {
                                 case BackgroundJobState.Succeeded:
-                                    <span class="bgt-badge bgt-badge-ok">Succeeded</span>
+                                    <span class="bgt-badge bgt-badge-ok">@T["Succeeded"]</span>
                                     break;
                                 case BackgroundJobState.Failed:
-                                    <span class="bgt-badge bgt-badge-danger">Failed</span>
+                                    <span class="bgt-badge bgt-badge-danger">@T["Failed"]</span>
                                     break;
                                 case BackgroundJobState.Running:
-                                    <span class="bgt-badge bgt-badge-warn">Running</span>
+                                    <span class="bgt-badge bgt-badge-warn">@T["Running"]</span>
                                     break;
                                 case BackgroundJobState.Disabled:
-                                    <span class="bgt-badge">Off</span>
+                                    <span class="bgt-badge">@T["Off"]</span>
                                     break;
                                 default:
-                                    <span class="bgt-badge">Waiting</span>
+                                    <span class="bgt-badge">@T["Waiting"]</span>
                                     break;
                             }
                             @if (job.State != BackgroundJobState.Running && !string.IsNullOrEmpty(job.Summary))
@@ -85,7 +85,7 @@
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="name" value="@job.Name" />
                                     <button type="submit" class="btn btn-outline-secondary btn-sm text-nowrap" disabled="@(job.RunRequested || job.State == BackgroundJobState.Running)"
-                                            aria-label="Run @job.Title now">@(job.RunRequested ? "Starting" : "Run now")</button>
+                                            aria-label="@T["Run {0} now", job.Title]">@(job.RunRequested ? T["Starting"] : T["Run now"])</button>
                                 </form>
                             }
                         </td>
@@ -99,13 +99,13 @@
 <section class="bgt-card mb-3" aria-labelledby="failed-webhooks">
     <div class="bgt-section-head">
         <div>
-            <h2 id="failed-webhooks">Failed webhook deliveries</h2>
-            <p>Package changes that could not be sent to their feed's webhook after three attempts, newest first. The latest @PaGetto.Core.Webhooks.WebhookDeliveryFailures.Capacity are kept.</p>
+            <h2 id="failed-webhooks">@T["Failed webhook deliveries"]</h2>
+            <p>@T["Package changes that could not be sent to their feed's webhook after three attempts, newest first. The latest {0} are kept.", PaGetto.Core.Webhooks.WebhookDeliveryFailures.Capacity]</p>
         </div>
     </div>
     @if (Model.FailedDeliveries.Count == 0)
     {
-        <div class="bgt-empty-row">No webhook delivery failed.</div>
+        <div class="bgt-empty-row">@T["No webhook delivery failed."]</div>
     }
     else
     {
@@ -113,12 +113,12 @@
             <table class="bgt-audit-table">
                 <thead>
                     <tr>
-                        <th scope="col">Failed</th>
-                        <th scope="col">Feed</th>
-                        <th scope="col">Event</th>
-                        <th scope="col">Package</th>
-                        <th scope="col">Error</th>
-                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        <th scope="col">@T["Failed"]</th>
+                        <th scope="col">@T["Feed"]</th>
+                        <th scope="col">@T["Event"]</th>
+                        <th scope="col">@T["Package"]</th>
+                        <th scope="col">@T["Error"]</th>
+                        <th scope="col"><span class="visually-hidden">@T["Actions"]</span></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -134,7 +134,7 @@
                                 <form method="post" asp-page-handler="Retry" class="m-0">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="id" value="@failure.Id" />
-                                    <button type="submit" class="btn btn-outline-secondary btn-sm" aria-label="Retry @failure.Change.Event of feed @failure.Change.FeedSlug">Retry</button>
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm" aria-label="@T["Retry {0} of feed {1}", failure.Change.Event, failure.Change.FeedSlug]">@T["Retry"]</button>
                                 </form>
                             </td>
                         </tr>

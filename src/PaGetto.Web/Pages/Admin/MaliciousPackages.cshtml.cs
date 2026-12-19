@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using PaGetto.Core.Authentication;
 using PaGetto.Core.Configuration;
@@ -16,6 +17,7 @@ using PaGetto.Core.Entities;
 using PaGetto.Core.MaliciousPackages;
 using PaGetto.Core.Vulnerabilities;
 using PaGetto.Web.Audit;
+using PaGetto.Web.Localization;
 
 namespace PaGetto.Web.Pages.Admin;
 
@@ -38,17 +40,20 @@ public class MaliciousPackagesModel : PageModel
     private readonly IUserService _userService;
     private readonly WebAuditLog _audit;
     private readonly IOptionsSnapshot<MaliciousPackageOptions> _options;
+    private readonly IStringLocalizer<UiText> _text;
 
     public MaliciousPackagesModel(
         MaliciousPackageService malicious,
         IUserService userService,
         WebAuditLog audit,
-        IOptionsSnapshot<MaliciousPackageOptions> options)
+        IOptionsSnapshot<MaliciousPackageOptions> options,
+        IStringLocalizer<UiText> text)
     {
         _malicious = malicious ?? throw new ArgumentNullException(nameof(malicious));
         _userService = userService ?? throw new ArgumentNullException(nameof(userService));
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
         _options = options ?? throw new ArgumentNullException(nameof(options));
+        _text = text ?? throw new ArgumentNullException(nameof(text));
     }
 
     /// <summary>
@@ -122,7 +127,7 @@ public class MaliciousPackagesModel : PageModel
 
         if (AllowEcosystem != null && !Ecosystems.Contains(AllowEcosystem))
         {
-            ModelState.AddModelError(nameof(AllowEcosystem), "Choose an ecosystem.");
+            ModelState.AddModelError(nameof(AllowEcosystem), _text["Choose an ecosystem."]);
         }
 
         if (!ModelState.IsValid)
@@ -134,7 +139,7 @@ public class MaliciousPackagesModel : PageModel
         var allowance = await _malicious.AddAllowanceAsync(AllowEcosystem, AllowName, AllowVersion, AllowReason, User.Identity?.Name, cancellationToken);
         await _audit.AdminAsync(HttpContext, "malicious_package_allowed", Describe(allowance), "reason=" + allowance.Reason);
 
-        SuccessMessage = $"{Describe(allowance)} is allowed.";
+        SuccessMessage = _text["{0} is allowed.", Describe(allowance)];
         AllowName = AllowVersion = AllowReason = null;
         ModelState.Clear();
 
@@ -151,7 +156,7 @@ public class MaliciousPackagesModel : PageModel
         if (allowance != null)
         {
             await _audit.AdminAsync(HttpContext, "malicious_package_allowance_removed", Describe(allowance));
-            SuccessMessage = $"{Describe(allowance)} is no longer allowed.";
+            SuccessMessage = _text["{0} is no longer allowed.", Describe(allowance)];
         }
 
         await LoadAsync(cancellationToken);

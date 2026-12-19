@@ -4,7 +4,7 @@
 @model PaGetto.Web.Pages.Admin.GroupsModel
 
 @{
-    ViewData["Title"] = "Groups & Permissions";
+    ViewData["Title"] = T.GetString("Groups & Permissions").Value;
 
     // Keep the create form open when its last submission failed.
     var createFailed = !ViewData.ModelState.IsValid || (Model.NewGroupName != null && Model.ErrorMessage != null);
@@ -15,11 +15,11 @@
 <div x-data="{ createOpen: @Json.Serialize(createFailed) }">
     <div class="bgt-page-head">
         <div>
-            <h1>Groups &amp; permissions</h1>
-            <p class="bgt-lead">Grant pull, push and delete per feed.</p>
+            <h1>@T["Groups &amp; permissions"]</h1>
+            <p class="bgt-lead">@T["Grant pull, push and delete per feed."]</p>
         </div>
         <button type="button" class="btn btn-primary" @@click="createOpen = !createOpen" x-bind:aria-expanded="createOpen" aria-controls="create-group">
-            <icon name="plus" size="15" />New group
+            <icon name="plus" size="15" />@T["New group"]
         </button>
     </div>
 
@@ -29,28 +29,28 @@
     }
 
     <div id="create-group" class="bgt-card bgt-card-body mb-3" x-show="createOpen" @(createFailed ? null : "x-cloak")>
-        <h2 class="bgt-card-title">Create group</h2>
+        <h2 class="bgt-card-title">@T["Create group"]</h2>
         <form method="post" asp-page-handler="CreateGroup">
             @Html.AntiForgeryToken()
             <div class="bgt-form-grid" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr))">
                 <div>
-                    <label asp-for="NewGroupName" class="form-label">Group name</label>
+                    <label asp-for="NewGroupName" class="form-label">@T["Group name"]</label>
                     <input asp-for="NewGroupName" class="form-control" autocomplete="off" />
                     <span asp-validation-for="NewGroupName" class="text-danger"></span>
                 </div>
                 <div>
-                    <label asp-for="NewAppRoleValue" class="form-label">App role value <span class="bgt-optional">(optional)</span></label>
-                    <input asp-for="NewAppRoleValue" class="form-control" placeholder="e.g. TeamFrontend" autocomplete="off" />
-                    <div class="form-text">Syncs members from an Entra ID app role, a value of the OIDC role claim or the SAML role attribute, or an LDAP group (its cn or DN). Leave empty to manage members manually.</div>
+                    <label asp-for="NewAppRoleValue" class="form-label">@T["App role value <span class=\"bgt-optional\">(optional)</span>"]</label>
+                    <input asp-for="NewAppRoleValue" class="form-control" placeholder="@T["e.g. TeamFrontend"]" autocomplete="off" />
+                    <div class="form-text">@T["Syncs members from an Entra ID app role, a value of the OIDC role claim or the SAML role attribute, or an LDAP group (its cn or DN). Leave empty to manage members manually."]</div>
                 </div>
                 <div style="grid-column: 1 / -1">
-                    <label asp-for="NewDescription" class="form-label">Description</label>
+                    <label asp-for="NewDescription" class="form-label">@T["Description"]</label>
                     <input asp-for="NewDescription" class="form-control" autocomplete="off" />
                 </div>
             </div>
             <div class="bgt-form-actions">
-                <button type="button" class="btn btn-secondary" @@click="createOpen = false">Cancel</button>
-                <button type="submit" class="btn btn-primary">Create group</button>
+                <button type="button" class="btn btn-secondary" @@click="createOpen = false">@T["Cancel"]</button>
+                <button type="submit" class="btn btn-primary">@T["Create group"]</button>
             </div>
         </form>
     </div>
@@ -58,7 +58,7 @@
 
 @if (Model.Groups.Count == 0)
 {
-    <div class="bgt-card"><div class="bgt-empty-row">No groups found.</div></div>
+    <div class="bgt-card"><div class="bgt-empty-row">@T["No groups found."]</div></div>
 }
 
 <div class="d-flex flex-column gap-3">
@@ -87,19 +87,19 @@
                     <input type="hidden" name="groupId" value="@group.Id" />
                     <div class="bgt-form-grid" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr))">
                         <div>
-                            <label for="@editFormId-name" class="form-label">Group name</label>
+                            <label for="@editFormId-name" class="form-label">@T["Group name"]</label>
                             <input id="@editFormId-name" name="name" class="form-control" value="@(editFailed ? Model.EditName : group.Name)"
                                    required maxlength="256" autocomplete="off" />
                         </div>
                         <div>
-                            <label for="@editFormId-description" class="form-label">Description</label>
+                            <label for="@editFormId-description" class="form-label">@T["Description"]</label>
                             <input id="@editFormId-description" name="description" class="form-control" value="@(editFailed ? Model.EditDescription : group.Description)"
                                    maxlength="4000" autocomplete="off" />
                         </div>
                     </div>
                     <div class="bgt-form-actions">
-                        <button type="button" class="btn btn-secondary" @@click="editing = false">Cancel</button>
-                        <button type="submit" class="btn btn-primary">Save</button>
+                        <button type="button" class="btn btn-secondary" @@click="editing = false">@T["Cancel"]</button>
+                        <button type="submit" class="btn btn-primary">@T["Save"]</button>
                     </div>
                 </form>
             </div>
@@ -109,11 +109,11 @@
                         <h2 class="bgt-group-name m-0">@group.Name</h2>
                         @if (isRoleLinked)
                         {
-                            <span class="bgt-badge" title="Single sign-on members with the role '@group.AppRoleValue' are synced">Synced · @group.AppRoleValue</span>
+                            <span class="bgt-badge" title="@T["Single sign-on members with the role '{0}' are synced", group.AppRoleValue]">@T["Synced · {0}", group.AppRoleValue]</span>
                         }
                         else
                         {
-                            <span class="bgt-badge">Manual</span>
+                            <span class="bgt-badge">@T["Manual"]</span>
                         }
                     </div>
                     @if (!string.IsNullOrEmpty(group.Description))
@@ -121,25 +121,25 @@
                         <div class="bgt-group-desc">@group.Description</div>
                     }
                 </div>
-                <button type="button" class="btn btn-secondary btn-icon" title="Edit group" aria-label="Edit group @group.Name"
+                <button type="button" class="btn btn-secondary btn-icon" title="@T["Edit group"]" aria-label="@T["Edit group {0}", group.Name]"
                         @@click="editing = true; $nextTick(() => document.getElementById('@editFormId-name').focus())">
                     <icon name="pencil" size="15" />
                 </button>
                 <form method="post" asp-page-handler="DeleteGroup" class="m-0"
-                      data-confirm="@($"Delete the group '{group.Name}'? All memberships and permissions will be removed.")">
+                      data-confirm="@T["Delete the group '{0}'? All memberships and permissions will be removed.", group.Name]">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="groupId" value="@group.Id" />
-                    <button type="submit" class="btn btn-outline-danger btn-icon" title="Delete group" aria-label="Delete group @group.Name">
+                    <button type="submit" class="btn btn-outline-danger btn-icon" title="@T["Delete group"]" aria-label="@T["Delete group {0}", group.Name]">
                         <icon name="trash" size="15" />
                     </button>
                 </form>
             </div>
 
             <div class="bgt-group-body">
-                <div class="bgt-section-label">Members · @members.Count</div>
+                <div class="bgt-section-label">@T["Members · {0}", members.Count]</div>
                 @if (isRoleLinked)
                 {
-                    <p class="bgt-group-note">Membership for single sign-on and LDAP users is managed by their role at the sign-in provider or their directory group. Local users can be added manually.</p>
+                    <p class="bgt-group-note">@T["Membership for single sign-on and LDAP users is managed by their role at the sign-in provider or their directory group. Local users can be added manually."]</p>
                 }
                 <div class="bgt-members">
                     @foreach (var ug in members)
@@ -152,7 +152,7 @@
                             <span class="bgt-member-name">@memberName</span>
                             @if (isSingleSignOnUser)
                             {
-                                <span class="bgt-badge" title="@(isRoleLinked ? $"Synced via the role '{group.AppRoleValue}'" : $"{ug.User.AuthProvider.ToDisplayName()} account")">@(isRoleLinked ? "Synced" : ug.User.AuthProvider.ToDisplayName())</span>
+                                <span class="bgt-badge" title="@(isRoleLinked ? T["Synced via the role '{0}'", group.AppRoleValue] : T["{0} account", ug.User.AuthProvider == AuthProvider.Local ? T.GetString("Local").Value : ug.User.AuthProvider.ToDisplayName()])">@(isRoleLinked ? T.GetString("Synced").Value : ug.User.AuthProvider == AuthProvider.Local ? T.GetString("Local").Value : ug.User.AuthProvider.ToDisplayName())</span>
                             }
                             @if (canRemove)
                             {
@@ -160,7 +160,7 @@
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="groupId" value="@group.Id" />
                                     <input type="hidden" name="userId" value="@ug.UserId" />
-                                    <button type="submit" class="bgt-member-remove" title="Remove member" aria-label="Remove @memberName from @group.Name">
+                                    <button type="submit" class="bgt-member-remove" title="@T["Remove member"]" aria-label="@T["Remove {0} from {1}", memberName, group.Name]">
                                         <icon name="x" size="12" />
                                     </button>
                                 </form>
@@ -172,10 +172,10 @@
                     {
                         <div class="dropdown">
                             <button type="button" class="bgt-add-member" data-bs-toggle="dropdown" aria-expanded="false">
-                                <icon name="plus" size="13" />Add member
+                                <icon name="plus" size="13" />@T["Add member"]
                             </button>
                             <div class="dropdown-menu bgt-member-menu">
-                                <h6 class="dropdown-header">Add to @group.Name</h6>
+                                <h6 class="dropdown-header">@T["Add to {0}", group.Name]</h6>
                                 <form method="post" asp-page-handler="AddUser">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="groupId" value="@group.Id" />
@@ -194,25 +194,25 @@
                     }
                     else if (members.Count == 0)
                     {
-                        <span class="text-muted" style="font-size: 13px">No members</span>
+                        <span class="text-muted" style="font-size: 13px">@T["No members"]</span>
                     }
                 </div>
             </div>
 
             <button type="button" class="bgt-perm-toggle" data-bs-toggle="collapse" data-bs-target="#@permissionsId"
                     aria-expanded="@(isExpanded ? "true" : "false")" aria-controls="@permissionsId">
-                Feed permissions
-                <span class="bgt-perm-count">@perFeedPerms.Count of @Model.AllFeeds.Count feeds</span>
+                @T["Feed permissions"]
+                <span class="bgt-perm-count">@T["{0} of {1} feeds", perFeedPerms.Count, Model.AllFeeds.Count]</span>
                 @if (isExpanded)
                 {
-                    <span class="bgt-saved" title="Permissions saved"><icon name="check" size="13" />Saved</span>
+                    <span class="bgt-saved" title="@T["Permissions saved"]"><icon name="check" size="13" />@T["Saved"]</span>
                 }
                 <icon name="chevron-down" size="14" class="bgt-chev" />
             </button>
             <div id="@permissionsId" class="collapse @(isExpanded ? "show" : null)">
                 @if (Model.AllFeeds.Count == 0)
                 {
-                    <div class="bgt-empty-row" style="border-top: 1px solid var(--bgt-divider)">No feeds available.</div>
+                    <div class="bgt-empty-row" style="border-top: 1px solid var(--bgt-divider)">@T["No feeds available."]</div>
                 }
                 else
                 {
@@ -223,10 +223,10 @@
                             <table class="bgt-perm-table">
                                 <thead>
                                     <tr>
-                                        <th scope="col">Feed</th>
-                                        <th scope="col">Pull</th>
-                                        <th scope="col">Push</th>
-                                        <th scope="col">Delete</th>
+                                        <th scope="col">@T["Feed"]</th>
+                                        <th scope="col">@T["Pull"]</th>
+                                        <th scope="col">@T["Push"]</th>
+                                        <th scope="col">@T["Delete"]</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -240,21 +240,21 @@
                                                 @feed.Name <span class="bgt-slug ms-1">@feed.Slug</span>
                                             </td>
                                             <td>
-                                                <label title="Pull from @feed.Name">
+                                                <label title="@T["Pull from {0}", feed.Name]">
                                                     <input type="checkbox" class="form-check-input" name="permissions[@rowIndex].CanPull" value="true"
-                                                           aria-label="Pull from @feed.Name" @(feedPerm?.CanPull == true ? "checked" : "") />
+                                                           aria-label="@T["Pull from {0}", feed.Name]" @(feedPerm?.CanPull == true ? "checked" : "") />
                                                 </label>
                                             </td>
                                             <td>
-                                                <label title="Push to @feed.Name">
+                                                <label title="@T["Push to {0}", feed.Name]">
                                                     <input type="checkbox" class="form-check-input" name="permissions[@rowIndex].CanPush" value="true"
-                                                           aria-label="Push to @feed.Name" @(feedPerm?.CanPush == true ? "checked" : "") />
+                                                           aria-label="@T["Push to {0}", feed.Name]" @(feedPerm?.CanPush == true ? "checked" : "") />
                                                 </label>
                                             </td>
                                             <td>
-                                                <label title="Delete from @feed.Name">
+                                                <label title="@T["Delete from {0}", feed.Name]">
                                                     <input type="checkbox" class="form-check-input" name="permissions[@rowIndex].CanDelete" value="true"
-                                                           aria-label="Delete from @feed.Name" @(feedPerm?.CanDelete == true ? "checked" : "") />
+                                                           aria-label="@T["Delete from {0}", feed.Name]" @(feedPerm?.CanDelete == true ? "checked" : "") />
                                                 </label>
                                             </td>
                                         </tr>
@@ -263,9 +263,9 @@
                             </table>
                         </div>
                         <div class="bgt-perm-foot">
-                            <span class="bgt-perm-hint">Unchecking Pull, Push and Delete revokes the group's permission for that feed.</span>
-                            <span class="bgt-perm-dirty" hidden>Unsaved changes</span>
-                            <button type="submit" class="btn btn-primary btn-sm">Save permissions</button>
+                            <span class="bgt-perm-hint">@T["Unchecking Pull, Push and Delete revokes the group's permission for that feed."]</span>
+                            <span class="bgt-perm-dirty" hidden>@T["Unsaved changes"]</span>
+                            <button type="submit" class="btn btn-primary btn-sm">@T["Save permissions"]</button>
                         </div>
                     </form>
                 }

@@ -4,7 +4,7 @@
 @model PaGetto.Web.Pages.Admin.VulnerabilitiesModel
 
 @{
-    ViewData["Title"] = "Vulnerabilities";
+    ViewData["Title"] = T.GetString("Vulnerabilities").Value;
     var severities = new[] { VulnerabilitySeverity.Critical, VulnerabilitySeverity.High, VulnerabilitySeverity.Moderate, VulnerabilitySeverity.Low };
 }
 
@@ -12,31 +12,32 @@
 
 <div class="bgt-page-head">
     <div>
-        <h1>Vulnerabilities</h1>
+        <h1>@T["Vulnerabilities"]</h1>
         <p class="bgt-lead">
-            @Model.TotalCount.ToString("N0", CultureInfo.InvariantCulture) @(Model.TotalCount == 1 ? "finding" : "findings"):
-            stored package versions with a known advisory in the OSV database, most severe first.
+            @(Model.TotalCount == 1
+                ? T["{0} finding: stored package versions with a known advisory in the OSV database, most severe first.", Model.TotalCount.ToString("N0", CultureInfo.InvariantCulture)]
+                : T["{0} findings: stored package versions with a known advisory in the OSV database, most severe first.", Model.TotalCount.ToString("N0", CultureInfo.InvariantCulture)])
         </p>
     </div>
     <div class="d-flex gap-2">
-        <a class="btn btn-secondary" href="@ExportLink("csv")">Export CSV</a>
-        <a class="btn btn-secondary" href="@ExportLink("json")">Export JSON</a>
+        <a class="btn btn-secondary" href="@ExportLink("csv")">@T["Export CSV"]</a>
+        <a class="btn btn-secondary" href="@ExportLink("json")">@T["Export JSON"]</a>
     </div>
 </div>
 
 @if (!Model.ScanningEnabled)
 {
     <div class="bgt-card bgt-card-body mb-3">
-        Vulnerability scanning is turned off (<code>VulnerabilityScanning:Enabled</code>). The findings below are from before it was.
+        @T["Vulnerability scanning is turned off (<code>VulnerabilityScanning:Enabled</code>). The findings below are from before it was."]
     </div>
 }
 
-<form method="get" class="bgt-card bgt-card-body mb-3" aria-label="Filter the vulnerabilities">
+<form method="get" class="bgt-card bgt-card-body mb-3" aria-label="@T["Filter the vulnerabilities"]">
     <div class="bgt-form-grid" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr))">
         <div>
-            <label for="vuln-feed" class="form-label">Feed</label>
+            <label for="vuln-feed" class="form-label">@T["Feed"]</label>
             <select id="vuln-feed" name="feed" class="form-select">
-                <option value="">Any feed</option>
+                <option value="">@T["Any feed"]</option>
                 @foreach (var feed in Model.Feeds)
                 {
                     <option value="@feed.Slug" selected="@(feed.Slug == Model.Feed)">@feed.Name</option>
@@ -44,30 +45,30 @@
             </select>
         </div>
         <div>
-            <label for="vuln-severity" class="form-label">Severity</label>
+            <label for="vuln-severity" class="form-label">@T["Severity"]</label>
             <select id="vuln-severity" name="severity" class="form-select">
-                <option value="">Any severity</option>
+                <option value="">@T["Any severity"]</option>
                 @foreach (var severity in severities)
                 {
-                    <option value="@severity" selected="@(severity == Model.Severity)">@severity@(severity == VulnerabilitySeverity.Critical ? "" : " and above")</option>
+                    <option value="@severity" selected="@(severity == Model.Severity)">@(severity == VulnerabilitySeverity.Critical ? T["Critical"] : T["{0} and above", SeverityName(severity)])</option>
                 }
             </select>
         </div>
         <div>
-            <label for="vuln-query" class="form-label">Package or advisory</label>
+            <label for="vuln-query" class="form-label">@T["Package or advisory"]</label>
             <input id="vuln-query" name="q" value="@Model.Query" class="form-control" autocomplete="off" />
         </div>
     </div>
     <div class="bgt-form-actions">
-        <a asp-page="/Admin/Vulnerabilities" class="btn btn-secondary">Clear</a>
-        <button type="submit" class="btn btn-primary">Filter</button>
+        <a asp-page="/Admin/Vulnerabilities" class="btn btn-secondary">@T["Clear"]</a>
+        <button type="submit" class="btn btn-primary">@T["Filter"]</button>
     </div>
 </form>
 
 <div class="bgt-card">
     @if (Model.Items.Count == 0)
     {
-        <div class="bgt-empty-row">@(Model.PageIndex > 1 ? $"Page {Model.PageIndex} is past the last page." : "No known vulnerabilities found.")</div>
+        <div class="bgt-empty-row">@(Model.PageIndex > 1 ? T["Page {0} is past the last page.", Model.PageIndex] : T["No known vulnerabilities found."])</div>
     }
     else
     {
@@ -75,11 +76,11 @@
             <table class="bgt-audit-table">
                 <thead>
                     <tr>
-                        <th scope="col">Severity</th>
-                        <th scope="col">Package</th>
-                        <th scope="col">Advisory</th>
-                        <th scope="col">Fixed in</th>
-                        <th scope="col">Found (UTC)</th>
+                        <th scope="col">@T["Severity"]</th>
+                        <th scope="col">@T["Package"]</th>
+                        <th scope="col">@T["Advisory"]</th>
+                        <th scope="col">@T["Fixed in"]</th>
+                        <th scope="col">@T["Found (UTC)"]</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -87,7 +88,7 @@
                     {
                         Model.FeedsById.TryGetValue(vulnerability.FeedId, out var feed);
                         <tr>
-                            <td><span class="bgt-badge @(vulnerability.Severity >= VulnerabilitySeverity.High ? "bgt-badge-danger" : vulnerability.Severity == VulnerabilitySeverity.Moderate ? "bgt-badge-warn" : null)">@vulnerability.Severity</span></td>
+                            <td><span class="bgt-badge @(vulnerability.Severity >= VulnerabilitySeverity.High ? "bgt-badge-danger" : vulnerability.Severity == VulnerabilitySeverity.Moderate ? "bgt-badge-warn" : null)">@SeverityName(vulnerability.Severity)</span></td>
                             <td>
                                 @if (feed != null)
                                 {
@@ -106,7 +107,7 @@
                                     <div>@vulnerability.Summary</div>
                                 }
                             </td>
-                            <td>@(vulnerability.FixedVersion ?? "None known")</td>
+                            <td>@(vulnerability.FixedVersion ?? T.GetString("None known").Value)</td>
                             <td class="text-nowrap">@Html.DisplayDate(vulnerability.FoundAtUtc)</td>
                         </tr>
                     }
@@ -118,30 +119,43 @@
 
 @if (Model.TotalPages > 1)
 {
-    <nav class="bgt-pager" aria-label="Vulnerabilities page navigation">
+    <nav class="bgt-pager" aria-label="@T["Vulnerabilities page navigation"]">
         @if (Model.PageIndex <= 1)
         {
-            <span class="disabled" aria-disabled="true">&larr; Prev</span>
+            <span class="disabled" aria-disabled="true">@T["&larr; Prev"]</span>
         }
         else
         {
-            <a href="@PageLink(Model.PageIndex - 1)" rel="prev">&larr; Prev</a>
+            <a href="@PageLink(Model.PageIndex - 1)" rel="prev">@T["&larr; Prev"]</a>
         }
 
-        <span class="num current" aria-current="page">Page @Model.PageIndex of @Model.TotalPages</span>
+        <span class="num current" aria-current="page">@T["Page {0} of {1}", Model.PageIndex, Model.TotalPages]</span>
 
         @if (Model.PageIndex >= Model.TotalPages)
         {
-            <span class="disabled" aria-disabled="true">Next &rarr;</span>
+            <span class="disabled" aria-disabled="true">@T["Next &rarr;"]</span>
         }
         else
         {
-            <a href="@PageLink(Model.PageIndex + 1)" rel="next">Next &rarr;</a>
+            <a href="@PageLink(Model.PageIndex + 1)" rel="next">@T["Next &rarr;"]</a>
         }
     </nav>
 }
 
 @functions {
+    private string SeverityName(VulnerabilitySeverity severity)
+    {
+        return severity switch
+        {
+            VulnerabilitySeverity.Critical => T.GetString("Critical").Value,
+            VulnerabilitySeverity.High => T.GetString("High").Value,
+            VulnerabilitySeverity.Moderate => T.GetString("Moderate").Value,
+            VulnerabilitySeverity.Low => T.GetString("Low").Value,
+            VulnerabilitySeverity.Unknown => T.GetString("Unknown").Value,
+            _ => severity.ToString(),
+        };
+    }
+
     private string PageLink(int page)
     {
         return Url.Page("/Admin/Vulnerabilities", new
