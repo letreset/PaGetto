@@ -4,6 +4,17 @@
     var pagetto = {};
     window.pagetto = pagetto;
 
+    // The text of the scripts in the page's language: the layout puts the translations in
+    // window.pagettoText, keyed by the English text. {0}, {1}, ... are replaced by the arguments.
+    pagetto.t = function (text) {
+        var translated = (window.pagettoText && window.pagettoText[text]) || text;
+        var args = arguments;
+        return translated.replace(/\{(\d+)\}/g, function (match, index) {
+            var value = args[Number(index) + 1];
+            return value === undefined ? match : String(value);
+        });
+    };
+
     function store(key, value) {
         try { localStorage.setItem(key, value); } catch (e) { }
     }
@@ -48,7 +59,7 @@
         if (!button) return;
         var label = button.querySelector('.bgt-copy-label');
         if (label && !label.hasAttribute('data-label')) label.setAttribute('data-label', label.textContent);
-        if (label) label.textContent = 'Copied';
+        if (label) label.textContent = pagetto.t('Copied');
         button.classList.add('bgt-copied');
         clearTimeout(button._copyTimer);
         button._copyTimer = setTimeout(function () {
@@ -101,7 +112,7 @@
 
     function updateThemeToggles() {
         var dark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
-        var label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+        var label = dark ? pagetto.t('Switch to light mode') : pagetto.t('Switch to dark mode');
         var toggles = document.querySelectorAll('[data-theme-toggle]');
         for (var i = 0; i < toggles.length; i++) {
             toggles[i].setAttribute('title', label);

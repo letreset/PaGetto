@@ -1,5 +1,7 @@
 using System;
+using System.Text.Encodings.Web;
 using System.Text.Json.Serialization;
+using System.Text.Unicode;
 using PaGetto.Core;
 using PaGetto.Core.Extensions;
 using PaGetto.Web.Audit;
@@ -7,8 +9,11 @@ using PaGetto.Web.Authentication;
 using PaGetto.Web.Controllers;
 using PaGetto.Web.Helper;
 using PaGetto.Web.Hex;
+using PaGetto.Web.Localization;
 using PaGetto.Web.Terraform;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.WebEncoders;
 
 namespace PaGetto.Web.Extensions;
 
@@ -27,7 +32,16 @@ public static class ServiceCollectionExtensions
                 options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
             });
 
-        services.AddRazorPages();
+        // The UI's text comes from UiText; validation messages and display names of the page models too.
+        services.AddLocalization();
+        services.Configure<RequestLocalizationOptions>(UiLanguages.Configure);
+        // Writes the letters of every language as they are, rather than as character references (e.g. &#x131; for ı).
+        services.Configure<WebEncoderOptions>(options => options.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
+        services
+            .AddRazorPages()
+            .AddViewLocalization()
+            .AddDataAnnotationsLocalization(options =>
+                options.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(UiText)));
 
         services.AddHttpContextAccessor();
         services.AddTransient<IUrlGenerator, PaGettoUrlGenerator>();

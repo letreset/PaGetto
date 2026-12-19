@@ -18,6 +18,7 @@ public class MustChangePasswordMiddleware
         new(ChangePasswordPath),
         new("/Login"),
         new("/Logout"),
+        new("/Language"),
     ];
 
     private readonly RequestDelegate _next;

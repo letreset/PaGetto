@@ -6,6 +6,7 @@
 @using PaGetto.Web.Extensions
 @using PaGetto.Web.Helper
 @using PaGetto.Web.Middleware
+@using System.Globalization
 @using Microsoft.Extensions.Options
 
 @inject IOptions<StatisticsOptions> StatisticsOptions
@@ -64,7 +65,7 @@
 }
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -103,7 +104,7 @@
     }
     else
     {
-        <a class="visually-hidden-focusable" href="#main">Skip to content</a>
+        <a class="visually-hidden-focusable" href="#main">@T["Skip to content"]</a>
 
         <header class="bgt-header">
             <div class="bgt-header-inner">
@@ -118,13 +119,13 @@
                     {
                         <div class="dropdown bgt-feed">
                             @* Keeps the menu 12px away from the screen edges on small screens. *@
-                            <button type="button" class="bgt-feed-pill" data-bs-toggle="dropdown" aria-expanded="false" data-bs-popper-config='{"modifiers":[{"name":"preventOverflow","options":{"padding":12}},{"name":"offset","options":{"offset":[0,6]}}]}' aria-label="Switch feed, current: @FeedContext.CurrentFeed.Name">
+                            <button type="button" class="bgt-feed-pill" data-bs-toggle="dropdown" aria-expanded="false" data-bs-popper-config='{"modifiers":[{"name":"preventOverflow","options":{"padding":12}},{"name":"offset","options":{"offset":[0,6]}}]}' aria-label="@T["Switch feed, current: {0}", FeedContext.CurrentFeed.Name]">
                                 <span class="bgt-feed-dot"></span>
                                 <span class="bgt-feed-name">@FeedContext.CurrentFeed.Name</span>
                                 <icon name="chevron-down" size="12" />
                             </button>
                             <ul class="dropdown-menu bgt-feed-menu">
-                                <li><h6 class="dropdown-header">Switch feed</h6></li>
+                                <li><h6 class="dropdown-header">@T["Switch feed"]</h6></li>
                                 @foreach (var feed in accessibleFeeds)
                                 {
                                     var isActive = feed.Slug == currentSlug;
@@ -157,72 +158,74 @@
                     }
                 }
 
-                <nav class="bgt-nav" aria-label="Main">
+                <nav class="bgt-nav" aria-label="@T["Main"]">
                     @if (showContent)
                     {
                         @if (isGenericFeed)
                         {
                             @* A plain URL: a page link would keep the path of the folder shown now. *@
-                            <a href="@Url.Content("~/browse")" class="@Active("/Browse")">Files</a>
+                            <a href="@Url.Content("~/browse")" class="@Active("/Browse")">@T["Files"]</a>
                         }
                         else
                         {
-                            <a asp-area="" asp-page="/Index" class="@Active("/Index", "/Package", "/Artifact")">Packages</a>
+                            <a asp-area="" asp-page="/Index" class="@Active("/Index", "/Package", "/Artifact")">@T["Packages"]</a>
                         }
                         @if (canPull)
                         {
-                            <a asp-area="" asp-page="/Connect" nav-link>Connect</a>
+                            <a asp-area="" asp-page="/Connect" nav-link>@T["Connect"]</a>
                         }
                         @if (showUpload)
                         {
-                            <a asp-area="" asp-page="/Upload" nav-link>Upload</a>
+                            <a asp-area="" asp-page="/Upload" nav-link>@T["Upload"]</a>
                         }
                         @if (showStatistics)
                         {
-                            <a asp-area="" asp-page="/Statistics" nav-link>Statistics</a>
+                            <a asp-area="" asp-page="/Statistics" nav-link>@T["Statistics"]</a>
                         }
                     }
-                    <a href="@DocsUrl" target="_blank" rel="noopener noreferrer">Docs &#x2197;</a>
+                    <a href="@DocsUrl" target="_blank" rel="noopener noreferrer">@T["Docs"] &#x2197;</a>
                 </nav>
                 <div class="bgt-header-spacer"></div>
 
-                <button type="button" class="bgt-header-btn" data-theme-toggle title="Switch to dark mode" aria-label="Switch to dark mode">
+                <button type="button" class="bgt-header-btn" data-theme-toggle title="@T["Switch to dark mode"]" aria-label="@T["Switch to dark mode"]">
                     <icon name="moon" size="17" class="bgt-theme-dark-icon" />
                     <icon name="sun" size="17" class="bgt-theme-light-icon" />
                 </button>
 
+                <partial name="_LanguageMenu" model="@("bgt-header-btn")" />
+
                 @if (showUser)
                 {
                     <div class="dropdown bgt-user flex-shrink-0">
-                        <button type="button" class="bgt-user-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+                        <button type="button" class="bgt-user-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="@T["Account menu"]">
                             <span class="bgt-avatar">@displayName.ToNameInitials()</span>
                             <span class="bgt-user-name">@username</span>
                             <icon name="chevron-down" size="12" />
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end bgt-user-menu">
-                            <li><a class="dropdown-item" href="@rootBase/Account/Tokens"><icon name="key" />My Tokens</a></li>
+                            <li><a class="dropdown-item" href="@rootBase/Account/Tokens"><icon name="key" />@T["My Tokens"]</a></li>
                             @if (isLocalUser)
                             {
-                                <li><a class="dropdown-item" href="@rootBase/Account/ChangePassword"><icon name="lock" />Change password</a></li>
+                                <li><a class="dropdown-item" href="@rootBase/Account/ChangePassword"><icon name="lock" />@T["Change password"]</a></li>
                             }
                             @if (isAdmin)
                             {
                                 <li><hr class="dropdown-divider" /></li>
-                                <li><a class="dropdown-item" href="@rootBase/Admin/Accounts"><icon name="users" />Accounts</a></li>
-                                <li><a class="dropdown-item" href="@rootBase/Admin/Groups"><icon name="group" />Groups</a></li>
-                                <li><a class="dropdown-item" href="@rootBase/Admin/Feeds"><icon name="database" />Feeds</a></li>
-                                <li><a class="dropdown-item" href="@rootBase/Admin/Vulnerabilities"><icon name="warning" />Vulnerabilities</a></li>
-                                <li><a class="dropdown-item" href="@rootBase/Admin/MaliciousPackages"><icon name="lock" />Malicious packages</a></li>
-                                <li><a class="dropdown-item" href="@rootBase/Admin/Quarantine"><icon name="lock" />Quarantine</a></li>
-                                <li><a class="dropdown-item" href="@rootBase/Admin/RecycleBin"><icon name="trash" />Recycle bin</a></li>
-                                <li><a class="dropdown-item" href="@rootBase/Admin/Transfer"><icon name="copy" />Export &amp; import</a></li>
-                                <li><a class="dropdown-item" href="@rootBase/Admin/BackgroundJobs"><icon name="list" />Background jobs</a></li>
+                                <li><a class="dropdown-item" href="@rootBase/Admin/Accounts"><icon name="users" />@T["Accounts"]</a></li>
+                                <li><a class="dropdown-item" href="@rootBase/Admin/Groups"><icon name="group" />@T["Groups"]</a></li>
+                                <li><a class="dropdown-item" href="@rootBase/Admin/Feeds"><icon name="database" />@T["Feeds"]</a></li>
+                                <li><a class="dropdown-item" href="@rootBase/Admin/Vulnerabilities"><icon name="warning" />@T["Vulnerabilities"]</a></li>
+                                <li><a class="dropdown-item" href="@rootBase/Admin/MaliciousPackages"><icon name="lock" />@T["Malicious packages"]</a></li>
+                                <li><a class="dropdown-item" href="@rootBase/Admin/Quarantine"><icon name="lock" />@T["Quarantine"]</a></li>
+                                <li><a class="dropdown-item" href="@rootBase/Admin/RecycleBin"><icon name="trash" />@T["Recycle bin"]</a></li>
+                                <li><a class="dropdown-item" href="@rootBase/Admin/Transfer"><icon name="copy" />@T["Export &amp; import"]</a></li>
+                                <li><a class="dropdown-item" href="@rootBase/Admin/BackgroundJobs"><icon name="list" />@T["Background jobs"]</a></li>
                             }
                             <li><hr class="dropdown-divider" /></li>
                             <li>
                                 <form action="@rootBase/Logout" method="post" id="logout-form">
                                     @Html.AntiForgeryToken()
-                                    <button type="submit" class="dropdown-item"><icon name="sign-out" />Sign out</button>
+                                    <button type="submit" class="dropdown-item"><icon name="sign-out" />@T["Sign out"]</button>
                                 </form>
                             </li>
                         </ul>
@@ -230,10 +233,10 @@
                 }
                 else if (requiresAuth)
                 {
-                    <a class="bgt-signin-link bgt-user" asp-page="/Login">Sign in</a>
+                    <a class="bgt-signin-link bgt-user" asp-page="/Login">@T["Sign in"]</a>
                 }
 
-                <button type="button" class="bgt-header-btn bgt-hamburger" data-bs-toggle="collapse" data-bs-target="#bgt-drawer" aria-controls="bgt-drawer" aria-expanded="false" aria-label="Menu">
+                <button type="button" class="bgt-header-btn bgt-hamburger" data-bs-toggle="collapse" data-bs-target="#bgt-drawer" aria-controls="bgt-drawer" aria-expanded="false" aria-label="@T["Menu"]">
                     <icon name="menu" size="20" class="bgt-open-icon" />
                     <icon name="x" size="20" class="bgt-close-icon" />
                 </button>
@@ -241,32 +244,32 @@
 
             <div id="bgt-drawer" class="collapse bgt-drawer">
                 <div class="bgt-drawer-inner">
-                    <nav class="bgt-drawer-nav" aria-label="Main">
+                    <nav class="bgt-drawer-nav" aria-label="@T["Main"]">
                         @if (showContent)
                         {
                             @if (isGenericFeed)
                             {
                                 @* A plain URL: a page link would keep the path of the folder shown now. *@
-                                <a href="@Url.Content("~/browse")" class="@Active("/Browse")">Files</a>
+                                <a href="@Url.Content("~/browse")" class="@Active("/Browse")">@T["Files"]</a>
                             }
                             else
                             {
-                                <a asp-area="" asp-page="/Index" class="@Active("/Index", "/Package", "/Artifact")">Packages</a>
+                                <a asp-area="" asp-page="/Index" class="@Active("/Index", "/Package", "/Artifact")">@T["Packages"]</a>
                             }
                             @if (canPull)
                             {
-                                <a asp-area="" asp-page="/Connect" nav-link>Connect</a>
+                                <a asp-area="" asp-page="/Connect" nav-link>@T["Connect"]</a>
                             }
                             @if (showUpload)
                             {
-                                <a asp-area="" asp-page="/Upload" nav-link>Upload</a>
+                                <a asp-area="" asp-page="/Upload" nav-link>@T["Upload"]</a>
                             }
                             @if (showStatistics)
                             {
-                                <a asp-area="" asp-page="/Statistics" nav-link>Statistics</a>
+                                <a asp-area="" asp-page="/Statistics" nav-link>@T["Statistics"]</a>
                             }
                         }
-                        <a href="@DocsUrl" target="_blank" rel="noopener noreferrer">Documentation &#x2197;</a>
+                        <a href="@DocsUrl" target="_blank" rel="noopener noreferrer">@T["Documentation"] &#x2197;</a>
                     </nav>
                     @if (showUser)
                     {
@@ -275,34 +278,34 @@
                             <span class="bgt-avatar bgt-avatar-md">@displayName.ToNameInitials()</span>
                             <div>
                                 <div class="bgt-drawer-user-name">@username</div>
-                                <div class="bgt-drawer-user-role">@(isAdmin ? "Administrator" : displayName)</div>
+                                <div class="bgt-drawer-user-role">@(isAdmin ? T.GetString("Administrator").Value : displayName)</div>
                             </div>
                         </div>
-                        <a href="@rootBase/Account/Tokens" class="@Active("/Account/Tokens")"><icon name="key" size="18" />My Tokens</a>
+                        <a href="@rootBase/Account/Tokens" class="@Active("/Account/Tokens")"><icon name="key" size="18" />@T["My Tokens"]</a>
                         @if (isLocalUser)
                         {
-                            <a href="@rootBase/Account/ChangePassword" class="@Active("/Account/ChangePassword")"><icon name="lock" size="18" />Change password</a>
+                            <a href="@rootBase/Account/ChangePassword" class="@Active("/Account/ChangePassword")"><icon name="lock" size="18" />@T["Change password"]</a>
                         }
                         @if (isAdmin)
                         {
                             <div class="bgt-drawer-divider"></div>
-                            <a href="@rootBase/Admin/Accounts" class="@Active("/Admin/Accounts")"><icon name="users" size="18" />Accounts</a>
-                            <a href="@rootBase/Admin/Groups" class="@Active("/Admin/Groups")"><icon name="group" size="18" />Groups</a>
-                            <a href="@rootBase/Admin/Feeds" class="@Active("/Admin/Feeds", "/Admin/FeedSettings")"><icon name="database" size="18" />Feeds</a>
-                            <a href="@rootBase/Admin/Vulnerabilities" class="@Active("/Admin/Vulnerabilities")"><icon name="warning" size="18" />Vulnerabilities</a>
-                            <a href="@rootBase/Admin/MaliciousPackages" class="@Active("/Admin/MaliciousPackages")"><icon name="lock" size="18" />Malicious packages</a>
-                            <a href="@rootBase/Admin/Quarantine" class="@Active("/Admin/Quarantine")"><icon name="lock" size="18" />Quarantine</a>
-                            <a href="@rootBase/Admin/RecycleBin" class="@Active("/Admin/RecycleBin")"><icon name="trash" size="18" />Recycle bin</a>
-                            <a href="@rootBase/Admin/Transfer" class="@Active("/Admin/Transfer")"><icon name="copy" size="18" />Export &amp; import</a>
-                            <a href="@rootBase/Admin/BackgroundJobs" class="@Active("/Admin/BackgroundJobs")"><icon name="list" size="18" />Background jobs</a>
+                            <a href="@rootBase/Admin/Accounts" class="@Active("/Admin/Accounts")"><icon name="users" size="18" />@T["Accounts"]</a>
+                            <a href="@rootBase/Admin/Groups" class="@Active("/Admin/Groups")"><icon name="group" size="18" />@T["Groups"]</a>
+                            <a href="@rootBase/Admin/Feeds" class="@Active("/Admin/Feeds", "/Admin/FeedSettings")"><icon name="database" size="18" />@T["Feeds"]</a>
+                            <a href="@rootBase/Admin/Vulnerabilities" class="@Active("/Admin/Vulnerabilities")"><icon name="warning" size="18" />@T["Vulnerabilities"]</a>
+                            <a href="@rootBase/Admin/MaliciousPackages" class="@Active("/Admin/MaliciousPackages")"><icon name="lock" size="18" />@T["Malicious packages"]</a>
+                            <a href="@rootBase/Admin/Quarantine" class="@Active("/Admin/Quarantine")"><icon name="lock" size="18" />@T["Quarantine"]</a>
+                            <a href="@rootBase/Admin/RecycleBin" class="@Active("/Admin/RecycleBin")"><icon name="trash" size="18" />@T["Recycle bin"]</a>
+                            <a href="@rootBase/Admin/Transfer" class="@Active("/Admin/Transfer")"><icon name="copy" size="18" />@T["Export &amp; import"]</a>
+                            <a href="@rootBase/Admin/BackgroundJobs" class="@Active("/Admin/BackgroundJobs")"><icon name="list" size="18" />@T["Background jobs"]</a>
                         }
                         <div class="bgt-drawer-divider"></div>
-                        <button type="submit" form="logout-form" class="bgt-drawer-item"><icon name="sign-out" size="18" />Sign out</button>
+                        <button type="submit" form="logout-form" class="bgt-drawer-item"><icon name="sign-out" size="18" />@T["Sign out"]</button>
                     }
                     else if (requiresAuth)
                     {
                         <div class="bgt-drawer-divider"></div>
-                        <a asp-page="/Login">Sign in</a>
+                        <a asp-page="/Login">@T["Sign in"]</a>
                     }
                 </div>
             </div>
@@ -316,9 +319,9 @@
             <div class="bgt-footer-inner">
                 <span>PaGetto @Version.Version</span>
                 <div class="bgt-footer-links">
-                    <a href="@DocsUrl" target="_blank" rel="noopener noreferrer">Documentation</a>
+                    <a href="@DocsUrl" target="_blank" rel="noopener noreferrer">@T["Documentation"]</a>
                     <a href="https://github.com/letreset/PaGetto" target="_blank" rel="noopener noreferrer">GitHub</a>
-                    <a href="https://github.com/letreset/PaGetto/issues" target="_blank" rel="noopener noreferrer">Report an issue</a>
+                    <a href="https://github.com/letreset/PaGetto/issues" target="_blank" rel="noopener noreferrer">@T["Report an issue"]</a>
                 </div>
             </div>
             @Html.AddReleaseInformationAsComment()
@@ -332,6 +335,13 @@
         @* The "/" shortcut opens this package list on pages that have no search field. JSON, so the URL is data and never markup. *@
         <script>window.pagettoPackagesUrl = @Json.Serialize(Url.Page("/Index"));</script>
     }
+    @* The text of the scripts, in the language of the page. JSON, so the text is data and never markup. *@
+    <script>window.pagettoText = @Json.Serialize(new Dictionary<string, string>
+    {
+        ["Copied"] = T.GetString("Copied"),
+        ["Switch to dark mode"] = T.GetString("Switch to dark mode"),
+        ["Switch to light mode"] = T.GetString("Switch to light mode"),
+    });</script>
     <script src="~/_content/PaGetto.Web/js/site.js" asp-append-version="true"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
