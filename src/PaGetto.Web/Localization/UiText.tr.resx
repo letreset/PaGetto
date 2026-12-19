@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Account menu" xml:space="preserve">
+    <value>Hesap menüsü</value>
+  </data>
+  <data name="Accounts" xml:space="preserve">
+    <value>Hesaplar</value>
+  </data>
+  <data name="Administrator" xml:space="preserve">
+    <value>Yönetici</value>
+  </data>
+  <data name="Authentication is not configured. Contact your administrator." xml:space="preserve">
+    <value>Kimlik doğrulama yapılandırılmamış. Yöneticinize başvurun.</value>
+  </data>
+  <data name="Background jobs" xml:space="preserve">
+    <value>Arka plan işleri</value>
+  </data>
+  <data name="Change password" xml:space="preserve">
+    <value>Parolayı değiştir</value>
+  </data>
+  <data name="Connect" xml:space="preserve">
+    <value>Bağlan</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Kopyalandı</value>
+  </data>
+  <data name="Docs" xml:space="preserve">
+    <value>Belgeler</value>
+  </data>
+  <data name="Documentation" xml:space="preserve">
+    <value>Belgeler</value>
+  </data>
+  <data name="Export &amp;amp; import" xml:space="preserve">
+    <value>Dışa ve içe aktarma</value>
+  </data>
+  <data name="Feeds" xml:space="preserve">
+    <value>Akışlar</value>
+  </data>
+  <data name="Files" xml:space="preserve">
+    <value>Dosyalar</value>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>Gruplar</value>
+  </data>
+  <data name="Invalid username or password." xml:space="preserve">
+    <value>Kullanıcı adı veya parola geçersiz.</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Dil</value>
+  </data>
+  <data name="Main" xml:space="preserve">
+    <value>Ana menü</value>
+  </data>
+  <data name="Malicious packages" xml:space="preserve">
+    <value>Kötü amaçlı paketler</value>
+  </data>
+  <data name="Menu" xml:space="preserve">
+    <value>Menü</value>
+  </data>
+  <data name="My Tokens" xml:space="preserve">
+    <value>Belirteçlerim</value>
+  </data>
+  <data name="or sign in with a local account" xml:space="preserve">
+    <value>veya yerel bir hesapla oturum açın</value>
+  </data>
+  <data name="or sign in with your {0} or local account" xml:space="preserve">
+    <value>veya {0} ya da yerel hesabınızla oturum açın</value>
+  </data>
+  <data name="Packages" xml:space="preserve">
+    <value>Paketler</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Parola</value>
+  </data>
+  <data name="Password is required." xml:space="preserve">
+    <value>Parola gerekli.</value>
+  </data>
+  <data name="Quarantine" xml:space="preserve">
+    <value>Karantina</value>
+  </data>
+  <data name="Recycle bin" xml:space="preserve">
+    <value>Geri dönüşüm kutusu</value>
+  </data>
+  <data name="Report an issue" xml:space="preserve">
+    <value>Sorun bildir</value>
+  </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>Oturum aç</value>
+  </data>
+  <data name="Sign in to PaGetto" xml:space="preserve">
+    <value>PaGetto'da oturum açın</value>
+  </data>
+  <data name="Sign in with {0}" xml:space="preserve">
+    <value>{0} ile oturum aç</value>
+  </data>
+  <data name="Sign out" xml:space="preserve">
+    <value>Oturumu kapat</value>
+  </data>
+  <data name="Skip to content" xml:space="preserve">
+    <value>İçeriğe geç</value>
+  </data>
+  <data name="Statistics" xml:space="preserve">
+    <value>İstatistikler</value>
+  </data>
+  <data name="Switch feed" xml:space="preserve">
+    <value>Akışı değiştir</value>
+  </data>
+  <data name="Switch feed, current: {0}" xml:space="preserve">
+    <value>Akışı değiştir, şu anki: {0}</value>
+  </data>
+  <data name="Switch to dark mode" xml:space="preserve">
+    <value>Koyu temaya geç</value>
+  </data>
+  <data name="Switch to light mode" xml:space="preserve">
+    <value>Açık temaya geç</value>
+  </data>
+  <data name="This account has been disabled." xml:space="preserve">
+    <value>Bu hesap devre dışı bırakıldı.</value>
+  </data>
+  <data name="This account is locked due to too many failed attempts. Try again in {0} minute(s)." xml:space="preserve">
+    <value>Bu hesap çok fazla başarısız deneme nedeniyle kilitlendi. {0} dakika sonra yeniden deneyin.</value>
+  </data>
+  <data name="This account is not permitted to sign in to the web UI." xml:space="preserve">
+    <value>Bu hesabın web arayüzünde oturum açma izni yok.</value>
+  </data>
+  <data name="Upload" xml:space="preserve">
+    <value>Yükle</value>
+  </data>
+  <data name="Use your local account to continue." xml:space="preserve">
+    <value>Devam etmek için yerel hesabınızı kullanın.</value>
+  </data>
+  <data name="Use your {0} account to continue." xml:space="preserve">
+    <value>Devam etmek için {0} hesabınızı kullanın.</value>
+  </data>
+  <data name="Use your {0} or local account to continue." xml:space="preserve">
+    <value>Devam etmek için {0} veya yerel hesabınızı kullanın.</value>
+  </data>
+  <data name="Use your {0}, {1} or local account to continue." xml:space="preserve">
+    <value>Devam etmek için {0}, {1} veya yerel hesabınızı kullanın.</value>
+  </data>
+  <data name="Username" xml:space="preserve">
+    <value>Kullanıcı adı</value>
+  </data>
+  <data name="Username is required." xml:space="preserve">
+    <value>Kullanıcı adı gerekli.</value>
+  </data>
+  <data name="Vulnerabilities" xml:space="preserve">
+    <value>Güvenlik açıkları</value>
+  </data>
+</root>

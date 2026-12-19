@@ -321,6 +321,9 @@ public class Startup
         app.UseMiddleware<FeedStaticFilePathMiddleware>();
         app.UseStaticFiles();
 
+        // The language of the web UI's text, from the language cookie or the browser.
+        app.UseRequestLocalization();
+
         // Before authentication: moves the token of a VSIX or VS Code gallery URL to the Authorization header.
         app.UseMiddleware<VsixGalleryTokenMiddleware>();
         app.UseMiddleware<VsCodeGalleryTokenMiddleware>();

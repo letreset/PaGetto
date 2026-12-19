@@ -8,9 +8,11 @@ using PaGetto.Core.Authentication;
 using PaGetto.Core.Authentication.Ldap;
 using PaGetto.Core.Configuration;
 using PaGetto.Core.Entities;
+using PaGetto.Web.Localization;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -21,26 +23,31 @@ public partial class LoginModel : PageModel
     private readonly IUserService _userService;
     private readonly ILdapAuthenticationService _ldapAuthentication;
     private readonly IOptionsSnapshot<NugetAuthenticationOptions> _authOptions;
+    private readonly IStringLocalizer<UiText> _text;
     private readonly ILogger<LoginModel> _logger;
 
     public LoginModel(
         IUserService userService,
         ILdapAuthenticationService ldapAuthentication,
         IOptionsSnapshot<NugetAuthenticationOptions> authOptions,
+        IStringLocalizer<UiText> text,
         ILogger<LoginModel> logger)
     {
         _userService = userService ?? throw new ArgumentNullException(nameof(userService));
         _ldapAuthentication = ldapAuthentication ?? throw new ArgumentNullException(nameof(ldapAuthentication));
         _authOptions = authOptions ?? throw new ArgumentNullException(nameof(authOptions));
+        _text = text ?? throw new ArgumentNullException(nameof(text));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
     [BindProperty]
     [Required(ErrorMessage = "Username is required.")]
+    [Display(Name = "Username")]
     public string Username { get; set; }
 
     [BindProperty]
     [Required(ErrorMessage = "Password is required.")]
+    [Display(Name = "Password")]
     [DataType(DataType.Password)]
     public string Password { get; set; }
 
@@ -111,21 +118,21 @@ public partial class LoginModel : PageModel
 
         if (user == null || user.AuthProvider != AuthProvider.Local)
         {
-            ErrorMessage = "Invalid username or password.";
+            ErrorMessage = _text["Invalid username or password."];
             LogUserNotFound(Username);
             return Page();
         }
 
         if (!user.IsEnabled)
         {
-            ErrorMessage = "This account has been disabled.";
+            ErrorMessage = _text["This account has been disabled."];
             LogUserDisabled(Username);
             return Page();
         }
 
         if (!user.CanLoginToUI)
         {
-            ErrorMessage = "This account is not permitted to sign in to the web UI.";
+            ErrorMessage = _text["This account is not permitted to sign in to the web UI."];
             LogUiLoginNotPermitted(Username);
             return Page();
         }
@@ -136,7 +143,7 @@ public partial class LoginModel : PageModel
                 ? (int)Math.Ceiling((user.LockedUntilUtc.Value - DateTime.UtcNow).TotalMinutes)
                 : _authOptions.Value.LockoutMinutes;
 
-            ErrorMessage = $"This account is locked due to too many failed attempts. Try again in {minutesRemaining} minute(s).";
+            ErrorMessage = _text["This account is locked due to too many failed attempts. Try again in {0} minute(s).", minutesRemaining];
             LogUserLockedOut(Username);
             return Page();
         }
@@ -145,7 +152,7 @@ public partial class LoginModel : PageModel
         if (!passwordValid)
         {
             await _userService.RecordFailedLoginAsync(user.Id, cancellationToken);
-            ErrorMessage = "Invalid username or password.";
+            ErrorMessage = _text["Invalid username or password."];
             LogInvalidPassword(Username);
             return Page();
         }
@@ -160,20 +167,20 @@ public partial class LoginModel : PageModel
         var user = await _ldapAuthentication.AuthenticateAsync(Username, Password, cancellationToken);
         if (user == null)
         {
-            ErrorMessage = "Invalid username or password.";
+            ErrorMessage = _text["Invalid username or password."];
             return Page();
         }
 
         if (!user.IsEnabled)
         {
-            ErrorMessage = "This account has been disabled.";
+            ErrorMessage = _text["This account has been disabled."];
             LogUserDisabled(user.Username);
             return Page();
         }
 
         if (!user.CanLoginToUI)
         {
-            ErrorMessage = "This account is not permitted to sign in to the web UI.";
+            ErrorMessage = _text["This account is not permitted to sign in to the web UI."];
             LogUiLoginNotPermitted(user.Username);
             return Page();
         }

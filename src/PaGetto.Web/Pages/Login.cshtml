@@ -3,24 +3,25 @@
 @inject PaGetto.Web.Helper.ApplicationVersion Version
 
 @{
-    ViewData["Title"] = "Sign in";
+    ViewData["Title"] = T.GetString("Sign in").Value;
     ViewData["Bare"] = true;
 
-    var passwordAccount = Model.IsLdapEnabled ? $"{Model.LdapName} or local" : "local";
     var subtitle = Model.IsSingleSignOnEnabled && Model.IsLocalEnabled
         ? Model.IsLdapEnabled
-            ? $"Use your {Model.SingleSignOnName}, {Model.LdapName} or local account to continue."
-            : $"Use your {Model.SingleSignOnName} or local account to continue."
-        : Model.IsSingleSignOnEnabled ? $"Use your {Model.SingleSignOnName} account to continue." : $"Use your {passwordAccount} account to continue.";
+            ? T["Use your {0}, {1} or local account to continue.", Model.SingleSignOnName, Model.LdapName]
+            : T["Use your {0} or local account to continue.", Model.SingleSignOnName]
+        : Model.IsSingleSignOnEnabled ? T["Use your {0} account to continue.", Model.SingleSignOnName]
+        : Model.IsLdapEnabled ? T["Use your {0} or local account to continue.", Model.LdapName] : T["Use your local account to continue."];
 }
 
 <div class="bgt-auth">
     <div class="bgt-auth-top">
-        <a href="https://letreset.github.io/PaGetto/docs" target="_blank" rel="noopener noreferrer">Documentation</a>
-        <button type="button" class="bgt-auth-theme" data-theme-toggle title="Switch to dark mode" aria-label="Switch to dark mode">
+        <a href="https://letreset.github.io/PaGetto/docs" target="_blank" rel="noopener noreferrer">@T["Documentation"]</a>
+        <button type="button" class="bgt-auth-theme" data-theme-toggle title="@T["Switch to dark mode"]" aria-label="@T["Switch to dark mode"]">
             <icon name="moon" class="bgt-theme-dark-icon" />
             <icon name="sun" class="bgt-theme-light-icon" />
         </button>
+        <partial name="_LanguageMenu" model="@("bgt-auth-theme")" />
     </div>
 
     <main id="main" class="bgt-auth-center">
@@ -28,7 +29,7 @@
             <div class="bgt-auth-brand">
                 <img class="bgt-logo-light" src="~/_content/PaGetto.Web/images/pagetto-logo.svg" alt="PaGetto" />
                 <img class="bgt-logo-dark" src="~/_content/PaGetto.Web/images/pagetto-logo-white.svg" alt="PaGetto" />
-                <h1>Sign in to PaGetto</h1>
+                <h1>@T["Sign in to PaGetto"]</h1>
                 <p>@subtitle</p>
             </div>
 
@@ -58,12 +59,12 @@
                             {
                                 <icon name="lock" size="16" />
                             }
-                            Sign in with @Model.SingleSignOnName
+                            @T["Sign in with {0}", Model.SingleSignOnName]
                         </a>
 
                         @if (Model.IsLocalEnabled)
                         {
-                            <div class="bgt-auth-divider">@(Model.IsLdapEnabled ? $"or sign in with your {passwordAccount} account" : "or sign in with a local account")</div>
+                            <div class="bgt-auth-divider">@(Model.IsLdapEnabled ? T["or sign in with your {0} or local account", Model.LdapName] : T["or sign in with a local account"])</div>
                         }
                     }
 
@@ -85,7 +86,7 @@
                                 <span asp-validation-for="Password" class="text-danger"></span>
                             </div>
 
-                            <button type="submit" class="btn btn-primary">Sign in</button>
+                            <button type="submit" class="btn btn-primary">@T["Sign in"]</button>
                         </form>
                     }
                 </div>
@@ -93,7 +94,7 @@
             else
             {
                 <div class="alert alert-warning mb-0" role="alert">
-                    Authentication is not configured. Contact your administrator.
+                    @T["Authentication is not configured. Contact your administrator."]
                 </div>
             }
 
