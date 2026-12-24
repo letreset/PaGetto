@@ -1,0 +1,20 @@
+@* The Connect page of template feeds. *@
+@using PaGetto.Core.Feeds
+@using PaGetto.Web.Helper
+@inject IFeedContext FeedContext
+
+@{
+    var templatesUrl = FeedTypeNames.GetClientUrl(FeedContext.CurrentFeed.Type, Url.PageLink("/Index"));
+}
+
+<div class="bgt-narrow bgt-stack">
+    <div>
+        <h1>Connect</h1>
+        <p class="bgt-lead">Use this feed as a repository of project templates.</p>
+    </div>
+
+    <div class="bgt-card bgt-card-body" style="padding: 16px">
+        <div class="form-label" style="margin-bottom: 8px">Upload a template</div>
+        <div class="bgt-cmd bgt-cmd-value"><code>curl -u USERNAME:TOKEN -T my-template.zip @templatesUrl/my-template/1.0.0.zip</code></div>
+    </div>
+</div>

@@ -16,7 +16,15 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\PaGetto\PaGetto.csproj" />
+
+    <!-- The sample extension is not referenced: the tests load it from a folder, as a server does. -->
+    <ProjectReference Include="..\..\samples\TemplateFeedType\TemplateFeedType.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
   </ItemGroup>
+
+  <Target Name="CopySampleExtension" AfterTargets="Build">
+    <Copy SourceFiles="..\..\samples\TemplateFeedType\bin\$(Configuration)\net10.0\TemplateFeedType.dll;..\..\samples\TemplateFeedType\bin\$(Configuration)\net10.0\TemplateFeedType.deps.json"
+          DestinationFolder="$(OutDir)extensions\TemplateFeedType" SkipUnchangedFiles="true" />
+  </Target>
 
   <ItemGroup>
     <!-- Build pub package archives, npm tarballs, crates, Go module zips, gems, Hex tarballs and Composer zips; shared with the Core tests. -->
