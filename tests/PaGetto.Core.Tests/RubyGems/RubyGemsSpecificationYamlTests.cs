@@ -63,6 +63,15 @@ public class RubyGemsSpecificationYamlTests
             Assert.Equal("Über", specification.Summary);
         }
 
+        [Fact]
+        public void IgnoresAKeyThatContainsItself()
+        {
+            // Hashing such a key overflowed the stack in YamlDotNet before 18.1.2, which ends the process.
+            var specification = RubyGemsSpecificationYaml.Parse("name: tiny\nversion: '1.0'\n? &a [*a]\n: x\n");
+
+            Assert.Equal("tiny", specification.Name);
+        }
+
         [Theory]
         [InlineData("not: [valid")]
         [InlineData("- a list")]
