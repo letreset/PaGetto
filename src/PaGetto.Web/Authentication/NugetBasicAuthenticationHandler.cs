@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Http;
 using PaGetto.Core.Configuration;
 using PaGetto.Core.Authentication;
 using PaGetto.Core.Entities;
+using PaGetto.Core.FeedTypes;
 using PaGetto.Web.Extensions;
 
 namespace PaGetto.Web.Authentication;
@@ -88,8 +89,9 @@ public partial class NugetBasicAuthenticationHandler : AuthenticationHandler<Aut
         Response.Headers.WWWAuthenticate = endpointType switch
         {
             FeedType.Pub => PubBearerChallenge($"Authentication is required. Add a personal access token with: dart pub token add {Request.Scheme}://{Request.Host}{Request.PathBase}"),
-            FeedType.Maven or FeedType.Ivy or FeedType.PyPI or FeedType.Go or FeedType.RubyGems or FeedType.Hex or FeedType.Composer or FeedType.CocoaPods or FeedType.Cran or FeedType.Vsix or FeedType.VsCode or FeedType.Generic or FeedType.Conan or FeedType.Terraform or FeedType.Conda => $"Basic realm=\"{MavenRealm}\"",
+            FeedType.Maven or FeedType.Ivy or FeedType.PyPI or FeedType.Go or FeedType.RubyGems or FeedType.Hex or FeedType.Composer or FeedType.CocoaPods or FeedType.Vsix or FeedType.VsCode or FeedType.Generic or FeedType.Conan or FeedType.Terraform or FeedType.Conda => $"Basic realm=\"{MavenRealm}\"",
             FeedType.Cargo => $"Cargo login_url=\"{Request.Scheme}://{Request.Host}{Request.PathBase}/connect\"",
+            { } type when FeedTypeRegistry.FindOrNull(type) != null => $"Basic realm=\"{MavenRealm}\"",
             _ => "Basic realm=\"NuGet Server\"",
         };
 
@@ -97,7 +99,7 @@ public partial class NugetBasicAuthenticationHandler : AuthenticationHandler<Aut
     }
 
     /// <summary>
-    /// The realm of the Basic challenge of Maven, Ivy, PyPI, Go, RubyGems, Hex, Composer, CocoaPods, CRAN, VSIX, VS Code, generic, Conan, Terraform and conda feeds, which sbt credentials name.
+    /// The realm of the Basic challenge of Maven, Ivy, PyPI, Go, RubyGems, Hex, Composer, CocoaPods, CRAN, VSIX, VS Code, generic, Conan, Terraform and conda feeds and those of extensions, which sbt credentials name.
     /// </summary>
     public const string MavenRealm = "PaGetto";
 

@@ -6,8 +6,8 @@ using PaGetto.Core.CocoaPods;
 using PaGetto.Core.Composer;
 using PaGetto.Core.Conan;
 using PaGetto.Core.Conda;
-using PaGetto.Core.Cran;
 using PaGetto.Core.Entities;
+using PaGetto.Core.FeedTypes;
 using PaGetto.Core.Generic;
 using PaGetto.Core.Go;
 using PaGetto.Core.Hex;
@@ -138,11 +138,6 @@ public static class SbomPackageReader
                 name = SwiftManifestSummary.Parse(manifest).Id;
                 break;
 
-            case FeedType.Cran:
-                var cran = CranManifestSummary.Parse(manifest);
-                (name, license, dependencies) = (cran.Name, cran.License, cran.Dependencies);
-                break;
-
             case FeedType.Vsix:
                 var vsix = VsixManifest.Parse(manifest);
                 name = vsix?.Id;
@@ -183,6 +178,11 @@ public static class SbomPackageReader
                 var vsCode = VsCodeVersionManifest.Parse(manifest)?.Main;
                 name = vsCode?.Id;
                 dependencies = GetVsCodeDependencies(vsCode);
+                break;
+
+            default:
+                var package = FeedTypeRegistry.FindOrNull(feedType)?.ReadPackage(manifest);
+                (name, license, dependencies) = (package?.Name, package?.License, package?.Dependencies);
                 break;
         }
 

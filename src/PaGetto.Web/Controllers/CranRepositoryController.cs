@@ -66,6 +66,7 @@ public class CranRepositoryController : Controller
 
     // GET cran/src/contrib/{file}: PACKAGES, PACKAGES.gz or a source package.
     // PACKAGES.rds, which R asks for first, is not served: R then reads PACKAGES.gz.
+    [HttpGet("cran/src/contrib/{file}")]
     public async Task<IActionResult> SourceFile(string file, CancellationToken cancellationToken)
     {
         var feed = _feedContext.CurrentFeed;
@@ -88,6 +89,7 @@ public class CranRepositoryController : Controller
 
     // GET cran/src/contrib/Archive/{name}/: the directory listing of a package's older versions,
     // which mirrors of this feed read.
+    [HttpGet("cran/src/contrib/Archive/{name}")]
     public async Task<IActionResult> ArchiveListing(string name, CancellationToken cancellationToken)
     {
         var files = await _packages.ListArchiveOrNullAsync(_feedContext.CurrentFeed, name, cancellationToken);
@@ -110,6 +112,7 @@ public class CranRepositoryController : Controller
     }
 
     // GET cran/src/contrib/Archive/{name}/{file}: an older version, where renv looks for it.
+    [HttpGet("cran/src/contrib/Archive/{name}/{file}")]
     public async Task<IActionResult> ArchiveFile(string name, string file, CancellationToken cancellationToken)
     {
         if (!CranFileName.TryParse(file, out var fileName, out _) || !string.Equals(fileName, name, StringComparison.OrdinalIgnoreCase))
@@ -123,6 +126,7 @@ public class CranRepositoryController : Controller
 
     // GET cran/bin/{**path}: the trees of binary packages, which are not hosted. Their indexes are
     // empty, so R on Windows and macOS installs source packages without a warning.
+    [HttpGet("cran/bin/{**path}")]
     public IActionResult BinaryFile(string path)
     {
         var file = path?[(path.LastIndexOf('/') + 1)..];
@@ -130,6 +134,7 @@ public class CranRepositoryController : Controller
     }
 
     // PUT cran/src/contrib/{file}: uploads a source package, e.g. with curl -T.
+    [HttpPut("cran/src/contrib/{file}")]
     public async Task<IActionResult> Upload(string file, CancellationToken cancellationToken)
     {
         var feed = _feedContext.CurrentFeed;

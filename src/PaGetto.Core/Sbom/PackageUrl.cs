@@ -1,6 +1,7 @@
 using System;
 using System.Text;
 using PaGetto.Core.Entities;
+using PaGetto.Core.FeedTypes;
 
 namespace PaGetto.Core.Sbom;
 
@@ -30,12 +31,11 @@ public static class PackageUrl
             FeedType.Composer => "composer",
             FeedType.CocoaPods => "cocoapods",
             FeedType.Swift => "swift",
-            FeedType.Cran => "cran",
             FeedType.Oci => "oci",
             FeedType.Generic => "generic",
             FeedType.Conan => "conan",
             FeedType.Conda => "conda",
-            _ => null,
+            _ => FeedTypeRegistry.FindOrNull(feedType)?.PackageUrlType,
         };
     }
 

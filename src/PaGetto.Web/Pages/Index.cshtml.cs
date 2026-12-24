@@ -9,8 +9,8 @@ using PaGetto.Core.Authentication;
 using PaGetto.Core.Cargo;
 using PaGetto.Core.CocoaPods;
 using PaGetto.Core.Configuration;
-using PaGetto.Core.Cran;
 using PaGetto.Core.Entities;
+using PaGetto.Core.FeedTypes;
 using PaGetto.Core.Feeds;
 using PaGetto.Core.Go;
 using PaGetto.Core.Ivy;
@@ -229,11 +229,10 @@ public class IndexModel : PageModel
                 FeedType.RubyGems => RubyGemsManifest.Parse(latest.MetadataJson).Name,
                 FeedType.CocoaPods => CocoaPodsPodName.TryUnescape(artifact.Name, out var podName) ? podName : null,
                 FeedType.Swift => SwiftManifest.Parse(latest.MetadataJson).Id,
-                FeedType.Cran => CranManifest.GetName(latest.MetadataJson),
                 FeedType.Ivy => IvyManifestSummary.Parse(latest.MetadataJson).Name,
                 FeedType.Vsix => VsixManifest.Parse(latest.MetadataJson).DisplayName,
                 FeedType.VsCode => VsCodeVersionManifest.Parse(latest.MetadataJson).Main?.DisplayName,
-                _ => null,
+                _ => FeedTypeRegistry.FindOrNull(feedType)?.ReadPackage(latest.MetadataJson).Name,
             } ?? artifact.Name,
             Id = artifact.Name,
             Version = latest.Version,

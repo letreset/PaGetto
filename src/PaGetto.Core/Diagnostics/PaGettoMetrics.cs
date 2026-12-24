@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Diagnostics.Metrics;
 using PaGetto.Core.Entities;
+using PaGetto.Core.FeedTypes;
 
 namespace PaGetto.Core.Diagnostics;
 
@@ -88,7 +89,7 @@ public static class PaGettoMetrics
     {
         PackagesStored.Add(
             1,
-            new KeyValuePair<string, object>("pagetto.feed.type", feedType.ToString()),
+            new KeyValuePair<string, object>("pagetto.feed.type", FeedTypeRegistry.GetKey(feedType)),
             new KeyValuePair<string, object>("pagetto.package.source", mirrored ? "mirrored" : "published"));
     }
 

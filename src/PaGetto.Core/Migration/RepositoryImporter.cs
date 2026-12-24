@@ -12,6 +12,7 @@ using Microsoft.Extensions.Logging;
 using PaGetto.Core.Artifacts;
 using PaGetto.Core.Configuration;
 using PaGetto.Core.Entities;
+using PaGetto.Core.FeedTypes;
 using PaGetto.Core.Quarantine;
 using PaGetto.Core.Upstream;
 
@@ -234,7 +235,7 @@ public partial class RepositoryImporter
 
         if (!_supportedTypes.Contains(feed.Type))
         {
-            throw new RepositoryImportException($"Feed '{slug}' is a {feed.Type} feed. Repositories can be imported into feeds of these types: {string.Join(", ", _supportedTypes)}.");
+            throw new RepositoryImportException($"Feed '{slug}' is a {FeedTypeRegistry.GetKey(feed.Type)} feed. Repositories can be imported into feeds of these types: {string.Join(", ", _supportedTypes)}.");
         }
 
         return feed;

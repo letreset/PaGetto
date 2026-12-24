@@ -2,10 +2,14 @@
 @model PaGetto.Web.Pages.Admin.FeedSettingsModel
 @using PaGetto.Core.Configuration
 @using PaGetto.Core.Entities
+@using PaGetto.Core.FeedTypes
 @using PaGetto.Web.Helper
 @using PaGetto.Web.Pages.Admin
 
 @{
+    // The definition of CRAN and of the feed types of extensions.
+    var extension = Model.Feed == null ? null : FeedTypeRegistry.FindOrNull(Model.Feed.Type);
+
     // Renders one mirror of the list. The index is a number for stored mirrors and "__index__" in
     // the template for new ones; the script renumbers rows so posted indexes follow display order.
     void MirrorRow(string index, FeedSettingsModel.MirrorInput mirror)
@@ -31,7 +35,7 @@
                 </label>
                 <div>
                     <label for="@(idPrefix)PackageSource" class="form-label">@T["Package source URL"]</label>
-                    <input id="@(idPrefix)PackageSource" name="@(prefix).PackageSource" value="@mirror.PackageSource" type="url" class="form-control mono mirror-source" placeholder="@(Model.Feed?.Type switch { FeedType.Pub => "https://pub.dev", FeedType.Npm => "https://registry.npmjs.org", FeedType.Maven => "https://repo.maven.apache.org/maven2", FeedType.PyPI => "https://pypi.org/simple", FeedType.Cargo => "https://index.crates.io", FeedType.Go => "https://proxy.golang.org", FeedType.RubyGems => "https://rubygems.org", FeedType.Hex => "https://repo.hex.pm", FeedType.Composer => "https://repo.packagist.org", FeedType.CocoaPods => "https://cdn.cocoapods.org", FeedType.Swift => "https://registry.example.com", FeedType.Cran => "https://cloud.r-project.org", FeedType.Vsix => "https://www.vsixgallery.com/feed/", FeedType.VsCode => "https://open-vsx.org/vscode/gallery", FeedType.Ivy => "https://repo.scala-sbt.org/scalasbt/sbt-plugin-releases", FeedType.Oci => "https://registry-1.docker.io", FeedType.Generic => "https://downloads.example.com/releases", FeedType.Conan => "https://center2.conan.io", FeedType.Terraform => "https://registry.opentofu.org", FeedType.Conda => "https://conda.anaconda.org/conda-forge", _ => "https://api.nuget.org/v3/index.json" })" required />
+                    <input id="@(idPrefix)PackageSource" name="@(prefix).PackageSource" value="@mirror.PackageSource" type="url" class="form-control mono mirror-source" placeholder="@(Model.Feed?.Type switch { FeedType.Pub => "https://pub.dev", FeedType.Npm => "https://registry.npmjs.org", FeedType.Maven => "https://repo.maven.apache.org/maven2", FeedType.PyPI => "https://pypi.org/simple", FeedType.Cargo => "https://index.crates.io", FeedType.Go => "https://proxy.golang.org", FeedType.RubyGems => "https://rubygems.org", FeedType.Hex => "https://repo.hex.pm", FeedType.Composer => "https://repo.packagist.org", FeedType.CocoaPods => "https://cdn.cocoapods.org", FeedType.Swift => "https://registry.example.com", FeedType.Vsix => "https://www.vsixgallery.com/feed/", FeedType.VsCode => "https://open-vsx.org/vscode/gallery", FeedType.Ivy => "https://repo.scala-sbt.org/scalasbt/sbt-plugin-releases", FeedType.Oci => "https://registry-1.docker.io", FeedType.Generic => "https://downloads.example.com/releases", FeedType.Conan => "https://center2.conan.io", FeedType.Terraform => "https://registry.opentofu.org", FeedType.Conda => "https://conda.anaconda.org/conda-forge", FeedType.NuGet => "https://api.nuget.org/v3/index.json", _ => extension?.MirrorExample ?? "https://example.com" })" required />
                 </div>
                 <div class="bgt-mirror-fields">
                     <div>
@@ -232,7 +236,7 @@
             <div class="bgt-setting">
                 <div class="bgt-setting-label">
                     <label asp-for="AllowPackageOverwrites">@T["Package overwrite policy"]</label>
-                    <div class="bgt-setting-help">@(Model.Feed?.Type switch { FeedType.Maven or FeedType.Ivy => T["Whether pushing an existing version replaces it. Files of SNAPSHOT versions are always replaced."], FeedType.Composer => T["Whether pushing an existing version replaces it. Development versions such as dev-main are always replaced."], FeedType.Cran => T["Whether pushing an existing version replaces it. R has no prerelease versions, so only Allow all replaces a version."], FeedType.Vsix => T["Whether pushing an existing version replaces it. Extensions have no prerelease versions, so only Allow all replaces a version."], _ => T["Whether pushing an existing version replaces it."] })</div>
+                    <div class="bgt-setting-help">@(Model.Feed?.Type switch { FeedType.Maven or FeedType.Ivy => T["Whether pushing an existing version replaces it. Files of SNAPSHOT versions are always replaced."], FeedType.Composer => T["Whether pushing an existing version replaces it. Development versions such as dev-main are always replaced."], FeedType.Vsix => T["Whether pushing an existing version replaces it. Extensions have no prerelease versions, so only Allow all replaces a version."], _ when extension != null => T[extension.OverwriteHelp], _ => T["Whether pushing an existing version replaces it."] })</div>
                 </div>
                 <div class="bgt-setting-control">
                     <select asp-for="AllowPackageOverwrites" class="form-select" data-global-value="@global.AllowPackageOverwrites">
@@ -490,10 +494,10 @@
                             @T["Other extension galleries, by the URL that product.json calls serviceUrl, such as https://open-vsx.org/vscode/gallery or the gallery of another VS Code feed, queried in order. The first mirror that has an extension offers all its versions, and each VSIX file is stored in this feed on its first download. Searches ask the first mirror that answers. Extensions uploaded to this feed are never looked up on the mirrors."]
                         </p>
                     }
-                    else if (Model.Feed?.Type == FeedType.Cran)
+                    else if (extension != null)
                     {
                         <p>
-                            @T["Upstream CRAN-like repositories such as https://cloud.r-project.org, queried in order. The first mirror whose index has a package serves it, older versions come from its archive, and a version is stored in this feed on its first download, after its source package is checked against the mirror's MD5. Only source packages are mirrored. Versions uploaded to this feed come first."]
+                            @(extension.MirrorHelp == null ? T["This feed type doesn't support mirrors."] : T[extension.MirrorHelp])
                         </p>
                     }
                     else if (Model.Feed?.Type == FeedType.Swift)
@@ -578,13 +582,13 @@
                 </div>
             </div>
 
-            @if (Model.Feed?.Type is FeedType.RubyGems or FeedType.Cran or FeedType.Vsix or FeedType.CocoaPods or FeedType.Conda)
+            @if (Model.Feed?.Type is FeedType.RubyGems or FeedType.Vsix or FeedType.CocoaPods or FeedType.Conda || extension?.UpstreamIndexName != null)
             {
                 <div class="bgt-setting">
                     <div class="bgt-setting-label">
                         <label asp-for="UpstreamIndexCacheSeconds">@T["Upstream index cache"]</label>
                         <div class="bgt-setting-help">
-                            @(T["How long each mirror's whole index ({0}) and this feed's index built from it are reused before asking the upstreams again. Empty uses the upstream listing cache. 0 turns the cache off.", Model.Feed.Type switch { FeedType.RubyGems => "/versions", FeedType.Cran => "PACKAGES.gz", FeedType.Vsix => T.GetString("the gallery feed").Value, FeedType.Conda => T.GetString("{0} of each subdir", "repodata.json").Value, _ => T.GetString("the index shards").Value }])
+                            @(T["How long each mirror's whole index ({0}) and this feed's index built from it are reused before asking the upstreams again. Empty uses the upstream listing cache. 0 turns the cache off.", Model.Feed.Type switch { FeedType.RubyGems => "/versions", FeedType.Vsix => T.GetString("the gallery feed").Value, FeedType.Conda => T.GetString("{0} of each subdir", "repodata.json").Value, FeedType.CocoaPods => T.GetString("the index shards").Value, _ => extension.UpstreamIndexName }])
                         </div>
                     </div>
                     <div class="bgt-setting-control">

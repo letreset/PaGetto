@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using PaGetto.Core.Authentication;
 using PaGetto.Core.Configuration;
 using PaGetto.Core.Feeds;
+using PaGetto.Core.FeedTypes;
 using PaGetto.Core.Migration;
 using PaGetto.Core.Upstream;
 using PaGetto.Web.Extensions;
@@ -70,6 +71,7 @@ public partial class Program
             {
                 var feedService = scope.ServiceProvider.GetRequiredService<IFeedService>();
                 await feedService.EnsureDefaultFeedExistsAsync(cancellationToken);
+                await LogExtensionsAsync(host.Services, feedService, cancellationToken);
             }
 
             using (var scope = host.Services.CreateScope())
@@ -158,6 +160,23 @@ public partial class Program
         config.Sources.Insert(index, source);
     }
 
+    private static async Task LogExtensionsAsync(IServiceProvider provider, IFeedService feedService, CancellationToken cancellationToken)
+    {
+        var logger = provider.GetRequiredService<ILogger<Program>>();
+        foreach (var extension in provider.GetServices<LoadedExtension>())
+        {
+            LogExtensionLoaded(logger, extension.FeedType.Key, extension.Path);
+        }
+
+        foreach (var feed in await feedService.GetAllFeedsAsync(cancellationToken))
+        {
+            if (!FeedTypeRegistry.IsKnown(feed.Type))
+            {
+                LogFeedTypeMissing(logger, feed.Slug, (int)feed.Type);
+            }
+        }
+    }
+
     private static void WarnAboutObsoleteSettings(IServiceProvider provider)
     {
         var options = provider.GetRequiredService<IOptions<PaGettoOptions>>().Value;
@@ -174,6 +193,12 @@ public partial class Program
             LogGlobalMirrorIgnored(provider.GetRequiredService<ILogger<Program>>());
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Loaded the feed type {FeedType} from {ExtensionPath}")]
+    private static partial void LogExtensionLoaded(ILogger logger, string feedType, string extensionPath);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Feed {FeedSlug} has the type {FeedType} of an extension that is not installed. Clients can't use it until the extension is back.")]
+    private static partial void LogFeedTypeMissing(ILogger logger, string feedSlug, int feedType);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The global Mirror section is no longer read. Configure mirrors per feed on Admin > Feeds and remove the section.")]
     private static partial void LogGlobalMirrorIgnored(ILogger logger);

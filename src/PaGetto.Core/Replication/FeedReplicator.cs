@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using PaGetto.Core.Entities;
+using PaGetto.Core.FeedTypes;
 using PaGetto.Core.Extensions;
 using PaGetto.Core.Oci;
 using PaGetto.Core.Quarantine;
@@ -156,7 +157,7 @@ public partial class FeedReplicator
         var targetInventory = await target.GetInventoryAsync(includeQuarantined: true, cancellationToken);
         if (sourceInventory.Type != targetInventory.Type)
         {
-            throw new InvalidOperationException($"A {sourceInventory.Type} feed can't be replicated to a {targetInventory.Type} feed.");
+            throw new InvalidOperationException($"A {FeedTypeRegistry.GetKey(sourceInventory.Type)} feed can't be replicated to a {FeedTypeRegistry.GetKey(targetInventory.Type)} feed.");
         }
 
         var rows = await _context.ReplicatedItems.Where(i => i.FeedId == feed.Id).ToListAsync(cancellationToken);

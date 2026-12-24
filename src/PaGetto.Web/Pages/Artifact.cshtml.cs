@@ -18,9 +18,9 @@ using PaGetto.Core.CocoaPods;
 using PaGetto.Core.Composer;
 using PaGetto.Core.Conan;
 using PaGetto.Core.Conda;
-using PaGetto.Core.Cran;
 using PaGetto.Core.Configuration;
 using PaGetto.Core.Entities;
+using PaGetto.Core.FeedTypes;
 using PaGetto.Core.Feeds;
 using PaGetto.Core.Go;
 using PaGetto.Core.Hex;
@@ -186,9 +186,14 @@ public class ArtifactModel : PageModel
     public SwiftManifestSummary SwiftManifest { get; private set; }
 
     /// <summary>
-    /// The manifest of an R package version. Null on feeds of other types.
+    /// The definition of the feed's type, for CRAN and the feed types of extensions. Null on feeds of other types.
     /// </summary>
-    public CranManifestSummary CranManifest { get; private set; }
+    public FeedTypeExtension Extension { get; private set; }
+
+    /// <summary>
+    /// What the <see cref="Extension"/> read from the version's manifest. Null on feeds of other types.
+    /// </summary>
+    public FeedTypePackage ExtensionPackage { get; private set; }
 
     /// <summary>
     /// The manifest of a Visual Studio extension version. Null on feeds of other types.
@@ -374,13 +379,6 @@ public class ArtifactModel : PageModel
             // The identifier as published; the stored name is lowercased.
             Name = SwiftManifest.Id ?? Name;
         }
-        else if (feed.Type == FeedType.Cran)
-        {
-            CranManifest = CranManifestSummary.Parse(Version.MetadataJson);
-
-            // The name as published; the stored name is lowercased.
-            Name = CranManifest.Name ?? Name;
-        }
         else if (feed.Type == FeedType.Vsix)
         {
             VsixManifest = VsixManifest.Parse(Version.MetadataJson);
@@ -421,6 +419,14 @@ public class ArtifactModel : PageModel
 
             // The name VS Code shows; the identifier is in the About card.
             Name = VsCodeManifest.Main?.DisplayName ?? VsCodeManifest.Main?.Id ?? Name;
+        }
+        else if (FeedTypeRegistry.FindOrNull(feed.Type) is { } extension)
+        {
+            Extension = extension;
+            ExtensionPackage = extension.ReadPackage(Version.MetadataJson);
+
+            // The name as published; the stored name is normalized.
+            Name = ExtensionPackage.Name ?? Name;
         }
 
         if (Version.HasReadme)

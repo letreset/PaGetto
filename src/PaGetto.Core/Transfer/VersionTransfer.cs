@@ -402,7 +402,7 @@ public class VersionTransfer
     private static bool HasArchive(Feed feed, string contentHash)
     {
         // A generic file or a Terraform module has a content hash too, but its content is a file.
-        return contentHash != null && !StorageConsistencyChecker.FileFeedTypes.Contains(feed.Type);
+        return contentHash != null && !StorageConsistencyChecker.StoresFiles(feed.Type);
     }
 
     private static bool HasSameContent(ArtifactVersion stored, BundleVersion bundled)

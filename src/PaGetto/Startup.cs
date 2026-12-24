@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using PaGetto.Aliyun;
 using PaGetto.Aws;
@@ -66,6 +67,7 @@ public class Startup
 
         services.AddPaGettoOptions<IISServerOptions>(nameof(IISServerOptions));
         services.AddPaGettoWebApplication(ConfigurePaGettoApplication);
+        AddExtensions(services);
 
         // You can swap between implementations of subsystems like storage and search using PaGetto's configuration.
         // Each subsystem's implementation has a provider that reads the configuration to determine if it should be
@@ -136,6 +138,20 @@ public class Startup
         services.AddHsts(options => options.MaxAge = TimeSpan.FromDays(securityHeaders.HstsMaxAgeDays));
 
         ConfigureDataProtection(services, Configuration.GetSection(nameof(PaGettoOptions.DataProtection)).Get<KeyProtectionOptions>());
+    }
+
+    /// <summary>
+    /// Adds the feed types of the extensions folder. The default folder may be missing, a configured one may not.
+    /// </summary>
+    private void AddExtensions(IServiceCollection services)
+    {
+        var configured = Configuration[nameof(PaGettoOptions.ExtensionsPath)];
+        var folder = Path.Combine(Environment.ContentRootPath, string.IsNullOrEmpty(configured) ? "extensions" : configured);
+
+        if (!string.IsNullOrEmpty(configured) || Directory.Exists(folder))
+        {
+            services.AddPaGettoExtensions(folder);
+        }
     }
 
     private static void ConfigureDataProtection(IServiceCollection services, KeyProtectionOptions keyProtection)

@@ -1,0 +1,44 @@
+@* The Connect page of a feed type of an extension that has no page of its own. *@
+@using Microsoft.Extensions.Options
+@using PaGetto.Core.Authentication
+@using PaGetto.Core.Configuration
+@using PaGetto.Core.Feeds
+@using PaGetto.Web.Helper
+@inject IOptionsSnapshot<NugetAuthenticationOptions> AuthOptions
+@inject IFeedContext FeedContext
+
+@{
+    var feed = FeedContext.CurrentFeed;
+    var clientUrl = FeedTypeNames.GetClientUrl(feed.Type, Url.PageLink("/Index"));
+}
+
+<div class="bgt-narrow bgt-stack">
+    <div>
+        <h1>@T["Connect"]</h1>
+        <p class="bgt-lead">@T["Configure your {0} client with the URL below.", FeedTypeNames.GetDisplayName(feed.Type)]</p>
+    </div>
+
+    <div class="bgt-card bgt-card-body" style="padding: 16px">
+        <div class="form-label" style="margin-bottom: 8px">@T["Repository URL · {0}", feed.Name]</div>
+        <div class="bgt-cmd bgt-cmd-value">
+            <code id="feed-client-url">@clientUrl</code>
+            <button type="button" class="bgt-cmd-btn" title="@T["Copy feed URL"]" data-copy-target="#feed-client-url">
+                <icon name="copy" size="13" /><span class="bgt-copy-label">@T["Copy"]</span>
+            </button>
+        </div>
+    </div>
+
+    @if (AuthOptions.Value.Mode != AuthenticationMode.Legacy)
+    {
+        <div class="bgt-callout">
+            <icon name="lock" size="18" />
+            <div>
+                <div class="bgt-callout-title">@T["Authentication required"]</div>
+                <div class="bgt-callout-body">
+                    <p>@T["Sign in with the username {0} (or your username) and a personal access token (PAT) as the password.", FeedAuthenticationService.TokenUsername]</p>
+                </div>
+                <a asp-page="/Account/Tokens" class="d-inline-block mt-2 fw-medium">@T["Create a personal access token &rarr;"]</a>
+            </div>
+        </div>
+    }
+</div>

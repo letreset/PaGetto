@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using PaGetto.Core.Authentication;
 using PaGetto.Core.Entities;
+using PaGetto.Core.FeedTypes;
 using PaGetto.Core.Feeds;
 using PaGetto.Web.Audit;
 using PaGetto.Web.Localization;
@@ -86,8 +87,11 @@ public partial class FeedsModel : PageModel
     [MaxLength(4000)]
     public string NewDescription { get; set; }
 
+    /// <summary>
+    /// The key of the new feed's type (see <see cref="FeedTypeRegistry.GetKey"/>).
+    /// </summary>
     [BindProperty]
-    public FeedType NewType { get; set; }
+    public string NewType { get; set; } = FeedTypeRegistry.GetKey(FeedType.NuGet);
 
     /// <summary>
     /// Creates a group feed, which serves other feeds of its type.
@@ -160,7 +164,7 @@ public partial class FeedsModel : PageModel
             return Page();
         }
 
-        if (!Enum.IsDefined(NewType))
+        if (!FeedTypeRegistry.TryParse(NewType, out var newType))
         {
             ErrorMessage = _text["Unknown feed type."];
             await LoadFeedsAsync(cancellationToken);
@@ -171,13 +175,13 @@ public partial class FeedsModel : PageModel
         {
             Slug = slug,
             Name = NewName.Trim(),
-            Type = NewType,
+            Type = newType,
             Description = string.IsNullOrWhiteSpace(NewDescription) ? null : NewDescription.Trim(),
             IsGroup = NewIsGroup,
         };
 
         await _feedService.CreateFeedAsync(feed, cancellationToken);
-        await _audit.AdminAsync(HttpContext, "feed_created", slug, $"type={feed.Type} group={feed.IsGroup}");
+        await _audit.AdminAsync(HttpContext, "feed_created", slug, $"type={FeedTypeRegistry.GetKey(feed.Type)} group={feed.IsGroup}");
 
         // A new group serves nothing until its members are chosen.
         if (feed.IsGroup)

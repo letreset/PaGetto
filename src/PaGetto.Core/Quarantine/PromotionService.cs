@@ -177,7 +177,7 @@ public class PromotionService
 
         // The ecosystems that store files have no archive, even when the version has a content hash
         // (generic files, Terraform modules). A CocoaPods pod may have neither, and then has no hash.
-        using (var archive = stored.ContentHash == null || StorageConsistencyChecker.FileFeedTypes.Contains(source.Type)
+        using (var archive = stored.ContentHash == null || StorageConsistencyChecker.StoresFiles(source.Type)
             ? null
             : await CopyToTempFileAsync(await _artifactStorage.GetArchiveStreamAsync(source.Slug, name, stored.Version, cancellationToken), cancellationToken))
         {

@@ -1,7 +1,8 @@
 using System;
 using System.Collections.Generic;
-using PaGetto.Core.Cran;
+using System.Linq;
 using PaGetto.Core.Entities;
+using PaGetto.Core.FeedTypes;
 using PaGetto.Core.Go;
 using PaGetto.Core.PyPI;
 
@@ -16,7 +17,7 @@ public static class OsvEcosystem
     /// The feed types OSV has advisories for. CocoaPods, Swift (OSV knows Swift packages by
     /// repository URL) and VSIX feeds are not scanned.
     /// </summary>
-    public static readonly IReadOnlyList<FeedType> SupportedFeedTypes =
+    public static IReadOnlyList<FeedType> SupportedFeedTypes =>
     [
         FeedType.NuGet,
         FeedType.Pub,
@@ -28,9 +29,9 @@ public static class OsvEcosystem
         FeedType.RubyGems,
         FeedType.Hex,
         FeedType.Composer,
-        FeedType.Cran,
         FeedType.Ivy,
         FeedType.Conan,
+        .. FeedTypeRegistry.Extensions.Where(e => e.OsvEcosystem != null).Select(e => e.Type),
     ];
 
     /// <summary>
@@ -50,9 +51,8 @@ public static class OsvEcosystem
             FeedType.RubyGems => "RubyGems",
             FeedType.Hex => "Hex",
             FeedType.Composer => "Packagist",
-            FeedType.Cran => "CRAN",
             FeedType.Conan => "ConanCenter",
-            _ => null,
+            _ => FeedTypeRegistry.FindOrNull(feedType)?.OsvEcosystem,
         };
     }
 
@@ -61,7 +61,7 @@ public static class OsvEcosystem
     /// </summary>
     /// <param name="feedType">The type of the package's feed.</param>
     /// <param name="storedName">The name the package is stored under.</param>
-    /// <param name="manifestJson">The version's manifest; only read for CRAN packages.</param>
+    /// <param name="manifestJson">The version's manifest; only read for the feed types of <see cref="FeedTypeRegistry.Extensions"/>.</param>
     /// <returns>The name, or null when the stored name can't be mapped.</returns>
     public static string GetPackageName(FeedType feedType, string storedName, string manifestJson = null)
     {
@@ -76,17 +76,14 @@ public static class OsvEcosystem
                 var parts = storedName.Split(':');
                 return parts.Length >= 2 ? parts[0] + ":" + parts[1] : null;
 
-            case FeedType.Cran:
-                // Stored lowercased; CRAN names are case-sensitive and OSV has the published case.
-                var published = CranManifest.GetName(manifestJson);
-                return string.IsNullOrEmpty(published) ? storedName : published;
-
             case FeedType.Conan:
                 // ConanCenter has recipes without a user and channel, which are stored as name@user:channel.
                 return storedName.Contains('@', StringComparison.Ordinal) ? null : storedName;
 
             default:
-                return storedName;
+                // The stored name is normalized, and OSV has the name as published.
+                var published = manifestJson == null ? null : FeedTypeRegistry.FindOrNull(feedType)?.ReadPackage(manifestJson).Name;
+                return string.IsNullOrEmpty(published) ? storedName : published;
         }
     }
 

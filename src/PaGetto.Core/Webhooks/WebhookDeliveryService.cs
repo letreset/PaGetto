@@ -11,6 +11,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using PaGetto.Core.BackgroundJobs;
 using PaGetto.Core.Feeds;
+using PaGetto.Core.FeedTypes;
 
 namespace PaGetto.Core.Webhooks;
 
@@ -124,7 +125,7 @@ public partial class WebhookDeliveryService : BackgroundService
 
             url = feed.WebhookUrl;
             secret = feed.WebhookSecret;
-            feedType = feed.Type.ToString();
+            feedType = FeedTypeRegistry.GetKey(feed.Type);
         }
 
         var body = JsonSerializer.SerializeToUtf8Bytes(

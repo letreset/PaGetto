@@ -1,5 +1,6 @@
 using PaGetto.Core.CocoaPods;
 using PaGetto.Core.Entities;
+using PaGetto.Core.FeedTypes;
 using PaGetto.Core.Go;
 using PaGetto.Core.PyPI;
 
@@ -24,7 +25,7 @@ public static class ArtifactNames
             FeedType.PyPI => PyPIPackageName.Normalize(name),
             FeedType.Go => GoModulePath.TryUnescape(name, out _) ? name : GoModulePath.Escape(name),
             FeedType.CocoaPods => CocoaPodsPodName.TryUnescape(name, out _) ? name : CocoaPodsPodName.Escape(name),
-            _ => name.ToLowerInvariant(),
+            _ => FeedTypeRegistry.FindOrNull(feedType)?.GetStoredName(name) ?? name.ToLowerInvariant(),
         };
     }
 }

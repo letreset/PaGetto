@@ -3,6 +3,7 @@
 @using PaGetto.Core
 @using PaGetto.Core.Configuration
 @using PaGetto.Core.Entities
+@using PaGetto.Core.FeedTypes
 @using PaGetto.Core.Feeds
 @using Microsoft.Extensions.Options
 @inject IUrlGenerator URL
@@ -101,12 +102,6 @@
     return;
 }
 
-@if (FeedContext.CurrentFeed.Type == FeedType.Cran)
-{
-    <partial name="_ConnectCran" />
-    return;
-}
-
 @if (FeedContext.CurrentFeed.Type == FeedType.Ivy)
 {
     <partial name="_ConnectIvy" />
@@ -152,6 +147,13 @@
 @if (FeedContext.CurrentFeed.Type == FeedType.Oci)
 {
     <partial name="_ConnectOci" />
+    return;
+}
+
+@if (FeedContext.CurrentFeed.Type != FeedType.NuGet)
+{
+    // CRAN and the feed types of extensions.
+    <partial name="@(FeedTypeRegistry.FindOrNull(FeedContext.CurrentFeed.Type)?.ConnectView ?? "_ConnectExtension")" />
     return;
 }
 
