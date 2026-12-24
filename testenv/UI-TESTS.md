@@ -754,6 +754,16 @@ The data set has no conda feed, so CD1 creates one and the later checks use it. 
 | CD5 | `alice` | Open science, then contoso-hello | The feed lists `contoso-hello` with the install command `conda install -c http://localhost:5000/feeds/science/conda contoso-hello=1.1.0`. The package page shows the summary, license and homepage, the install tabs **conda**, **mamba** and **pixi**, and the tab **Files** with the file, subdir `noarch`, build `0`, size and SHA-256 |
 | CD6 | `admin` | Create a second conda feed `forge` with the mirror `https://conda.anaconda.org/conda-forge`; give Package owners Pull on it; in the miniforge container `mamba create -n z -c http://__token__:<alice-token>@pagetto:8080/feeds/forge/conda --override-channels zlib`; open forge in the web UI; delete the feed afterwards | The first solve takes a while (the server reads conda-forge's index of `linux-64` and `noarch`), then mamba installs zlib and its dependencies from forge. The feed lists `zlib`, `libzlib`, `libgcc` and the others it downloaded, each with the conda-forge summary and license. Do `down -v` afterwards |
 
+## Feed types of extensions
+
+Build `samples/TemplateFeedType`, copy its `TemplateFeedType.dll` and `TemplateFeedType.deps.json` to a folder `extensions/TemplateFeedType` and mount `extensions` at `/app/extensions` of the server. Upload a zip with a `template.json` (`{"name":"Web-App","version":"1.0.0","license":"MIT","author":"Contoso"}`) after EX1 with `curl -u admin:<token> -T web-app.zip http://localhost:5000/feeds/templates/templates/Web-App/1.0.0.zip`.
+
+| # | Account | Steps | Expected |
+|---|---|---|---|
+| EX1 | `admin` | Admin > Feeds > **New feed**: slug `templates`, type **Template** (the last one in the list); open its **Settings** | The feed shows a **Template** badge and its copy button copies `http://localhost:5000/feeds/templates/templates`. The Mirrors section says the feed type doesn't support mirrors |
+| EX2 | `admin` | templates > **Connect**, then the package list and the page of Web-App | Connect is the extension's own page ("Use this feed as a repository of project templates."). The package page has a **curl** tab, the author and license in About, and a **Download archive** button |
+| EX3 | `admin` | Remove the extension, restart the server and open the feed and Web-App | The badge says "Unknown (1000)"; both pages open without console errors, and the package page has no install card |
+
 ## Small screens
 
 | # | Account | Steps | Expected |
