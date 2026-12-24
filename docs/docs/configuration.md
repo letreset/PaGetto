@@ -653,6 +653,22 @@ Mirrored feeds keep upstream version lists and package metadata in memory for `U
 }
 ```
 
+## Extensions
+
+[Extensions](Advanced/extensions.md) add feed types. They are loaded at startup from the `extensions` folder in the application's folder, if it exists, or from the folder `ExtensionsPath` names, which must exist. A relative path is below the application's folder.
+
+```json
+{
+    ...
+
+    "ExtensionsPath": "/opt/pagetto/extensions",
+
+    ...
+}
+```
+
+Extensions run with all of PaGetto's rights, so only administrators may be able to write to the folder.
+
 ## Terraform registry host
 
 Terraform and OpenTofu find a registry through the host name in a module or provider address, by reading `/.well-known/terraform.json` at the root of the host, so the host can point at one [Terraform feed](terraform.md#the-registry-host). `TerraformRegistryFeed` names it by its slug; when it is not set, the host points at the only Terraform feed, if there is exactly one. Clients reach the other Terraform feeds through a `host` block of their CLI configuration.
