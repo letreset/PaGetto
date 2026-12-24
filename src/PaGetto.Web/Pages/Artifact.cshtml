@@ -7,9 +7,9 @@
 @using PaGetto.Core.Conan
 @using PaGetto.Core.Conda
 @using PaGetto.Core.Configuration
-@using PaGetto.Core.Cran
 @using PaGetto.Core.Entities
 @using PaGetto.Core.Feeds
+@using PaGetto.Core.FeedTypes
 @using PaGetto.Core.Go
 @using PaGetto.Core.Hex
 @using PaGetto.Core.Ivy
@@ -88,7 +88,6 @@
     var isComposer = feed.Type == FeedType.Composer;
     var isCocoaPods = feed.Type == FeedType.CocoaPods;
     var isSwift = feed.Type == FeedType.Swift;
-    var isCran = feed.Type == FeedType.Cran;
     var isVsix = feed.Type == FeedType.Vsix;
     var isVsCode = feed.Type == FeedType.VsCode;
     var isOci = feed.Type == FeedType.Oci;
@@ -131,6 +130,10 @@
     var swiftScope = isSwift ? name[..name.IndexOf('.')] : null;
     var swiftName = isSwift ? name[(name.IndexOf('.') + 1)..] : null;
 
+    // CRAN and the feed types of extensions.
+    var extension = Model.Extension;
+    var extensionPackage = Model.ExtensionPackage;
+
     // The parts of the manifest the page shows, from the ecosystem's own summary.
     var environment = Model.Pubspec?.Environment ?? Model.NpmManifest?.Engines
         ?? (Model.PyPIManifest?.RequiresPython is { } requiresPython ? [KeyValuePair.Create("Python", requiresPython)]
@@ -141,7 +144,7 @@
             : Model.ComposerManifest?.Php is { } phpVersion ? [KeyValuePair.Create("PHP", phpVersion)]
             : Model.CocoaPodsManifest?.Platforms
             ?? (Model.SwiftManifest?.ToolsVersion is { } toolsVersion ? [KeyValuePair.Create("Swift tools", toolsVersion)]
-            : Model.CranManifest?.RVersion is { } rVersion ? [KeyValuePair.Create("R", rVersion)] : IvyEnvironment(Model.IvyManifest) ?? VsixEnvironment(Model.VsixManifest) ?? VsCodeEnvironment(vsCode)));
+            : extensionPackage?.Requirements ?? IvyEnvironment(Model.IvyManifest) ?? VsixEnvironment(Model.VsixManifest) ?? VsCodeEnvironment(vsCode)));
     var dependencies = Model.Pubspec?.Dependencies ?? Model.NpmManifest?.Dependencies ?? Model.MavenPom?.Dependencies ?? Model.PyPIManifest?.Dependencies
         ?? Model.CargoManifest?.Dependencies
         ?? Model.GoMod?.Requires.Where(r => !r.Indirect).Select(r => KeyValuePair.Create(r.Path, r.Version)).ToList()
@@ -149,21 +152,21 @@
         ?? Model.HexManifest?.Requirements.Select(r => KeyValuePair.Create(r.Name, r.Requirement)).ToList()
         ?? Model.ComposerManifest?.Dependencies
         ?? Model.CocoaPodsManifest?.Dependencies
-        ?? Model.CranManifest?.Dependencies
+        ?? extensionPackage?.Dependencies
         ?? Model.IvyManifest?.Dependencies
         ?? Model.VsixManifest?.Dependencies.Select(d => KeyValuePair.Create(d.Id, d.Version ?? "")).ToList()
         ?? VsCodeDependencies(vsCode)
         ?? CondaDependencies(Model.CondaManifest);
     var links = Model.Pubspec?.Links ?? Model.NpmManifest?.Links ?? Model.MavenPom?.Links ?? Model.PyPIManifest?.Links ?? Model.CargoManifest?.Links
         ?? Model.RubyGemsManifest?.Links ?? Model.HexManifest?.Links ?? Model.ComposerManifest?.Links
-        ?? Model.CocoaPodsManifest?.Links ?? Model.SwiftManifest?.Links ?? Model.CranManifest?.Links
+        ?? Model.CocoaPodsManifest?.Links ?? Model.SwiftManifest?.Links ?? ExtensionLinks(extensionPackage)
         ?? Model.IvyManifest?.Links ?? VsixLinks(Model.VsixManifest) ?? VsCodeLinks(vsCode) ?? OciLinks(oci) ?? ConanLinks(Model.ConanManifest) ?? CondaLinks(Model.CondaManifest);
     var license = Model.NpmManifest?.License ?? Model.MavenPom?.License ?? Model.PyPIManifest?.License ?? Model.CargoManifest?.License
         ?? Model.RubyGemsManifest?.License
         ?? (Model.HexManifest?.Licenses.Count > 0 ? string.Join(", ", Model.HexManifest.Licenses) : null)
         ?? Model.ComposerManifest?.License
         ?? Model.CocoaPodsManifest?.License
-        ?? Model.CranManifest?.License
+        ?? extensionPackage?.License
         ?? Model.IvyManifest?.License
         ?? Model.ConanManifest?.License
         ?? Model.CondaManifest?.License
@@ -171,7 +174,7 @@
     var topics = Model.Pubspec?.Topics ?? Model.NpmManifest?.Keywords ?? Model.PyPIManifest?.Keywords ?? Model.CargoManifest?.Keywords
         ?? Model.ComposerManifest?.Keywords ?? Model.VsixManifest?.Tags
         ?? vsCode?.Tags.Where(t => !t.StartsWith("__", StringComparison.Ordinal)).ToList()
-        ?? Model.ConanManifest?.Topics;
+        ?? Model.ConanManifest?.Topics ?? extensionPackage?.Topics;
 
     string DownloadUrl(string rowVersion) => isPub
         ? Url.RouteUrl(Routes.PubArchiveRouteName, new { name, version = rowVersion })
@@ -182,9 +185,9 @@
         : isComposer ? Url.ComposerDist(name, rowVersion, null)
         : isCocoaPods ? PodSourceUrl(Model.Versions.First(v => v.Version == rowVersion))
         : isSwift ? Url.SwiftArchive(swiftScope, swiftName, rowVersion)
-        : isCran ? Url.CranPackage(name, rowVersion)
         : isVsix ? Url.VsixDownload(vsixId, rowVersion)
-        : isVsCode ? VsCodeDownloadUrl(Model.Versions.First(v => v.Version == rowVersion)) : null;
+        : isVsCode ? VsCodeDownloadUrl(Model.Versions.First(v => v.Version == rowVersion))
+        : extension?.GetDownloadUrl(feedUrl, name, rowVersion);
 
     // A version's source archive, when it was published with one.
     string PodSourceUrl(ArtifactVersion row) => row.ContentHash != null && CocoaPodsPodspec.GetStoredArchiveType(row.MetadataJson) is { } archiveType
@@ -279,12 +282,9 @@
         installTabs.Add(new InstallTab { Name = "Package.swift", Content = ["dependencies: [", $"    .package(id: \"{name}\", from: \"{version}\"),", "]"] });
         installTabs.Add(new InstallTab { Name = "Registry", Content = [$"swift package-registry set {Url.SwiftRegistry()}"] });
     }
-    else if (isCran)
+    else if (extension != null)
     {
-        // install.packages installs the current version; renv installs a given one.
-        var repository = Url.CranRepository();
-        installTabs.Add(new InstallTab { Name = "R", Content = [$"install.packages(\"{name}\", repos = \"{repository}\")"] });
-        installTabs.Add(new InstallTab { Name = "renv", Content = [$"renv::install(\"{name}@{version}\", repos = \"{repository}\")"] });
+        installTabs.AddRange(extension.GetInstallCommands(feedUrl, name, version).Select(c => new InstallTab { Name = c.Name, Content = [.. c.Lines] }));
     }
     else if (isVsix)
     {
@@ -419,20 +419,24 @@
 
         <partial name="_Vulnerabilities" model="Model.Vulnerabilities" />
 
-        <div class="bgt-card bgt-card-clip bgt-cmd-card" x-data="{ tabs: installTabs, active: installTabs[0] }">
-            <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="@T["Install command"]">
-                <template x-for="tab in tabs" :key="tab.name">
-                    <button type="button" class="bgt-tab" role="tab" x-bind:class="{ active: tab.name === active.name }"
-                            x-bind:aria-selected="tab.name === active.name" x-text="tab.name" @@click="active = tab"></button>
-                </template>
+        @* A feed whose extension was removed has none. *@
+        @if (installTabs.Count > 0)
+        {
+            <div class="bgt-card bgt-card-clip bgt-cmd-card" x-data="{ tabs: installTabs, active: installTabs[0] }">
+                <div class="bgt-tabs bgt-tabs-sm" role="tablist" aria-label="@T["Install command"]">
+                    <template x-for="tab in tabs" :key="tab.name">
+                        <button type="button" class="bgt-tab" role="tab" x-bind:class="{ active: tab.name === active.name }"
+                                x-bind:aria-selected="tab.name === active.name" x-text="tab.name" @@click="active = tab"></button>
+                    </template>
+                </div>
+                <div class="bgt-cmd">
+                    <code x-text="active.content.join('\n')"></code>
+                    <button type="button" class="bgt-cmd-btn" @@click="window.pagetto.copy(active.content.join('\n'), $el)">
+                        <icon name="copy" size="13" /><span class="bgt-copy-label">@T["Copy"]</span>
+                    </button>
+                </div>
             </div>
-            <div class="bgt-cmd">
-                <code x-text="active.content.join('\n')"></code>
-                <button type="button" class="bgt-cmd-btn" @@click="window.pagetto.copy(active.content.join('\n'), $el)">
-                    <icon name="copy" size="13" /><span class="bgt-copy-label">@T["Copy"]</span>
-                </button>
-            </div>
-        </div>
+        }
 
         <div class="bgt-card bgt-card-clip" x-data="{ tab: 'readme' }">
             <div class="bgt-tabs" role="tablist" aria-label="@T["Package details"]">
@@ -486,7 +490,7 @@
                             @foreach (var dependency in dependencies)
                             {
                                 <div class="bgt-dep">
-                                    <a asp-page="Artifact" asp-route-id="@(isGo ? GoModulePath.Escape(dependency.Key) : isCocoaPods ? CocoaPodsPodName.Escape(dependency.Key.Split('/')[0]) : isCran ? CranPackageName.Normalize(dependency.Key) : dependency.Key)" asp-route-version="@null">@dependency.Key</a>
+                                    <a asp-page="Artifact" asp-route-id="@(isGo ? GoModulePath.Escape(dependency.Key) : isCocoaPods ? CocoaPodsPodName.Escape(dependency.Key.Split('/')[0]) : extension != null ? extension.GetStoredName(dependency.Key) : dependency.Key)" asp-route-version="@null">@dependency.Key</a>
                                     <span class="bgt-dep-range">@dependency.Value</span>
                                 </div>
                             }
@@ -760,7 +764,7 @@
                                     </td>
                                     <td class="bgt-date">@Html.DisplayDate(row.Published)</td>
                                     <td class="text-end">
-                                        @if (isPub || isNpm || isCargo || isGo || isHex || isComposer || isSwift || isCran || isVsix || isVsCode || (isCocoaPods && PodSourceUrl(row) != null))
+                                        @if (isPub || isNpm || isCargo || isGo || isHex || isComposer || isSwift || isVsix || isVsCode || (isCocoaPods && PodSourceUrl(row) != null) || (extension != null && DownloadUrl(row.Version) != null))
                                         {
                                             <a href="@DownloadUrl(row.Version)" class="text-muted" style="font-size: 13px">@T["Download"]</a>
                                         }
@@ -840,13 +844,10 @@
                 {
                     <div><span>@T["Signed"]</span><span>@T["Yes"]</span></div>
                 }
-                @if (isCran && !string.IsNullOrEmpty(Model.CranManifest.Maintainer))
+                @foreach (var fact in extensionPackage?.Facts ?? [])
                 {
-                    <div><span>@T["Maintainer"]</span><span>@Model.CranManifest.Maintainer</span></div>
-                }
-                @if (isCran && Model.CranManifest.NeedsCompilation)
-                {
-                    <div><span>@T["Compiled code"]</span><span>@T["Yes"]</span></div>
+                    @* Encoded, since an extension may take the label from the package. *@
+                    <div><span>@T.GetString(fact.Key).Value</span><span>@(fact.Value ?? T.GetString("Yes").Value)</span></div>
                 }
                 @if (isVsix)
                 {
@@ -909,7 +910,7 @@
             }
             @if (downloadUrl != null)
             {
-                <a href="@downloadUrl" class="btn btn-secondary btn-block"><icon name="arrow-down" size="15" />@(isNpm || isHex || isCran ? T["Download tarball"] : isCargo ? T["Download crate"] : isGo || isComposer || isSwift ? T["Download zip"] : isCocoaPods ? T["Download source"] : isVsix || isVsCode ? T["Download VSIX"] : T["Download archive"])</a>
+                <a href="@downloadUrl" class="btn btn-secondary btn-block"><icon name="arrow-down" size="15" />@(extension != null ? T[extension.DownloadLabel] : isNpm || isHex ? T["Download tarball"] : isCargo ? T["Download crate"] : isGo || isComposer || isSwift ? T["Download zip"] : isCocoaPods ? T["Download source"] : isVsix || isVsCode ? T["Download VSIX"] : T["Download archive"])</a>
             }
             <a href="@Url.RouteUrl(Routes.SbomRouteName, new { id = Model.Id, version })" class="btn btn-secondary btn-block" title="@T["A software bill of materials of this version in CycloneDX JSON"]"><icon name="arrow-down" size="15" />@T["Download SBOM"]</a>
         </div>
@@ -1140,6 +1141,14 @@
     private static string MavenFileUrlPath(string groupId, string artifactId, string version, string fileName)
     {
         return MavenPath.GetFilePath(groupId, artifactId, version, fileName);
+    }
+
+    // The links an extension read from a package; one that is not a web address could run a script.
+    private static IReadOnlyDictionary<string, string> ExtensionLinks(FeedTypePackage package)
+    {
+        return package?.Links?
+            .Where(l => Uri.TryCreate(l.Value, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+            .ToDictionary(l => l.Key, l => l.Value);
     }
 
     private string LinkLabel(string pubspecField)

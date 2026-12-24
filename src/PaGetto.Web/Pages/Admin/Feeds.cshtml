@@ -1,6 +1,7 @@
 @page
 @model PaGetto.Web.Pages.Admin.FeedsModel
 @using PaGetto.Core.Entities
+@using PaGetto.Core.FeedTypes
 @using PaGetto.Web.Helper
 
 @{
@@ -45,9 +46,9 @@
                 <div>
                     <label asp-for="NewType" class="form-label">@T["Type"]</label>
                     <select asp-for="NewType" class="form-select">
-                        @foreach (var type in Enum.GetValues<FeedType>())
+                        @foreach (var type in FeedTypeRegistry.All)
                         {
-                            <option value="@type">@FeedTypeNames.GetDisplayName(type)</option>
+                            <option value="@FeedTypeRegistry.GetKey(type)">@FeedTypeNames.GetDisplayName(type)</option>
                         }
                     </select>
                     <div class="form-text">@T["The kind of packages the feed serves. Can't be changed later."]</div>

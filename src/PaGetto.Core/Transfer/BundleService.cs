@@ -11,6 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using PaGetto.Core.Artifacts;
 using PaGetto.Core.Entities;
+using PaGetto.Core.FeedTypes;
 using PaGetto.Core.Extensions;
 using PaGetto.Core.Feeds;
 using PaGetto.Core.Oci;
@@ -158,7 +159,7 @@ public partial class BundleService
 
             if (feed != null && (feed.IsGroup || feed.Type != bundled.Type))
             {
-                throw new InvalidDataException($"The bundle's feed '{bundled.Slug}' is a {bundled.Type} feed, but this server's is {(feed.IsGroup ? "a group" : $"a {feed.Type} feed")}.");
+                throw new InvalidDataException($"The bundle's feed '{bundled.Slug}' is a {FeedTypeRegistry.GetKey(bundled.Type)} feed, but this server's is {(feed.IsGroup ? "a group" : $"a {FeedTypeRegistry.GetKey(feed.Type)} feed")}.");
             }
 
             targets.Add((bundled, feed));
@@ -262,7 +263,7 @@ public partial class BundleService
         var (type, name, version) = await ReadVersionAsync(archive, cancellationToken);
         if (type != feed.Type)
         {
-            throw new InvalidDataException($"A version of a {type} feed can't be stored in a {feed.Type} feed.");
+            throw new InvalidDataException($"A version of a {FeedTypeRegistry.GetKey(type)} feed can't be stored in a {FeedTypeRegistry.GetKey(feed.Type)} feed.");
         }
 
         await using var scope = _scopeFactory.CreateAsyncScope();

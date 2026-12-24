@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using PaGetto.Core.Entities;
+using PaGetto.Core.FeedTypes;
 using PaGetto.Core.Storage;
 using Microsoft.EntityFrameworkCore;
 
@@ -23,7 +24,7 @@ public class StorageConsistencyChecker
 
     // The ecosystems that store a version as files below files/ rather than as an archive. A
     // version of these needs every file the database lists, and some content in any case.
-    internal static readonly HashSet<FeedType> FileFeedTypes =
+    private static readonly HashSet<FeedType> _fileFeedTypes =
     [
         FeedType.Maven,
         FeedType.Ivy,
@@ -46,6 +47,11 @@ public class StorageConsistencyChecker
 
         _context = context;
         _storage = storage;
+    }
+
+    internal static bool StoresFiles(FeedType type)
+    {
+        return _fileFeedTypes.Contains(type) || FeedTypeRegistry.FindOrNull(type)?.StoresFiles == true;
     }
 
     public async Task<StorageConsistencyReport> CheckAsync(CancellationToken cancellationToken)
@@ -133,7 +139,7 @@ public class StorageConsistencyChecker
             versionFolders.Add(folder);
 
             var label = $"({feed.Slug}: {version.Name} {version.Version})";
-            if (FileFeedTypes.Contains(feed.Type))
+            if (StoresFiles(feed.Type))
             {
                 foreach (var file in version.Files)
                 {

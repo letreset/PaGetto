@@ -119,6 +119,13 @@ public class PaGettoOptions
     /// </summary>
     public string TerraformRegistryFeed { get; set; }
 
+    /// <summary>
+    /// The folder of the extensions that add feed types, one subfolder each; a relative path is
+    /// below the application's folder. Not set: <c>extensions</c>, if it exists. Extensions run with
+    /// all of PaGetto's rights, so only administrators may be able to write to it.
+    /// </summary>
+    public string ExtensionsPath { get; set; }
+
     public RetentionOptions Retention { get; set; }
 
     public DatabaseOptions Database { get; set; }

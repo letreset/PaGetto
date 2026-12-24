@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PaGetto.Core.Entities;
+using PaGetto.Core.FeedTypes;
 
 namespace PaGetto.Core.Replication;
 
@@ -20,7 +21,7 @@ public class FeedInventory
 
     public int FormatVersion { get; set; }
 
-    [JsonConverter(typeof(JsonStringEnumConverter))]
+    [JsonConverter(typeof(FeedTypeJsonConverter))]
     public FeedType Type { get; set; }
 
     public List<InventoryPackage> Packages { get; set; } = [];

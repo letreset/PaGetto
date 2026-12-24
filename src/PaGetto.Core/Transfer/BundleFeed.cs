@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 using PaGetto.Core.Entities;
+using PaGetto.Core.FeedTypes;
 
 namespace PaGetto.Core.Transfer;
 
@@ -15,7 +16,7 @@ public class BundleFeed
 
     public string Description { get; set; }
 
-    [JsonConverter(typeof(JsonStringEnumConverter))]
+    [JsonConverter(typeof(FeedTypeJsonConverter))]
     public FeedType Type { get; set; }
 
     public List<BundlePackage> Packages { get; set; } = [];

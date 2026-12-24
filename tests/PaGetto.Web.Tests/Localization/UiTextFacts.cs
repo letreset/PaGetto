@@ -13,7 +13,8 @@ namespace PaGetto.Web.Tests.Localization;
 /// Checks the translations of the web UI against the text the source of PaGetto.Web asks for:
 /// <c>T["..."]</c> and <c>T.GetString("...")</c> in the pages, <c>_text["..."]</c> in the page
 /// models, <c>text.GetString("...")</c> in helpers, the messages and display names of
-/// attributes, and <c>pagetto.t('...')</c> in the scripts.
+/// attributes, <c>pagetto.t('...')</c> in the scripts, and <c>UiText("...")</c> in the feed type
+/// definitions of PaGetto.Core.
 /// </summary>
 public class UiTextFacts
 {
@@ -28,6 +29,8 @@ public class UiTextFacts
     ];
 
     private static readonly Regex ScriptPattern = new(@"\bpagetto\.t\(\s*'((?:[^'\\]|\\.)*)'");
+
+    private static readonly Regex FeedTypePattern = new(@"\bUiText\(" + CSharpString);
 
     private static readonly Regex Placeholder = new(@"\{\d+\}");
 
@@ -141,6 +144,12 @@ public class UiTextFacts
         }
 
         texts.UnionWith(FindScriptTexts());
+
+        var core = Path.Combine(WebProject, "..", "PaGetto.Core");
+        foreach (var file in Directory.EnumerateDirectories(core).SelectMany(folder => Directory.EnumerateFiles(folder, "*FeedType.cs")))
+        {
+            texts.UnionWith(FeedTypePattern.Matches(File.ReadAllText(file)).Select(match => Unescape(match.Groups[1].Value)));
+        }
 
         return texts;
     }

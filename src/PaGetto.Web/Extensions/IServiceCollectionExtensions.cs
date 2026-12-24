@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using System.Text.Unicode;
 using PaGetto.Core;
 using PaGetto.Core.Extensions;
+using PaGetto.Core.FeedTypes;
 using PaGetto.Web.Audit;
 using PaGetto.Web.Authentication;
 using PaGetto.Web.Controllers;
@@ -55,6 +56,24 @@ public static class ServiceCollectionExtensions
         services.AddSingleton(ApplicationVersionHelper.GetVersion());
 
         var app = services.AddPaGettoApplication(configureAction);
+
+        return services;
+    }
+
+    /// <summary>
+    /// Loads the extensions of a folder (see <see cref="FeedTypeExtensionLoader"/>), and adds their
+    /// services, controllers and Razor views.
+    /// </summary>
+    /// <exception cref="FeedTypeExtensionException">An extension can't be loaded.</exception>
+    public static IServiceCollection AddPaGettoExtensions(this IServiceCollection services, string folder)
+    {
+        var mvc = services.AddControllers();
+        foreach (var extension in FeedTypeExtensionLoader.Load(folder))
+        {
+            mvc.AddApplicationPart(extension.Assembly);
+            extension.FeedType.ConfigureServices(services);
+            services.AddSingleton(extension);
+        }
 
         return services;
     }

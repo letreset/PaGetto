@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.Json.Serialization;
 using PaGetto.Core.Configuration;
 using PaGetto.Core.Entities;
+using PaGetto.Core.FeedTypes;
 
 namespace PaGetto.Web.Models;
 
@@ -20,8 +21,8 @@ public class FeedResponse
     public string Description { get; set; }
     public int SortOrder { get; set; }
 
-    /// <summary>The package ecosystem the feed serves: <c>"NuGet"</c>, <c>"Pub"</c>, <c>"Npm"</c>, <c>"Maven"</c>, <c>"PyPI"</c>, <c>"Cargo"</c>, <c>"Go"</c>, <c>"RubyGems"</c>, <c>"Hex"</c>, <c>"Composer"</c>, <c>"CocoaPods"</c>, <c>"Swift"</c>, <c>"Cran"</c>, <c>"Ivy"</c>, <c>"Vsix"</c> or <c>"VsCode"</c>.</summary>
-    [JsonConverter(typeof(JsonStringEnumConverter<FeedType>))]
+    /// <summary>The package ecosystem the feed serves: <c>"NuGet"</c>, <c>"Pub"</c>, <c>"Npm"</c>, <c>"Maven"</c>, <c>"PyPI"</c>, <c>"Cargo"</c>, <c>"Go"</c>, <c>"RubyGems"</c>, <c>"Hex"</c>, <c>"Composer"</c>, <c>"CocoaPods"</c>, <c>"Swift"</c>, <c>"Cran"</c>, <c>"Ivy"</c>, <c>"Vsix"</c> <c>"VsCode"</c>, <c>"Oci"</c>, <c>"Generic"</c>, <c>"Conan"</c>, <c>"Terraform"</c> or <c>"Conda"</c>, or the key of an extension's feed type.</summary>
+    [JsonConverter(typeof(FeedTypeJsonConverter))]
     public FeedType Type { get; set; }
 
     /// <summary>Whether the feed is a group, which serves the packages of other feeds of its type.</summary>

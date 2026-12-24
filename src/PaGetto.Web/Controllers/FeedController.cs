@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using PaGetto.Core.Authentication;
 using PaGetto.Core.Entities;
+using PaGetto.Core.FeedTypes;
 using PaGetto.Core.Feeds;
 using PaGetto.Web.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -59,7 +60,7 @@ public class FeedController : ControllerBase
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
 
-        if (!Enum.IsDefined(request.Type))
+        if (!FeedTypeRegistry.IsKnown(request.Type))
             return BadRequest(new { error = "Unknown feed type." });
 
         var feed = new Feed

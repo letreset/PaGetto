@@ -17,11 +17,11 @@ using PaGetto.Core.CocoaPods;
 using PaGetto.Core.Composer;
 using PaGetto.Core.Conan;
 using PaGetto.Core.Conda;
-using PaGetto.Core.Cran;
 using PaGetto.Core.Configuration;
 using PaGetto.Core.Content;
 using PaGetto.Core.Email;
 using PaGetto.Core.Entities;
+using PaGetto.Core.FeedTypes;
 using PaGetto.Core.Feeds;
 using PaGetto.Core.Generic;
 using PaGetto.Core.Go;
@@ -248,8 +248,6 @@ public static partial class DependencyInjectionExtensions
         services.TryAddTransient<CocoaPodsUpstreamClient>();
         services.TryAddTransient<ISwiftPackageService, SwiftPackageService>();
         services.TryAddTransient<SwiftUpstreamClient>();
-        services.TryAddTransient<ICranPackageService, CranPackageService>();
-        services.TryAddTransient<CranUpstreamClient>();
         services.TryAddTransient<IVsixPackageService, VsixPackageService>();
         services.TryAddTransient<VsixUpstreamClient>();
         services.TryAddTransient<IVsCodePackageService, VsCodePackageService>();
@@ -259,6 +257,11 @@ public static partial class DependencyInjectionExtensions
         services.TryAddSingleton<OciUpstreamTokenCache>();
         services.TryAddTransient<IOciRegistryService, OciRegistryService>();
         services.TryAddScoped<OciGarbageCollector>();
+
+        foreach (var feedType in FeedTypeRegistry.BuiltIn)
+        {
+            feedType.ConfigureServices(services);
+        }
 
         services.TryAddTransient<DatabaseSearchService>();
         services.TryAddTransient<FileStorageService>();

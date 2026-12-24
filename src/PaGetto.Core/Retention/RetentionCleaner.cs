@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using NuGet.Versioning;
 using PaGetto.Core.Artifacts;
 using PaGetto.Core.Entities;
+using PaGetto.Core.FeedTypes;
 using PaGetto.Core.Extensions;
 using PaGetto.Core.Feeds;
 using PaGetto.Core.Indexing;
@@ -193,9 +194,10 @@ public partial class RetentionCleaner
         CancellationToken cancellationToken)
     {
         // OCI manifests are named by digests, which have no version numbers to count, and a
-        // generic file has one version.
+        // generic file has one version. Without the extension of a feed type, the order of its
+        // versions isn't known.
         var options = _feedSettings.GetArtifactRetentionOptions(feed);
-        if (feed.Type is FeedType.Oci or FeedType.Generic || !ArtifactRetention.HasLimits(options))
+        if (feed.Type is FeedType.Oci or FeedType.Generic || !FeedTypeRegistry.IsKnown(feed.Type) || !ArtifactRetention.HasLimits(options))
         {
             return [];
         }

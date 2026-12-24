@@ -1,5 +1,6 @@
 using System;
 using PaGetto.Core.Entities;
+using PaGetto.Core.FeedTypes;
 
 namespace PaGetto.Web.Helper;
 
@@ -9,7 +10,7 @@ namespace PaGetto.Web.Helper;
 public static class FeedTypeNames
 {
     /// <summary>
-    /// The name of the ecosystem, e.g. "NuGet", "Dart", "npm", "Maven", "Python", "Rust", "Go", "Ruby", "Hex", "PHP", "CocoaPods", "Swift", "R", "Ivy", "VSIX", "VS Code", "OCI", "Generic", "Conan", "Terraform" or "Conda".
+    /// The name of the ecosystem, e.g. "NuGet", "Dart", "npm", "Maven", "Python", "Rust", "Go", "Ruby", "Hex", "PHP", "CocoaPods", "Swift", "R", "Ivy", "VSIX", "VS Code", "OCI", "Generic", "Conan", "Terraform" or "Conda", or the one an extension gives its feed type.
     /// </summary>
     public static string GetDisplayName(FeedType type)
     {
@@ -26,7 +27,6 @@ public static class FeedTypeNames
             FeedType.Composer => "PHP",
             FeedType.CocoaPods => "CocoaPods",
             FeedType.Swift => "Swift",
-            FeedType.Cran => "R",
             FeedType.Ivy => "Ivy",
             FeedType.Vsix => "VSIX",
             FeedType.VsCode => "VS Code",
@@ -35,7 +35,8 @@ public static class FeedTypeNames
             FeedType.Conan => "Conan",
             FeedType.Terraform => "Terraform",
             FeedType.Conda => "Conda",
-            _ => "NuGet",
+            FeedType.NuGet => "NuGet",
+            _ => FeedTypeRegistry.FindOrNull(type)?.DisplayName ?? $"Unknown ({(int)type})",
         };
     }
 
@@ -67,7 +68,6 @@ public static class FeedTypeNames
             FeedType.Composer => feedUrl + "/composer",
             FeedType.CocoaPods => feedUrl + "/cocoapods/",
             FeedType.Swift => feedUrl + "/swift",
-            FeedType.Cran => feedUrl + "/cran",
             FeedType.Ivy => feedUrl + "/ivy",
             FeedType.Vsix => feedUrl + "/vsix/atom.xml",
             FeedType.VsCode => feedUrl + "/vscode/gallery",
@@ -76,7 +76,8 @@ public static class FeedTypeNames
             FeedType.Conan => feedUrl + "/conan",
             FeedType.Terraform => feedUrl + "/terraform/mirror/v1/",
             FeedType.Conda => feedUrl + "/conda",
-            _ => feedUrl + "/v3/index.json",
+            FeedType.NuGet => feedUrl + "/v3/index.json",
+            _ => FeedTypeRegistry.FindOrNull(type)?.GetClientUrl(feedUrl) ?? feedUrl,
         };
     }
 

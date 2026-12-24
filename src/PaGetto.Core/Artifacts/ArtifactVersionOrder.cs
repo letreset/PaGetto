@@ -6,8 +6,8 @@ using PaGetto.Core.CocoaPods;
 using PaGetto.Core.Composer;
 using PaGetto.Core.Conan;
 using PaGetto.Core.Conda;
-using PaGetto.Core.Cran;
 using PaGetto.Core.Entities;
+using PaGetto.Core.FeedTypes;
 using PaGetto.Core.Go;
 using PaGetto.Core.Hex;
 using PaGetto.Core.Maven;
@@ -49,7 +49,6 @@ public static class ArtifactVersionOrder
             FeedType.Composer => ComposerVersion.StringComparer,
             FeedType.CocoaPods => CocoaPodsVersion.StringComparer,
             FeedType.Swift => SwiftVersion.StringComparer,
-            FeedType.Cran => CranVersion.StringComparer,
             FeedType.Vsix => VsixVersion.StringComparer,
             FeedType.Conan => ConanVersion.StringComparer,
             FeedType.Conda => CondaVersion.StringComparer,
@@ -62,6 +61,10 @@ public static class ArtifactVersionOrder
 
             // A file has one version, GenericPath.Version.
             FeedType.Generic => StringComparer.OrdinalIgnoreCase,
+            _ when FeedTypeRegistry.FindOrNull(feedType) is { } extension => extension.VersionComparer,
+
+            // The extension was removed: the feed can still be shown, but its versions have no real order.
+            _ when !FeedTypeRegistry.IsKnown(feedType) => StringComparer.OrdinalIgnoreCase,
             _ => throw new NotSupportedException($"Feeds of type {feedType} do not store artifacts."),
         };
     }

@@ -411,6 +411,9 @@
   <data name="Conda channels such as https://conda.anaconda.org/conda-forge, or the channel URL of another conda feed. Each mirror's index of a subdir is read whole and merged into this feed's index; of the mirrors, the first that has a package file serves it. A package file is stored on its first download, checked against the mirror's checksum, with the mirror's index entry. The mirrors' packages of a name with a version uploaded to this feed are not served." xml:space="preserve">
     <value>https://conda.anaconda.org/conda-forge gibi conda kanalları veya başka bir conda akışının kanal URL'si. Her yansının bir alt dizine ait dizini bütünüyle okunur ve bu akışın dizinine birleştirilir; yansılardan bir paket dosyasını içeren ilki onu sunar. Bir paket dosyası ilk indirildiğinde yansının sağlama toplamıyla doğrulanır ve yansının dizin kaydıyla birlikte depolanır. Bu akışa sürümü yüklenmiş bir adın yansılardaki paketleri sunulmaz.</value>
   </data>
+  <data name="Configure your {0} client with the URL below." xml:space="preserve">
+    <value>{0} istemcinizi aşağıdaki URL ile yapılandırın.</value>
+  </data>
   <data name="Confirm new password" xml:space="preserve">
     <value>Yeni parolayı onaylayın</value>
   </data>
@@ -2070,6 +2073,9 @@
   <data name="Sign in to upload packages." xml:space="preserve">
     <value>Paket yüklemek için oturum açın.</value>
   </data>
+  <data name="Sign in with the username {0} (or your username) and a personal access token (PAT) as the password." xml:space="preserve">
+    <value>Kullanıcı adı olarak {0} (veya kendi kullanıcı adınızı) ve parola olarak bir erişim belirteci (PAT) ile oturum açın.</value>
+  </data>
   <data name="Sign in with your {0} account to generate a personal access token (PAT), then use it as the API key when pushing packages." xml:space="preserve">
     <value>Bir kişisel erişim belirteci (PAT) oluşturmak için {0} hesabınızla oturum açın, ardından paket gönderirken bunu API anahtarı olarak kullanın.</value>
   </data>
@@ -2438,6 +2444,9 @@
   </data>
   <data name="This feed signs its registry with its own key. Clients check the signature with the public key, which Mix downloads from {0}/public_key and checks against the fingerprint above. Add the repository under the name {1}: clients also check that the registry is the one of that name." xml:space="preserve">
     <value>Bu akış kayıt defterini kendi anahtarıyla imzalar. İstemciler imzayı ortak anahtarla doğrular; Mix bu anahtarı {0}/public_key adresinden indirir ve yukarıdaki parmak iziyle karşılaştırır. Depoyu {1} adıyla ekleyin: istemciler kayıt defterinin bu ada ait olduğunu da denetler.</value>
+  </data>
+  <data name="This feed type doesn't support mirrors." xml:space="preserve">
+    <value>Bu akış türü yansıları desteklemez.</value>
   </data>
   <data name="This folder for clients: &lt;a class=&quot;mono&quot; href=&quot;{0}&quot;&gt;{0}&lt;/a&gt; (add &lt;code&gt;?format=json&lt;/code&gt; for JSON)." xml:space="preserve">
     <value>İstemciler için bu klasör: &lt;a class="mono" href="{0}"&gt;{0}&lt;/a&gt; (JSON için &lt;code&gt;?format=json&lt;/code&gt; ekleyin).</value>

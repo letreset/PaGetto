@@ -4,6 +4,7 @@
 @using PaGetto.Core.Conan
 @using PaGetto.Core.Configuration
 @using PaGetto.Core.Entities
+@using PaGetto.Core.FeedTypes
 @using PaGetto.Core.Feeds
 @using PaGetto.Protocol.Models
 @using PaGetto.Web.Authentication
@@ -474,7 +475,6 @@ else
             FeedType.Composer => $"composer require {artifact.Name}:{artifact.Version}",
             FeedType.CocoaPods => $"pod '{artifact.Name}', '{artifact.Version}'",
             FeedType.Swift => $".package(id: \"{artifact.Name}\", from: \"{artifact.Version}\")",
-            FeedType.Cran => $"install.packages(\"{artifact.Name}\", repos = \"{feedUrl}/cran\")",
             FeedType.Ivy => SbtDependency(artifact.Name, artifact.Version),
             // Visual Studio can't send credentials, so with user accounts its gallery URL has a token.
             FeedType.Vsix => requiresAuth ? $"{feedUrl}/vsix/auth/YOUR_TOKEN/atom.xml" : $"{feedUrl}/vsix/atom.xml",
@@ -484,6 +484,7 @@ else
             FeedType.Conan => $"conan install --requires=\"{ConanReference.FormatStored(artifact.Name, artifact.Version)}\" -r {feedSlug}",
             FeedType.Terraform => $"source = \"{FeedTypeNames.GetTerraformSource(feedUrl, artifact.Name)}\"",
             FeedType.Conda => $"conda install -c {feedUrl}/conda {artifact.Name}={artifact.Version}",
+            _ when FeedTypeRegistry.FindOrNull(feedType) is { } extension => string.Join('\n', extension.GetInstallCommands(feedUrl, artifact.Name, artifact.Version)[0].Lines),
             _ => artifact.Name,
         };
     }
