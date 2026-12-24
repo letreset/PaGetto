@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <IsPackable>false</IsPackable>
+    <!-- An extension with NuGet packages of its own also needs this, which copies them to the output:
+    <EnableDynamicLoading>true</EnableDynamicLoading> -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <!-- Outside this repository: <PackageReference Include="PaGetto.Web" Version="..." />. The server
+       has these assemblies and uses its own, so they don't have to be in the extension's folder. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PaGetto.Web\PaGetto.Web.csproj" Private="false" />
+  </ItemGroup>
+
+</Project>
