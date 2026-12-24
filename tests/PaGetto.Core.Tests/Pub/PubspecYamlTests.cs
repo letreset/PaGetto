@@ -89,5 +89,12 @@ public class PubspecYamlTests
 
             Assert.Throws<InvalidPubArchiveException>(() => PubspecYaml.ToJson(yaml.ToString()));
         }
+
+        [Fact]
+        public void RejectsAKeyThatContainsItself()
+        {
+            // Hashing such a key overflowed the stack in YamlDotNet before 18.1.2, which ends the process.
+            Assert.Throws<InvalidPubArchiveException>(() => PubspecYaml.ToJson("name: hello\n? &a [*a]\n: x\n"));
+        }
     }
 }
